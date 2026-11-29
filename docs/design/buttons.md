@@ -38,6 +38,8 @@ import { IconButton } from '@/shared/ui';
 
 `selected`를 우선 사용하고, 생략하면 `aria-pressed`의 boolean·문자열 값을 선택 표시에도 반영합니다. 접근성 상태와 배경색에 같은 기준을 사용합니다. 아이콘은 장식으로 처리하고 버튼 이름은 필수 `aria-label`로 전달합니다.
 
+`variant`는 기본값 `filled`와 배경 없는 `plain`을 지원합니다. Header의 뒤로가기·마이페이지처럼 배경이 필요 없는 아이콘에는 `variant='plain'`을 전달합니다. `plain`에서는 선택 배경도 표시하지 않으며, `aria-pressed`와 포커스 처리는 유지합니다.
+
 ## 생성 화면 전용 카드
 
 `CategoryCard`와 `FeatureCard`는 생성 화면의 유형·준비 옵션을 보여주므로 `shared` 대신 `views/create-event/ui`에 배치합니다. 슬라이스 외부에서는 `@/views/create-event`로 가져옵니다. 다른 `views` 슬라이스에서 직접 재사용하지 않습니다.
