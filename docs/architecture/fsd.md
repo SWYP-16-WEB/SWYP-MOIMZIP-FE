@@ -115,7 +115,7 @@ const { setReminder } = useCreateEventDraft();
 | 버튼     | `ButtonBase` 기반 `Button`(Large·Small), `TextButton`(Secondary·Lime), `LinkButton`, `IconButton`, `SelectionIndicator` (구현 완료)                                             |
 | 입력     | `InputBase` 기반 `FilledInput`·`InfoField`·`InfoFieldInput`·`LineInput`, `textarea` 기반 `TextFieldInput` (구현 완료), 라벨·필수 표시·에러 문구·글자 수 카운터를 묶은 입력 필드 |
 | 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                          |
-| 선택     | 캘린더, 시간·분 선택, 세그먼트 컨트롤(필터 칩), 이미지 업로드                                                                                                                   |
+| 선택     | 캘린더, 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드                                                                     |
 | 오버레이 | 바텀시트, 토스트(시안 미정)                                                                                                                                                     |
 | 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`)                                                                                                          |
 
