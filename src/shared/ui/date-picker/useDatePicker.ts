@@ -10,6 +10,7 @@ interface UseDatePickerOptions {
   defaultMonth: string;
   minDate?: string;
   maxDate?: string;
+  disabled?: boolean;
 }
 
 export const useDatePicker = ({
@@ -17,6 +18,7 @@ export const useDatePicker = ({
   defaultMonth,
   minDate: minDateString,
   maxDate: maxDateString,
+  disabled = false,
 }: UseDatePickerOptions) => {
   const { value, initialMonth, minDate, maxDate } = datePickerUtils.getDatePickerDates(
     valueString,
@@ -25,9 +27,7 @@ export const useDatePicker = ({
     maxDateString,
   );
   const [requestedMonth, setMonth] = useState(() =>
-    datePickerUtils.getMonthStart(
-      datePickerUtils.clampDate(value ?? initialMonth, minDate, maxDate),
-    ),
+    datePickerUtils.getClampedMonth(value ?? initialMonth, minDate, maxDate),
   );
   const [previousValue, setPreviousValue] = useState(valueString);
   const [focusedDate, setFocusedDate] = useState<Date | null>(null);
@@ -38,14 +38,11 @@ export const useDatePicker = ({
   // 새 선택값은 해당 월에 표시하고, 선택 해제 시에는 탐색 중인 월을 유지한다.
   if (previousValue !== valueString) {
     setPreviousValue(valueString);
-    if (value)
-      setMonth(datePickerUtils.getMonthStart(datePickerUtils.clampDate(value, minDate, maxDate)));
+    if (value) setMonth(datePickerUtils.getClampedMonth(value, minDate, maxDate));
     setFocusedDate(null);
   }
 
-  const month = datePickerUtils.getMonthStart(
-    datePickerUtils.clampDate(requestedMonth, minDate, maxDate),
-  );
+  const month = datePickerUtils.getClampedMonth(requestedMonth, minDate, maxDate);
   const weeks = datePickerUtils.getMonthWeeks(month);
   const selectedKey = value ? datePickerUtils.getDateKey(value) : null;
   const availableDates = weeks.flatMap(({ days }) =>
@@ -73,15 +70,13 @@ export const useDatePicker = ({
   const handleMonthChange = (direction: number) => {
     pendingFocus.current = null;
     setMonth((current) =>
-      datePickerUtils.getMonthStart(
-        datePickerUtils.clampDate(
-          datePickerUtils.shiftMonth(
-            datePickerUtils.clampDate(current, minDate, maxDate),
-            direction,
-          ),
-          minDate,
-          maxDate,
+      datePickerUtils.getClampedMonth(
+        datePickerUtils.shiftMonth(
+          datePickerUtils.getClampedMonth(current, minDate, maxDate),
+          direction,
         ),
+        minDate,
+        maxDate,
       ),
     );
     setFocusedDate(null);
@@ -109,15 +104,22 @@ export const useDatePicker = ({
     dateButtons.current.delete(key);
   };
 
+  const getDateState = (date: Date) => {
+    const key = datePickerUtils.getDateKey(date);
+    return {
+      isSelected: key === selectedKey,
+      isDisabled: disabled || !datePickerUtils.hasSelectableDate(date, minDate, maxDate),
+      tabIndex: key === tabDateKey ? 0 : -1,
+    };
+  };
+
   return {
     month,
     weeks,
-    selectedKey,
-    tabDateKey,
+    getDateState,
     headingId,
     hasPreviousMonth: datePickerUtils.hasAvailableMonth(month, -1, minDate, maxDate),
     hasNextMonth: datePickerUtils.hasAvailableMonth(month, 1, minDate, maxDate),
-    hasDisabledDate: (date: Date) => !datePickerUtils.hasSelectableDate(date, minDate, maxDate),
     setFocusedDate,
     handleMonthChange,
     handleDateKeyDown,

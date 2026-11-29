@@ -59,6 +59,9 @@ export const clampDate = (date: Date, minDate?: Date, maxDate?: Date) =>
       ? normalizeDate(maxDate)
       : date;
 
+export const getClampedMonth = (date: Date, minDate?: Date, maxDate?: Date) =>
+  getMonthStart(clampDate(date, minDate, maxDate));
+
 export const getMonthWeeks = (month: Date) => {
   const first = getMonthStart(month);
   const lastDay = createDate(month.getUTCFullYear(), month.getUTCMonth() + 1, 0).getUTCDate();

@@ -40,12 +40,10 @@ export const DatePicker = ({
   const {
     month,
     weeks,
-    selectedKey,
-    tabDateKey,
+    getDateState,
     headingId,
     hasPreviousMonth,
     hasNextMonth,
-    hasDisabledDate,
     setFocusedDate,
     handleMonthChange,
     handleDateKeyDown,
@@ -55,6 +53,7 @@ export const DatePicker = ({
     defaultMonth,
     minDate: minDateString,
     maxDate: maxDateString,
+    disabled,
   });
 
   return (
@@ -116,40 +115,43 @@ export const DatePicker = ({
         <tbody>
           {weeks.map(({ key, days }) => (
             <tr key={key}>
-              {days.map(({ key: dateKey, date }) => (
-                <td
-                  key={dateKey}
-                  aria-selected={date ? dateKey === selectedKey : undefined}
-                  aria-disabled={date ? disabled || hasDisabledDate(date) : undefined}
-                  className='h-[2.5rem] p-0 text-center [tr:last-child_&]:h-[2rem]'
-                >
-                  {date ? (
-                    <button
-                      ref={(element) => setDateButton(dateKey, element)}
-                      type='button'
-                      tabIndex={dateKey === tabDateKey ? 0 : -1}
-                      aria-label={datePickerUtils.getDateLabel(date)}
-                      disabled={disabled || hasDisabledDate(date)}
-                      onFocus={() => setFocusedDate(date)}
-                      onClick={() => onChange(datePickerUtils.getDateKey(date))}
-                      onKeyDown={(event) => handleDateKeyDown(event, date)}
-                      className='group/date flex w-full cursor-pointer items-center justify-center rounded-full focus-visible:outline-none disabled:cursor-not-allowed'
-                    >
-                      <span
-                        className={cn(
-                          'flex size-[2rem] items-center justify-center rounded-full caption-rg-10',
-                          dateKey === selectedKey
-                            ? 'bg-text-white text-bg-primary group-disabled/date:text-bg-primary/50'
-                            : 'text-text-white group-disabled/date:text-text-white/50',
-                          'in-focus-visible:outline-[0.2rem] in-focus-visible:outline-offset-[0.2rem] in-focus-visible:outline-brand-secondary',
-                        )}
+              {days.map(({ key: dateKey, date }) => {
+                const dateState = date ? getDateState(date) : null;
+                return (
+                  <td
+                    key={dateKey}
+                    aria-selected={dateState?.isSelected}
+                    aria-disabled={dateState?.isDisabled}
+                    className='h-[2.5rem] p-0 text-center [tr:last-child_&]:h-[2rem]'
+                  >
+                    {date ? (
+                      <button
+                        ref={(element) => setDateButton(dateKey, element)}
+                        type='button'
+                        tabIndex={dateState?.tabIndex}
+                        aria-label={datePickerUtils.getDateLabel(date)}
+                        disabled={dateState?.isDisabled}
+                        onFocus={() => setFocusedDate(date)}
+                        onClick={() => onChange(datePickerUtils.getDateKey(date))}
+                        onKeyDown={(event) => handleDateKeyDown(event, date)}
+                        className='group/date flex w-full cursor-pointer items-center justify-center rounded-full focus-visible:outline-none disabled:cursor-not-allowed'
                       >
-                        {date.getUTCDate()}
-                      </span>
-                    </button>
-                  ) : null}
-                </td>
-              ))}
+                        <span
+                          className={cn(
+                            'flex size-[2rem] items-center justify-center rounded-full caption-rg-10',
+                            dateState?.isSelected
+                              ? 'bg-text-white text-bg-primary group-disabled/date:text-bg-primary/50'
+                              : 'text-text-white group-disabled/date:text-text-white/50',
+                            'in-focus-visible:outline-[0.2rem] in-focus-visible:outline-offset-[0.2rem] in-focus-visible:outline-brand-secondary',
+                          )}
+                        >
+                          {date.getUTCDate()}
+                        </span>
+                      </button>
+                    ) : null}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
