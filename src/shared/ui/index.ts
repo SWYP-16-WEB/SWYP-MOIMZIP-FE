@@ -3,6 +3,7 @@ export * from './button';
 export * from './checkbox';
 export * from './copy-field';
 export * from './date-picker';
+export * from './header';
 export * from './image-box';
 export * from './input';
 export * from './list-card';
