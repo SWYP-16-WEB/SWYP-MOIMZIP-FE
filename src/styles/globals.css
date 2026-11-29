@@ -7,3 +7,11 @@
 @utility glass {
   @apply shadow-[inset_0.05rem_0.05rem_0.1rem_color-mix(in_srgb,var(--color-text-white)_40%,transparent),inset_-0.05rem_-0.05rem_0.1rem_color-mix(in_srgb,var(--color-text-white)_15%,transparent)] backdrop-blur-[1rem];
 }
+
+@utility slide-transition {
+  @apply transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none;
+}
+
+@utility footer-item {
+  @apply px-[1.15rem] py-[0.9rem];
+}
