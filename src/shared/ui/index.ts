@@ -3,3 +3,4 @@ export * from './button';
 export * from './checkbox';
 export * from './copy-field';
 export * from './image-box';
+export * from './input';
