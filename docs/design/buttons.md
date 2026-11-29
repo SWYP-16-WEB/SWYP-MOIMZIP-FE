@@ -38,7 +38,6 @@ import { IconButton } from '@/shared/ui';
 
 `selected`를 우선 사용하고, 생략하면 `aria-pressed`의 boolean·문자열 값을 선택 표시에도 반영합니다. 접근성 상태와 배경색에 같은 기준을 사용합니다. 아이콘은 장식으로 처리하고 버튼 이름은 필수 `aria-label`로 전달합니다.
 
-
 ### 배경 없는 아이콘 버튼 (`variant='plain'`)
 
 지우기(X), 뒤로가기처럼 배경 없이 아이콘만 있는 버튼은 `variant='plain'`을 사용합니다. 기본값은 원형 배경이 있는 `filled`입니다. `selected`는 `filled`의 배경색에만 반영되므로, 토글이 아닌 단순 동작 버튼에는 전달하지 않습니다.
@@ -51,7 +50,6 @@ import { IconButton } from '@/shared/ui';
 
 <IconButton variant='plain' aria-label='뒤로 가기' icon={<BackIcon />} onClick={handleBack} />;
 ```
-
 
 ## 생성 화면 전용 카드
 
