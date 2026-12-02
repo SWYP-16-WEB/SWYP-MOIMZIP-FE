@@ -16,11 +16,21 @@ type EnvelopeSize = 'large' | 'small';
  * - paper: 봉투에 꽂힌 내지 크기·둥글기·그림자 (large는 화면 높이가 부족하면 최소 높이까지 줄어든다)
  * - icon: 상단 아이콘 크기와 내지와 겹치는 높이
  * - stage: 내지 하단부터 봉투 하단까지의 여백 (small은 기울어진 봉투의 가장 아래 지점까지)
+ * - shrinkableStage: 높이가 정해진 부모 안에서 스크롤할 때 무대가 줄어드는 범위 (내지 높이 + 하단 여백)
+ *   최소 높이를 내지 최소 높이(60cqw) + 하단 여백으로 두어, 화면이 짧아도 내지 하단 여백이 줄지 않는다.
+ *   무대는 내용 크기와 상관없이 이 범위 안에서만 줄어들도록(contain-size) 해, 부모가 최소 높이를 계산할 수 있게 한다.
  * - coveredSpace: 내지 하단부터 봉투 앞면 상단까지의 높이. 스크롤할 때 마지막 내용이 앞면 위로 올라오도록 내지 끝에 둔다.
  */
 const ENVELOPE_SIZE_STYLES: Record<
   EnvelopeSize,
-  { envelope: string; paper: string; icon: string; stage: string; coveredSpace: string }
+  {
+    envelope: string;
+    paper: string;
+    icon: string;
+    stage: string;
+    shrinkableStage: string;
+    coveredSpace: string;
+  }
 > = {
   large: {
     envelope: 'bottom-0 w-full',
@@ -28,6 +38,7 @@ const ENVELOPE_SIZE_STYLES: Record<
       'h-[112.821cqw] min-h-[60cqw] w-[77.949cqw] rounded-[5.128cqw] shadow-[1.282cqw_1.282cqw_1.282cqw_color-mix(in_srgb,var(--color-bg-primary)_20%,transparent)]',
     icon: '-mb-[10cqw] size-[38.462cqw]',
     stage: 'pb-[18.026cqw]',
+    shrinkableStage: 'min-h-[78.026cqw] max-h-[130.847cqw] flex-1 basis-0 contain-size',
     coveredSpace: 'h-[38.172cqw]',
   },
   small: {
@@ -35,6 +46,8 @@ const ENVELOPE_SIZE_STYLES: Record<
     paper: 'h-[62.564cqw] w-[52.308cqw] shrink-0 rounded-[2.564cqw]',
     icon: '-mb-[5.462cqw] size-[28.205cqw]',
     stage: 'pb-[20.641cqw]',
+    // small 내지는 줄어들지 않으므로 무대도 줄어들지 않는다.
+    shrinkableStage: 'shrink-0',
     coveredSpace: 'h-[21.709cqw]',
   },
 };
@@ -111,7 +124,13 @@ export const Envelope = ({
         </div>
       ) : null}
 
-      <div className={cn('relative flex min-h-0 w-full flex-col items-center', sizeStyles.stage)}>
+      <div
+        className={cn(
+          'relative flex w-full flex-col items-center',
+          sizeStyles.stage,
+          scrollable ? sizeStyles.shrinkableStage : 'shrink-0',
+        )}
+      >
         <div aria-hidden='true' className={cn(ENVELOPE_LAYER_CLASS_NAME, sizeStyles.envelope)}>
           <Image src={envelopeBack} alt='' unoptimized className='size-full' />
         </div>
