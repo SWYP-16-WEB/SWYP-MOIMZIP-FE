@@ -127,6 +127,34 @@ const { setReminder } = useCreateEventDraft();
 
 - `DatePicker`는 도메인과 무관한 날짜 선택 UI로 `shared/ui/date-picker`에 둡니다. 선택값과 저장 처리는 상위 화면에서 관리합니다.
 
+- `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달이며 `@/shared/ui`에서 가져옵니다. `open`과 `onClose`로 제어하고, `title`은 화면에 표시하지 않는 접근 가능한 이름입니다. 본문은 `children`, 고정 하단 버튼 영역은 `footer`로 받습니다. 입력·선택·저장 등의 상태와 API 요청은 상위 화면이 담당합니다.
+- 기본 시트 높이는 `45.1rem`, 최대 너비는 루트 레이아웃과 같은 `45rem`입니다. `className`으로 높이를 조정하고 `contentClassName`으로 본문 배치를 조정할 수 있습니다. 작은 화면이나 가상 키보드가 열린 환경에서는 보이는 뷰포트에 높이를 맞추고 본문만 스크롤합니다.
+- 네이티브 `dialog`의 모달 기능으로 포커스를 가두고 배경 조작을 막으며, 닫힌 뒤에는 열기 전 포커스로 돌아갑니다. ESC·바깥 클릭·상단 핸들 클릭은 `onClose`를 요청하며 호출부가 `open`을 변경해야 닫힙니다. `dismissible={false}`이면 이 세 동작을 막으므로 본문이나 `footer`에 닫기·완료 버튼을 제공해야 합니다. 폼은 일반 `onSubmit`으로 처리하며, 제어 상태를 건너뛰는 `method='dialog'`는 사용하지 않습니다.
+- 시트 안에서도 `FilledInput`, `LinkButton`, `TextButton`, `PrimaryButton` 등 기존 공통 UI를 조합합니다. 파란 시트 안의 입력 배경은 `FilledInput`에 `className='bg-bg-primary/15'`로 지정합니다. 초기 입력 포커스가 필요하면 해당 입력에 `autoFocus`를 명시합니다.
+- 중첩 시트의 ESC는 해당 시트만 닫도록 처리합니다. `{open && <BottomSheet open={open} ... />}`처럼 조건부로 렌더링해도 DOM 제거 전에 모달을 닫아 열기 전 포커스로 돌아갑니다.
+
+```tsx
+<BottomSheet
+  open={open}
+  onClose={handleClose}
+  title='항목 상세 설정'
+  footer={
+    <div className='flex gap-[1.6rem]'>
+      <PrimaryButton className='flex-1' onClick={handleDelete}>
+        삭제
+      </PrimaryButton>
+      <PrimaryButton className='flex-1' type='submit' form='item-form'>
+        저장
+      </PrimaryButton>
+    </div>
+  }
+>
+  <form id='item-form' onSubmit={handleSave}>
+    <FilledInput aria-label='항목 이름' className='bg-bg-primary/15' />
+  </form>
+</BottomSheet>
+```
+
 ## 인증 (미확정)
 
 공용 `Header`는 인증 상태와 목적지를 직접 판단하지 않습니다. 상위 `views` 또는 `app` 레이아웃에서 비로그인 홈(1-1)·로그인 홈(5-1) 이동을 `onLogoClick`으로 연결하고, 프로필 수정 모드에서는 `logoDisabled`를 전달합니다. 홈에서는 콜백을 생략해 무동작으로 처리합니다.
