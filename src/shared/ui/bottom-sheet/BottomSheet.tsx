@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentPropsWithoutRef, PointerEvent, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, PointerEvent, ReactNode, RefObject } from 'react';
 import { useId, useRef } from 'react';
 
 import { cn } from '@/shared/utils/cn';
@@ -27,6 +27,7 @@ interface BottomSheetProps extends BottomSheetElementProps {
   /** 접근 가능한 시트 이름입니다. 화면에는 표시하지 않습니다. */
   title: string;
   description?: string;
+  initialFocusRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
   footer?: ReactNode;
   dismissible?: boolean;
@@ -38,6 +39,7 @@ export const BottomSheet = ({
   onClose,
   title,
   description,
+  initialFocusRef,
   children,
   footer,
   dismissible = true,
@@ -45,7 +47,7 @@ export const BottomSheet = ({
   contentClassName,
   ...props
 }: BottomSheetProps) => {
-  const dialogRef = useBottomSheet(open);
+  const dialogRef = useBottomSheet(open, initialFocusRef);
   const titleId = useId();
   const descriptionId = useId();
   const backdropPointerRef = useRef<number | null>(null);

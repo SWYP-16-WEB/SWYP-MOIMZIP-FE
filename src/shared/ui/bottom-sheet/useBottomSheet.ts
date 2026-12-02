@@ -1,6 +1,38 @@
 'use client';
 
+import type { RefObject } from 'react';
 import { useLayoutEffect, useRef } from 'react';
+
+// 같은 커밋에서 등록된 시트는 DOM의 부모부터 열어 자식이 최상단에 오도록 합니다.
+const pendingDialogs = new Map<HTMLDialogElement, () => void>();
+let hasScheduledOpen = false;
+
+const getDialogDepth = (dialog: HTMLDialogElement): number => {
+  const parentDialog = dialog.parentElement?.closest('dialog');
+  return parentDialog ? getDialogDepth(parentDialog) + 1 : 0;
+};
+
+const scheduleDialogOpen = (dialog: HTMLDialogElement, handleOpen: () => void) => {
+  pendingDialogs.set(dialog, handleOpen);
+
+  if (!hasScheduledOpen) {
+    hasScheduledOpen = true;
+    queueMicrotask(() => {
+      hasScheduledOpen = false;
+      [...pendingDialogs.keys()]
+        .sort((first, second) => getDialogDepth(first) - getDialogDepth(second))
+        .forEach((pendingDialog) => {
+          const handlePendingOpen = pendingDialogs.get(pendingDialog);
+          pendingDialogs.delete(pendingDialog);
+          handlePendingOpen?.();
+        });
+    });
+  }
+
+  return () => {
+    pendingDialogs.delete(dialog);
+  };
+};
 
 // 여러 시트가 겹쳐 열려도 마지막 시트가 닫힐 때만 스크롤을 복원합니다.
 const scrollLocks = new Set<HTMLDialogElement>();
@@ -24,7 +56,7 @@ const lockScroll = (dialog: HTMLDialogElement) => {
   };
 };
 
-export const useBottomSheet = (open: boolean) => {
+export const useBottomSheet = (open: boolean, initialFocusRef?: RefObject<HTMLElement | null>) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // 조건부 렌더링으로 제거될 때도 DOM이 분리되기 전에 닫아 포커스를 복원합니다.
@@ -32,9 +64,7 @@ export const useBottomSheet = (open: boolean) => {
     const dialog = dialogRef.current;
     if (!dialog || !open) return;
 
-    // 브라우저의 top layer, 포커스 가두기, 배경 inert, 닫힌 뒤 포커스 복귀를 사용합니다.
-    dialog.showModal();
-    const unlockScroll = lockScroll(dialog);
+    let unlockScroll: (() => void) | undefined;
     const viewport = window.visualViewport;
 
     const handleViewportChange = () => {
@@ -46,19 +76,29 @@ export const useBottomSheet = (open: boolean) => {
       dialog.style.setProperty('--sheet-viewport-bottom', `${bottom}px`);
     };
 
-    handleViewportChange();
-    viewport?.addEventListener('resize', handleViewportChange);
-    viewport?.addEventListener('scroll', handleViewportChange);
-    window.addEventListener('resize', handleViewportChange);
+    const cancelOpen = scheduleDialogOpen(dialog, () => {
+      // 브라우저의 top layer, 포커스 가두기, 배경 inert, 닫힌 뒤 포커스 복귀를 사용합니다.
+      dialog.showModal();
+      unlockScroll = lockScroll(dialog);
+      handleViewportChange();
+      viewport?.addEventListener('resize', handleViewportChange);
+      viewport?.addEventListener('scroll', handleViewportChange);
+      window.addEventListener('resize', handleViewportChange);
+
+      // React autoFocus의 마운트 시점이 아니라 모달이 열린 뒤에 포커스를 지정합니다.
+      const initialFocus = initialFocusRef?.current;
+      if (initialFocus && dialog.contains(initialFocus)) initialFocus.focus();
+    });
 
     return () => {
+      cancelOpen();
       viewport?.removeEventListener('resize', handleViewportChange);
       viewport?.removeEventListener('scroll', handleViewportChange);
       window.removeEventListener('resize', handleViewportChange);
-      dialog.close();
-      unlockScroll();
+      if (dialog.open) dialog.close();
+      unlockScroll?.();
     };
-  }, [open]);
+  }, [open, initialFocusRef]);
 
   return dialogRef;
 };
