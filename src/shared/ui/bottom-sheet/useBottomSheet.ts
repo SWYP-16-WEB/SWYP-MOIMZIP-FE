@@ -58,6 +58,12 @@ const lockScroll = (dialog: HTMLDialogElement) => {
 
 export const useBottomSheet = (open: boolean, initialFocusRef?: RefObject<HTMLElement | null>) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const latestInitialFocusRef = useRef(initialFocusRef);
+
+  // 초기 포커스 대상이 바뀌어도 열린 모달의 수명과 중첩 순서는 유지합니다.
+  useLayoutEffect(() => {
+    latestInitialFocusRef.current = initialFocusRef;
+  }, [initialFocusRef]);
 
   // 조건부 렌더링으로 제거될 때도 DOM이 분리되기 전에 닫아 포커스를 복원합니다.
   useLayoutEffect(() => {
@@ -86,7 +92,7 @@ export const useBottomSheet = (open: boolean, initialFocusRef?: RefObject<HTMLEl
       window.addEventListener('resize', handleViewportChange);
 
       // React autoFocus의 마운트 시점이 아니라 모달이 열린 뒤에 포커스를 지정합니다.
-      const initialFocus = initialFocusRef?.current;
+      const initialFocus = latestInitialFocusRef.current?.current;
       if (initialFocus && dialog.contains(initialFocus)) initialFocus.focus();
     });
 
@@ -95,10 +101,14 @@ export const useBottomSheet = (open: boolean, initialFocusRef?: RefObject<HTMLEl
       viewport?.removeEventListener('resize', handleViewportChange);
       viewport?.removeEventListener('scroll', handleViewportChange);
       window.removeEventListener('resize', handleViewportChange);
+      // 부모가 제거될 때도 포커스가 안쪽 시트 → 부모 → 실행 버튼 순으로 복원되게 합니다.
+      [...dialog.querySelectorAll<HTMLDialogElement>('dialog[open]')]
+        .reverse()
+        .forEach((childDialog) => childDialog.close());
       if (dialog.open) dialog.close();
       unlockScroll?.();
     };
-  }, [open, initialFocusRef]);
+  }, [open]);
 
   return dialogRef;
 };
