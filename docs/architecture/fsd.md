@@ -11,6 +11,8 @@ src/
 └── shared/                      # 도메인과 무관한 재사용 코드
     ├── api/                     # 공통 HTTP 클라이언트 및 API 설정
     ├── assets/                  # 정적 자원
+    │   ├── images/              # 코드에서 import해 쓰는 이미지 (기본 프로필 등)
+    │   ├── fonts/               # 폰트 파일과 라이선스 (루트 레이아웃에서 next/font/local로 로드)
     │   ├── svg/                 # 원본 SVG (직접 추가)
     │   ├── icons/               # SVGR 생성 아이콘 컴포넌트 (자동 생성)
     │   └── index.ts             # 아이콘 barrel (자동 생성)
@@ -131,13 +133,13 @@ const { setReminder } = useCreateEventDraft();
 
 백엔드는 서버 세션 + 세션 쿠키 방식을 사용합니다. 로그인 여부는 API-12(내 정보 조회) 응답으로만 판단하며, 프론트는 토큰을 저장하거나 인증 헤더를 붙이지 않습니다. 인증 흐름, 목업 사용법, 연동 체크리스트는 [서버 연동·인증 가이드](./server-integration.md)를 참고합니다.
 
-| 위치                      | 책임                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로 |
-| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)             |
-| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                  |
-| `shared/config/routes.ts` | 이동 목적지로 쓰는 경로 상수 (라우트 이름 확정 전 잠정값)                                        |
-| `shared/api`              | 공통 HTTP 클라이언트. 연동 시 `/api` rewrites, CSRF 헤더, 에러 정규화를 설정합니다.              |
+| 위치                      | 책임                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로   |
+| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)               |
+| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                    |
+| `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                     |
+| `shared/api`              | 공통 HTTP 클라이언트. 연동 시 `/api` + Vercel rewrites(확정), CSRF 헤더, 에러 정규화를 설정합니다. |
 
 공용 `Header`는 인증 상태와 목적지를 직접 판단하지 않습니다. 상위 `views`에서 `useAuth()`와 `getHomePath()`로 비로그인 홈(1-1)·로그인 홈(5-1) 이동을 계산해 `onLogoClick`으로 연결하고, 프로필 수정 모드에서는 `logoDisabled`를 전달합니다. 홈에서는 콜백을 생략해 무동작으로 처리합니다.
 
