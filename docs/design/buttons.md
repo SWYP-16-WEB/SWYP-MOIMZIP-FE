@@ -116,5 +116,5 @@ import { KakaoLoginButton } from '@/features/auth';
 
 - UI 아이콘 원본은 `src/shared/assets/svg/`에 추가하고 `pnpm build:icons`로 `src/shared/assets/icons/`와 export를 생성합니다. 생성 파일을 직접 수정하지 않습니다.
 - 단색 아이콘은 `currentColor`를 사용하므로 `text-*` 토큰으로 색을 제어합니다. 선택 상태마다 SVG 파일을 추가하지 않습니다.
-- `public/`은 URL로 직접 제공할 배경 등 정적 자원을 둡니다. 원형 버튼의 배경과 상태 색은 CSS로 표현하므로 별도의 `public/images/buttons/` 에셋은 사용하지 않습니다.
+- `public/`은 CSS `url()`처럼 고정 주소로 불러야 하는 배경 등 정적 자원을 둡니다. 컴포넌트에서 쓰는 이미지는 `src/shared/assets/images/`에서 `import`합니다. 원형 버튼의 배경과 상태 색은 CSS로 표현하므로 별도의 `public/images/buttons/` 에셋은 사용하지 않습니다.
 - SVG 내부 ID에는 컴포넌트명 prefix를 붙여 서로 다른 일러스트를 함께 표시할 때 참조가 충돌하지 않도록 합니다.
