@@ -4,6 +4,7 @@ export * from './checkbox';
 export * from './copy-field';
 export * from './date-picker';
 export * from './dropdown';
+export * from './envelope';
 export * from './footer';
 export * from './header';
 export * from './image-box';
