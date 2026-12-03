@@ -40,7 +40,7 @@ Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으�
 ## 폰트
 
 - Pretendard Variable v1.3.9를 `next/font/local`로 로드합니다.
-- 폰트 파일과 SIL Open Font License는 `src/app/fonts/`에 함께 보관합니다.
+- 폰트 파일과 SIL Open Font License는 `src/shared/assets/fonts/`에 함께 보관합니다.
 - 루트 레이아웃에서 `--font-pretendard`를 등록하고 `font-sans`로 연결해 본문에 적용합니다.
 - 로컬 폰트는 앱에서 직접 제공하며, 런타임에 외부 폰트 CDN을 요청하지 않습니다.
 - 웨이트 범위는 원본의 `45 920`, 표시 정책은 `swap`입니다.

@@ -6,7 +6,7 @@ import localFont from 'next/font/local';
 import { QueryProvider } from './providers/QueryProvider';
 
 const pretendard = localFont({
-  src: './fonts/PretendardVariable.woff2',
+  src: '../shared/assets/fonts/PretendardVariable.woff2',
   variable: '--font-pretendard',
   weight: '45 920',
   style: 'normal',
