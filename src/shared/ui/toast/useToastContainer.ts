@@ -41,9 +41,15 @@ const createToastContainerStore = () => {
         if (record.type !== 'attributes' || !(record.target instanceof HTMLDialogElement)) return;
         const dialog = record.target;
         const index = dialogs.indexOf(dialog);
-        if (index !== -1) dialogs.splice(index, 1);
-        // oldValue로 같은 프레임 안의 닫기·재개방 순서도 보존합니다.
-        if (record.oldValue === null && dialog.matches(':modal')) dialogs.push(dialog);
+        if (!dialog.isConnected || !dialog.matches(':modal')) {
+          if (index !== -1) dialogs.splice(index, 1);
+          hasModalChange = true;
+          return;
+        }
+        // 열린 속성의 동일 값 갱신은 순서를 바꾸지 않습니다.
+        // 실제 개방 기록만 반영해 같은 프레임의 닫기·재개방도 처리합니다.
+        if (record.oldValue !== null) return;
+        moveToTop(dialog);
         hasModalChange = true;
       });
       updateContainer(hasModalChange);
