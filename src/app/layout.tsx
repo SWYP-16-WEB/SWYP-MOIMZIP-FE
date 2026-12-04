@@ -24,11 +24,19 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <QueryProvider>
           {/*
-            전 화면 공통 레이아웃: 최대 너비 45rem 중앙 정렬, 좌우 2rem·상단 5.5rem·하단 3.5rem 여백
-            페이지는 flex-1로 여백을 뺀 남은 높이를 채운다. (min-h-screen을 쓰면 여백만큼 스크롤이 생긴다)
+            전 화면 공통 레이아웃: 가운데 최대 너비 45rem 열 안에서만 스크롤합니다. (데스크톱에서도 모바일 폭으로 표시)
+            스크롤 영역에 좌우 2rem·상단 5.5rem·하단 3.5rem 여백을 두고, 페이지는 flex-1로 남은 높이를 채웁니다.
+            바텀시트 스크롤 잠금은 data-app-scroll 영역을 함께 잠급니다.
           */}
-          <div className='mx-auto flex min-h-dvh w-full max-w-[45rem] flex-col px-[2rem] pt-[5.5rem] pb-[3.5rem]'>
-            {children}
+          <div className='mx-auto h-dvh w-full max-w-[45rem]'>
+            <div
+              data-app-scroll
+              className='h-full [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden'
+            >
+              <div className='flex min-h-full flex-col px-[2rem] pt-[5.5rem] pb-[3.5rem]'>
+                {children}
+              </div>
+            </div>
           </div>
         </QueryProvider>
       </body>
