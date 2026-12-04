@@ -37,19 +37,23 @@ export const CircularProgressRing = ({ progress }: CircularProgressRingProps) =>
         </linearGradient>
       </defs>
       <circle cx={CENTER} cy={CENTER} r={RADIUS} stroke='black' strokeWidth={STROKE_WIDTH} />
-      {progress > 0 ? (
-        <circle
-          cx={CENTER}
-          cy={CENTER}
-          r={RADIUS}
-          stroke={`url(#${gradientId})`}
-          strokeWidth={STROKE_WIDTH}
-          strokeLinecap='round'
-          pathLength={100}
-          strokeDasharray={`${progress} 100`}
-          className='transition-[stroke-dasharray] duration-300 ease-out motion-reduce:transition-none'
-        />
-      ) : null}
+      {/*
+        0%를 오갈 때도 전환되도록 진행 ring을 항상 그리고, 보이는 길이는 dashoffset으로 조절합니다.
+        0%에서는 둥근 끝점이 점으로 남지 않도록 opacity로 숨깁니다.
+      */}
+      <circle
+        cx={CENTER}
+        cy={CENTER}
+        r={RADIUS}
+        stroke={`url(#${gradientId})`}
+        strokeWidth={STROKE_WIDTH}
+        strokeLinecap='round'
+        pathLength={100}
+        strokeDasharray='100 100'
+        strokeDashoffset={100 - progress}
+        opacity={progress === 0 ? 0 : 1}
+        className='transition-[stroke-dashoffset,opacity] duration-300 ease-out motion-reduce:transition-none'
+      />
     </svg>
   );
 };
