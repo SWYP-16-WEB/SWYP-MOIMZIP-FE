@@ -81,7 +81,7 @@ export const BottomSheet = ({
       }}
       {...backdropHandlers}
       className={cn(
-        'fixed inset-x-0 top-auto bottom-[var(--sheet-viewport-bottom,0px)] m-0 mx-auto hidden max-h-[min(45.1rem,calc(var(--sheet-viewport-height,100dvh)-1.2rem))] w-full max-w-[45rem] bottom-sheet-motion flex-col overflow-hidden rounded-t-[1.5rem] border-0 bg-brand-secondary p-0 text-text-white backdrop:bg-bg-primary/40 open:flex',
+        'fixed inset-x-0 top-auto bottom-[var(--sheet-viewport-bottom,0px)] m-0 mx-auto hidden max-h-[min(45.1rem,calc(var(--sheet-viewport-height,100dvh)-1.2rem))] w-full max-w-app bottom-sheet-motion flex-col overflow-hidden rounded-t-[1.5rem] border-0 bg-brand-secondary p-0 text-text-white backdrop:bg-bg-primary/40 open:flex',
         size === 'large' ? 'h-[45.1rem]' : 'h-auto',
         className,
       )}

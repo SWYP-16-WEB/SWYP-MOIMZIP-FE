@@ -1,3 +1,8 @@
+/* 앱 열 최대 너비. Tailwind에서 max-w-app으로 사용한다. (데스크톱에서도 모바일 폭으로 표시) */
+@theme {
+  --container-app: 55rem;
+}
+
 @layer base {
   /* 1rem = 10px */
   html {
@@ -19,6 +24,19 @@
     line-height: 1.5;
     letter-spacing: 0;
     color: var(--color-text-white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 스크롤은 앱 열 안에서만 일어나므로 문서 스크롤바는 숨긴다. */
+  html,
+  body {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
   }
 
   /*
@@ -34,4 +52,22 @@
     content: '';
     background: url('/images/background-glow.svg') center / 107.3rem 82.7rem no-repeat;
   }
+}
+
+/* 스크롤은 유지하고 스크롤바만 숨긴다. (앱 열 스크롤 영역 등) */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 화면에 고정하되 앱 열 폭에 맞춰 가운데 둔다. (하단 탭, 하단 고정 버튼 등) */
+@utility fixed-center {
+  position: fixed;
+  left: 50%;
+  width: 100%;
+  max-width: var(--container-app);
+  transform: translateX(-50%);
 }
