@@ -72,6 +72,8 @@ export const BottomSheet = ({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
+        // 취소할 수 없는 강제 닫기는 close 이벤트에서만 처리합니다.
+        if (!event.cancelable) return;
         // open의 소유권은 호출부에 두고, ESC도 닫기 요청으로 전달합니다.
         event.preventDefault();
         event.stopPropagation();
