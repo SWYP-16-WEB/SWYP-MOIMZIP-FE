@@ -15,3 +15,52 @@
 @utility footer-item {
   @apply px-[1.15rem] py-[0.9rem];
 }
+
+@utility bottom-sheet-motion {
+  transform: translateY(100%);
+  transition:
+    transform 280ms cubic-bezier(0.4, 0, 1, 1),
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
+
+  &[open] {
+    transform: translateY(var(--sheet-drag-offset, 0px));
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 320ms allow-discrete,
+      overlay 320ms allow-discrete;
+  }
+
+  &[data-dragging] {
+    transition: none;
+  }
+
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 280ms ease,
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    &[open] {
+      transform: translateY(100%);
+    }
+
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::backdrop {
+      transition: none;
+    }
+  }
+}
