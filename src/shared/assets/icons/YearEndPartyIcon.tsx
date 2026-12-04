@@ -7,33 +7,13 @@ export const YearEndPartyIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
     xmlns='http://www.w3.org/2000/svg'
     xmlnsXlink='http://www.w3.org/1999/xlink'
-    width={75}
-    height={75}
+    width={76}
+    height={76}
     fill='none'
-    viewBox='0 0 75 75'
+    viewBox='0 0 76 76'
     {...props}
   >
-    <path fill='currentColor' d='M0 0h75v75H0z' />
-    <path
-      fill='currentColor'
-      d='M-766-2951c0-1.1.895-2 2-2h3023c1.1 0 2 .9 2 2V456c0 1.104-.9 2-2 2H-764a2 2 0 0 1-2-2z'
-    />
-    <path
-      fill='currentColor'
-      fillOpacity={0.1}
-      d='M-764-2953v1h3023v-2H-764zm3025 2h-1V456h2v-3407zm-2 3409v-1H-764v2h3023zm-3025-2h1v-3407h-2V456zm2 2v-1a1 1 0 0 1-1-1h-2a3 3 0 0 0 3 3zm3025-2h-1c0 .552-.45 1-1 1v2c1.66 0 3-1.343 3-3zm-2-3409v1c.55 0 1 .45 1 1h2c0-1.66-1.34-3-3-3zm-3023 0v-1c-1.657 0-3 1.34-3 3h2c0-.55.448-1 1-1z'
-    />
-    <rect width={758} height={255} x={-603} y={-37} fill='currentColor' rx={2} />
-    <rect
-      width={680}
-      height={220}
-      x={-585.5}
-      y={-19.5}
-      stroke='currentColor'
-      strokeDasharray='10 5'
-      rx={4.5}
-    />
-    <path fill='url(#YearEndPartyIcon__a)' d='M0 0h75v75H0z' />
+    <path fill='url(#YearEndPartyIcon__a)' d='M0 0h76v76H0z' />
     <defs>
       <pattern
         id='YearEndPartyIcon__a'
@@ -48,7 +28,6 @@ export const YearEndPartyIcon = (props: SVGProps<SVGSVGElement>) => (
         id='YearEndPartyIcon__b'
         width={1774}
         height={887}
-        data-name='image.png'
         preserveAspectRatio='none'
       />
     </defs>
