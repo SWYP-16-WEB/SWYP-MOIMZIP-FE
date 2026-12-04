@@ -8,6 +8,7 @@ import { BirthdayIcon } from '@/shared/assets';
 import {
   BottomSheet,
   Checkbox,
+  CircularProgress,
   FilledInput,
   Header,
   LinkButton,
@@ -59,6 +60,8 @@ export default function QaChecklistPage() {
   const [editing, setEditing] = useState<EditingTarget | null>(null);
   const [form, setForm] = useState({ label: '', memo: '', link: '' });
   const completedCount = items.filter((item) => item.checked).length;
+  // 완료 비율(0 ~ 100). 항목이 없으면 0%로 봅니다. 원형 진행률은 5% 단위로 반올림해 그립니다.
+  const progress = items.length > 0 ? (completedCount / items.length) * 100 : 0;
 
   const toggleItem = (id: number) =>
     setItems((prev) =>
@@ -104,10 +107,13 @@ export default function QaChecklistPage() {
         {items.length}개 항목 중 {completedCount}개 완료
       </h1>
 
-      {/* 원형 진행률(CircularProgress)은 별도 PR에서 작업 중이라 자리만 표시합니다. */}
-      <div className='relative mt-[2.2rem] flex size-[14rem] items-center justify-center rounded-full border-[0.7rem] border-dashed border-text-white/30'>
-        <BirthdayIcon className='size-[9rem]' />
-      </div>
+      <CircularProgress
+        value={progress}
+        aria-label='준비물 체크리스트 진행률'
+        className='mt-[2.2rem]'
+      >
+        <BirthdayIcon />
+      </CircularProgress>
       <p className='mt-[1.3rem] caption-rg-12'>항목 클릭 시 세부사항 수정 가능해요</p>
 
       <section className='mt-[0.9rem] w-full rounded-[1rem] bg-brand-primary/10 px-[1.2rem] pt-[1.8rem] pb-[1.4rem]'>
