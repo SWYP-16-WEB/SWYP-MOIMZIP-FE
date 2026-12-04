@@ -24,16 +24,18 @@
 
 ## Docs Map
 
-| 내용                  | 경로                                                         |
-| --------------------- | ------------------------------------------------------------ |
-| 코딩·스타일링 컨벤션  | [dev-convention.md](docs/conventions/dev-convention.md)      |
-| 프로젝트 구조·의존성  | [fsd.md](docs/architecture/fsd.md)                           |
-| 포맷팅·Lint·Git hook  | [tooling.md](docs/conventions/tooling.md)                    |
-| 디자인 토큰·사용 예시 | [design-tokens.md](docs/design/design-tokens.md)             |
-| 커밋 메시지·분리 기준 | [commit.md](docs/conventions/commit.md)                      |
-| 브랜치·PR 규칙        | [git-convention.md](docs/conventions/git-convention.md)      |
-| PR 본문 템플릿        | [pull_request_template.md](.github/pull_request_template.md) |
-| 스킬 구성·도입 상태   | [skills-index.md](docs/agents/skills-index.md)               |
+| 내용                  | 경로                                                             |
+| --------------------- | ---------------------------------------------------------------- |
+| 코딩·스타일링 컨벤션  | [dev-convention.md](docs/conventions/dev-convention.md)          |
+| 프로젝트 구조·의존성  | [fsd.md](docs/architecture/fsd.md)                               |
+| 서버 연동·인증        | [server-integration.md](docs/architecture/server-integration.md) |
+| 화면 맵·라우트        | [routes.md](docs/architecture/routes.md)                         |
+| 포맷팅·Lint·Git hook  | [tooling.md](docs/conventions/tooling.md)                        |
+| 디자인 토큰·사용 예시 | [design-tokens.md](docs/design/design-tokens.md)                 |
+| 커밋 메시지·분리 기준 | [commit.md](docs/conventions/commit.md)                          |
+| 브랜치·PR 규칙        | [git-convention.md](docs/conventions/git-convention.md)          |
+| PR 본문 템플릿        | [pull_request_template.md](.github/pull_request_template.md)     |
+| 스킬 구성·도입 상태   | [skills-index.md](docs/agents/skills-index.md)                   |
 
 ## Skill Routing
 

@@ -21,6 +21,9 @@
 | Text/White         | `--color-text-white`      | `#FFFFFF` | `text-text-white`        |
 | Background/Primary | `--color-bg-primary`      | `#081412` | `bg-bg-primary`          |
 
+`--color-calendar-shadow`는 캘린더 내부 그림자용 검정 20%(`rgb(0 0 0 / 20%)`) 토큰입니다.
+카카오 로그인 버튼은 전용 컬러 `--color-kakao-background: #FEE500`을 사용하며, 배경 클래스는 `bg-kakao-background`입니다.
+
 토큰 이름의 `brand-*`는 브랜드 컬러, `text-*`는 텍스트 컬러, `bg-*`는 배경 컬러의 역할을 나타냅니다.
 
 Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으로 작성합니다. 따라서 `--color-bg-primary`의 배경색 클래스는 `bg-bg-primary`, `--color-text-white`의 텍스트색 클래스는 `text-text-white`입니다.
@@ -37,7 +40,7 @@ Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으�
 ## 폰트
 
 - Pretendard Variable v1.3.9를 `next/font/local`로 로드합니다.
-- 폰트 파일과 SIL Open Font License는 `src/app/fonts/`에 함께 보관합니다.
+- 폰트 파일과 SIL Open Font License는 `src/shared/assets/fonts/`에 함께 보관합니다.
 - 루트 레이아웃에서 `--font-pretendard`를 등록하고 `font-sans`로 연결해 본문에 적용합니다.
 - 로컬 폰트는 앱에서 직접 제공하며, 런타임에 외부 폰트 CDN을 요청하지 않습니다.
 - 웨이트 범위는 원본의 `45 920`, 표시 정책은 `swap`입니다.
@@ -60,6 +63,7 @@ Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으�
 | caption1 - reg 12 | `caption-rg-12` | `1.2rem`  | 400  | 150% |
 | caption2 - sb 12  | `caption-sb-12` | `1.2rem`  | 600  | 150% |
 | caption3 - reg 10 | `caption-rg-10` | `1rem`    | 400  | 150% |
+| caption - med 7   | `caption-md-7`  | `0.7rem`  | 500  | 150% |
 
 Caption2의 보조 설명에는 regular로 적혀 있지만 실제 연결된 스타일은 SemiBold 600이므로 실제 스타일 값을 따릅니다.
 

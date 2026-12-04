@@ -1,0 +1,29 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { type ReactNode, useEffect } from 'react';
+
+import { useAuth } from '@/entities/user';
+import { ROUTES } from '@/shared/config/routes';
+
+interface MemberGuardProps {
+  children: ReactNode;
+}
+
+// 회원 전용 화면을 감쌉니다. 비회원은 로그인 화면으로 보내고, 확인 전(loading)·확인 실패(error)에는 화면을 그리지 않습니다.
+// error는 비회원이 아니므로 로그인 화면으로 보내지 않습니다. (회원이 네트워크 오류로 로그아웃된 것처럼 보이지 않도록)
+// 접근 제어의 최종 판단은 서버(401·403)가 하며, 이 가드는 화면 노출을 막는 역할입니다.
+export const MemberGuard = ({ children }: MemberGuardProps) => {
+  const { status } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status !== 'guest') {
+      return;
+    }
+
+    router.replace(ROUTES.login);
+  }, [status, router]);
+
+  return status === 'member' ? children : null;
+};
