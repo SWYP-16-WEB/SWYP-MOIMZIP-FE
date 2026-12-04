@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
-import { EVENT_TYPE_META, EVENT_TYPES } from '@/entities/event';
 import { PlusIcon, SearchIcon } from '@/shared/assets';
 import defaultProfileImage from '@/shared/assets/images/default-profile.png';
 import {
@@ -184,20 +183,6 @@ export default function QaComponentsPage() {
           tone='secondary'
           href='/qa'
         />
-      </Section>
-
-      <Section title='모임 유형 아이콘'>
-        <ul className='grid grid-cols-4 gap-x-[0.8rem] gap-y-[1.6rem]'>
-          {EVENT_TYPES.map((type) => {
-            const { label, icon: Icon } = EVENT_TYPE_META[type];
-            return (
-              <li key={type} className='flex flex-col items-center gap-[0.4rem] text-center'>
-                <Icon className='size-[6rem]' />
-                <span className='caption-rg-10'>{label}</span>
-              </li>
-            );
-          })}
-        </ul>
       </Section>
 
       <Section title='Envelope (small)'>
