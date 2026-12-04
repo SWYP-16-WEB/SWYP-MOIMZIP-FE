@@ -14,7 +14,7 @@ export default function QaLayout({ children }: LayoutProps<'/qa'>) {
     <>
       {/* 하단 고정 탭이 화면 아래 내용을 가리지 않도록 여백을 둡니다. */}
       <div className='flex flex-1 flex-col pb-[8rem]'>{children}</div>
-      <div className='fixed inset-x-0 bottom-[max(2rem,env(safe-area-inset-bottom))] z-50 flex justify-center'>
+      <div className='fixed-center bottom-[max(2rem,env(safe-area-inset-bottom))] z-50 flex justify-center'>
         <Footer items={QA_TABS} aria-label='QA 화면 이동' />
       </div>
     </>
