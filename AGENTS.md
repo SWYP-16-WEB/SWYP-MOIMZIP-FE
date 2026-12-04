@@ -13,6 +13,7 @@
 ## Repository
 
 - Stack: Next.js 16.4.6 (App Router), React 19.3.0, TypeScript 5.9.3, Tailwind CSS 4.3.3
+- 클라이언트 공용 상태 관리: Jotai (토스트)
 - 서버 상태 관리: TanStack Query
 - 서버 API 통신: Axios
 - 서버 연동 도구는 별도 작업 브랜치에서 세팅했습니다. 작업 브랜치의 `package.json`과 기존 연동 코드에 반영되었는지 확인한 뒤 사용합니다.
