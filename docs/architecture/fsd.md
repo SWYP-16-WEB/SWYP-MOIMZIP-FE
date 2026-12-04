@@ -42,6 +42,7 @@ app → views → features → entities → shared
 - `app`과 `shared`는 슬라이스 없이 세그먼트(`api`, `ui` 등)로 나누며, 내부 참조에 슬라이스 규칙을 적용하지 않습니다.
 - 슬라이스 외부에 공개할 코드는 `index.ts`로 노출하고, 다른 슬라이스는 `index.ts`를 통해서만 import합니다.
 - `app/**/page.tsx`는 라우팅만 담당하며, 화면 구현은 `views`의 public API를 사용합니다.
+- 파비콘·공유(OG) 이미지는 `public/images/`에 두고, 루트 `app/layout.tsx`의 `metadata`(`icons`, `openGraph`, `twitter`)에서 경로를 연결합니다. 이미지를 바꾸면 `metadata`의 크기 값도 함께 확인합니다.
 - 레이어 방향 위반은 ESLint `no-restricted-imports`로 검사합니다. 같은 레이어의 슬라이스 간 참조는 리뷰에서 확인합니다.
 
 ## 레이어별 책임
