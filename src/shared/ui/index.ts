@@ -2,6 +2,7 @@
 export * from './bottom-sheet';
 export * from './button';
 export * from './checkbox';
+export * from './circular-progress';
 export * from './copy-field';
 export * from './date-picker';
 export * from './dropdown';
