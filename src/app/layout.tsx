@@ -69,10 +69,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             스크롤 영역에 좌우 2rem·상단 5.5rem·하단 3.5rem 여백을 두고, 페이지는 flex-1로 남은 높이를 채웁니다.
             바텀시트 스크롤 잠금은 data-app-scroll 영역을 함께 잠급니다.
           */}
-          <div className='mx-auto h-dvh w-full max-w-[45rem]'>
+          <div className='mx-auto h-dvh w-full max-w-app'>
             <div
               data-app-scroll
-              className='h-full [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden'
+              className='scrollbar-hide h-full overflow-y-auto overscroll-contain'
             >
               <div className='flex min-h-full flex-col px-[2rem] pt-[5.5rem] pb-[3.5rem]'>
                 {children}
