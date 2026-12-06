@@ -59,10 +59,12 @@ Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으�
 | title2 - sb 20    | `title-sb-20`   | `2rem`    | 600  | 150% |
 | title2 - bold 20  | `title-b-20`    | `2rem`    | 700  | 150% |
 | body1 - sb 16     | `body-sb-16`    | `1.6rem`  | 600  | 150% |
+| body2 - med 16    | `body-md-16`    | `1.6rem`  | 500  | 150% |
 | body2 - med 14    | `body-md-14`    | `1.4rem`  | 500  | 150% |
 | caption1 - reg 12 | `caption-rg-12` | `1.2rem`  | 400  | 150% |
 | caption2 - sb 12  | `caption-sb-12` | `1.2rem`  | 600  | 150% |
 | caption3 - reg 10 | `caption-rg-10` | `1rem`    | 400  | 150% |
+| caption4 - sb 10  | `caption-sb-10` | `1rem`    | 600  | 150% |
 | caption - med 8   | `caption-md-8`  | `0.8rem`  | 500  | 150% |
 | caption - med 7   | `caption-md-7`  | `0.7rem`  | 500  | 150% |
 
