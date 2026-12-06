@@ -57,7 +57,8 @@ export const Header = ({
     <header
       {...props}
       className={cn(
-        'grid h-[2.4rem] w-full grid-cols-[2.4rem_minmax(0,1fr)_2.4rem] items-center',
+        // 스크롤해도 화면 위에 붙어 있도록 고정하고, 늘린 위아래 여백만큼 음수 여백으로 배치는 유지합니다.
+        'sticky top-0 z-40 -mx-[2rem] -my-[1.2rem] box-content grid h-[2.4rem] grid-cols-[2.4rem_minmax(0,1fr)_2.4rem] items-center px-[2rem] py-[1.2rem] backdrop-blur-[1rem]',
         className,
       )}
     >

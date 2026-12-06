@@ -42,6 +42,7 @@ app → views → features → entities → shared
 - `app`과 `shared`는 슬라이스 없이 세그먼트(`api`, `ui` 등)로 나누며, 내부 참조에 슬라이스 규칙을 적용하지 않습니다.
 - 슬라이스 외부에 공개할 코드는 `index.ts`로 노출하고, 다른 슬라이스는 `index.ts`를 통해서만 import합니다.
 - `app/**/page.tsx`는 라우팅만 담당하며, 화면 구현은 `views`의 public API를 사용합니다.
+- 파비콘·공유(OG) 이미지는 `public/images/`에 두고, 루트 `app/layout.tsx`의 `metadata`(`icons`, `openGraph`, `twitter`)에서 경로를 연결합니다. 이미지를 바꾸면 `metadata`의 크기 값도 함께 확인합니다.
 - 레이어 방향 위반은 ESLint `no-restricted-imports`로 검사합니다. 같은 레이어의 슬라이스 간 참조는 리뷰에서 확인합니다.
 
 ## 레이어별 책임
@@ -80,9 +81,11 @@ entities/event/
 
 - 진행 중인 이벤트 상세(1-4)와 초대장 수정(6-1)은 디자인 시안에서 하나의 화면으로 통합되었습니다. 접속자 권한(주최자/참여자)에 따라 하단 버튼을 분기하는 `views` 슬라이스 하나로 구현합니다. 완료된 이벤트(1-3)는 별도 슬라이스로 둡니다.
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
-- 한 화면에서만 쓰이는 UI는 `views` 슬라이스 내부에 둡니다. (`views/create-event/ui`의 `CategoryCard`(3-1)·`FeatureCard`(3-3), 체크리스트 항목·원형 진행률·항목 바텀시트(7-1 ~ 7-3))
+- 한 화면에서만 쓰이는 UI는 `views` 슬라이스 내부에 둡니다. (`views/create-event/ui`의 `CategoryCard`(3-1)·`FeatureCard`(3-3), 체크리스트 항목·항목 바텀시트(7-1 ~ 7-3))
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 회원 화면(5-1, 5-2)의 하단 탭바는 회원 전용 route group의 `layout.tsx`에서 배치합니다.
+
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·아이콘을 공유합니다. `CUSTOM`의 라벨은 선택 화면용이며, 사용자가 입력한 모임 이름은 별도 데이터로 관리합니다.
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
@@ -140,6 +143,10 @@ const { setReminder } = useCreateEventDraft();
 - `DatePicker`는 도메인과 무관한 날짜 선택 UI로 `shared/ui/date-picker`에 둡니다. 선택값과 저장 처리는 상위 화면에서 관리합니다.
 
 - `Toast`는 `shared/ui/toast`에 두며 문구는 호출부에서 전달합니다. Jotai 상태와 자동 닫힘은 공용 UI에서 관리하고, `app/layout.tsx`에서 `JotaiProvider` 안에 전역 표시 영역을 연결합니다. 표시·닫힘에 0.3초 페이드를 적용하며, 표시 시점의 포커스가 있는 모달에 연결합니다.
+
+- `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
+
+- `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 
 ## 인증
 
