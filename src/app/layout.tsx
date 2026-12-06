@@ -74,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               data-app-scroll
               className='scrollbar-hide h-full overflow-y-auto overscroll-contain'
             >
-              <div className='flex min-h-full flex-col px-[2rem] pb-[3.5rem]'>{children}</div>
+              <div className='flex min-h-full flex-col px-[2rem]'>{children}</div>
             </div>
           </div>
         </QueryProvider>
