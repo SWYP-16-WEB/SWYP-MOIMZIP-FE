@@ -3,6 +3,8 @@ import '@/styles/globals.css';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 
+import { ToastViewport } from '@/shared/ui';
+
 import { JotaiProvider } from './providers/JotaiProvider';
 import { QueryProvider } from './providers/QueryProvider';
 
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               {children}
             </div>
           </QueryProvider>
+          <ToastViewport />
         </JotaiProvider>
       </body>
     </html>
