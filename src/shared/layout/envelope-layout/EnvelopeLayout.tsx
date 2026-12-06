@@ -4,8 +4,8 @@ import { Envelope } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 interface EnvelopeLayoutProps {
+  // 뒤로가기·화면 제목이 들어간 Header를 넘깁니다. (Figma 기준 제목은 Header 안에 있음)
   header?: ReactNode;
-  title: ReactNode;
   icon?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
@@ -22,7 +22,6 @@ interface EnvelopeLayoutProps {
  */
 export const EnvelopeLayout = ({
   header,
-  title,
   icon,
   footer,
   children,
@@ -31,12 +30,11 @@ export const EnvelopeLayout = ({
 }: EnvelopeLayoutProps) => (
   <div className={cn('relative flex flex-1 flex-col', className)}>
     {header}
-    <h1 className='mt-[2.1rem] shrink-0 text-center head-b-28'>{title}</h1>
     <Envelope
       icon={icon}
       scrollable
       paperClassName={paperClassName}
-      className='mt-[1.2rem] mb-[3.4rem] flex-1 basis-0'
+      className='mt-[2.5rem] mb-[3.4rem] flex-1 basis-0'
     >
       {children}
     </Envelope>

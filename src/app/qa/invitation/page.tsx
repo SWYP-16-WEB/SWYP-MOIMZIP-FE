@@ -175,8 +175,7 @@ export default function QaInvitationPage() {
 
   return (
     <EnvelopeLayout
-      header={<Header variant='back' onBack={() => router.back()} />}
-      title='초대장을 작성해주세요'
+      header={<Header variant='back' title='초대장을 작성해주세요' onBack={() => router.back()} />}
       icon={
         photoUrl ? (
           <Image
