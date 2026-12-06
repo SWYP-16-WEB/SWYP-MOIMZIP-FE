@@ -66,9 +66,9 @@ export const Header = ({
     <header
       {...props}
       className={cn(
-        // 화면 위 2rem 여백을 두고 시작해 스크롤해도 위에 고정됩니다. Figma 상단 상태 표시줄 영역은 구현하지 않습니다. (design-tokens.md 화면 레이아웃 기준)
+        // 화면 맨 위(0)에서 시작해 스크롤해도 위에 고정됩니다. Figma 상단 상태 표시줄 영역은 구현하지 않습니다. (design-tokens.md 화면 레이아웃 기준)
         // 아래로 늘린 여백(0.6rem)은 음수 여백으로 상쇄해 다음 요소 위치는 시안 기준(Header 아래)으로 둡니다.
-        'sticky top-0 z-40 -mx-[2rem] -mb-[0.6rem] grid grid-cols-[2.4rem_minmax(0,1fr)_2.4rem] items-start px-[2rem] pt-[2rem] pb-[0.6rem] backdrop-blur-[1rem]',
+        'sticky top-0 z-40 -mx-[2rem] -mb-[0.6rem] grid grid-cols-[2.4rem_minmax(0,1fr)_2.4rem] items-start px-[2rem] pb-[0.6rem] backdrop-blur-[1rem]',
         className,
       )}
     >
