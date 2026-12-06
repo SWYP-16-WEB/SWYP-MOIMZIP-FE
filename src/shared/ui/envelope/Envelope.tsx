@@ -15,6 +15,7 @@ type EnvelopeSize = 'large' | 'small';
  * - envelope: 봉투 뒷면 너비, 무대(stage) 하단 기준 봉투 위치, 기울기
  * - paper: 봉투에 꽂힌 내지 크기·둥글기·그림자 (large는 화면 높이가 부족하면 최소 높이까지 줄어든다)
  * - icon: 상단 아이콘 크기와 내지와 겹치는 높이
+ *   large는 화면 높이가 760px 이하이면 아이콘을 줄여(150px → 약 110px) 내지가 쓸 공간을 늘린다. (아이폰 Safari 등 짧은 화면)
  * - stage: 내지 하단부터 봉투 하단까지의 여백 (small은 기울어진 봉투의 가장 아래 지점까지)
  * - shrinkableStage: 높이가 정해진 부모 안에서 스크롤할 때 무대가 차지하는 범위 (내지 높이 + 하단 여백)
  *   최소 높이를 내지 최소 높이(60cqw) + 하단 여백으로 두어, 화면이 짧아도 내지 하단 여백이 줄지 않는다.
@@ -39,7 +40,7 @@ const ENVELOPE_SIZE_STYLES: Record<
     envelope: 'bottom-0 w-full',
     paper:
       'h-[112.821cqw] min-h-[60cqw] w-[77.949cqw] rounded-[5.128cqw] shadow-[1.282cqw_1.282cqw_1.282cqw_color-mix(in_srgb,var(--color-bg-primary)_20%,transparent)]',
-    icon: '-mb-[10cqw] size-[38.462cqw]',
+    icon: '-mb-[10cqw] size-[38.462cqw] [@media(max-height:760px)]:-mb-[7.28cqw] [@media(max-height:760px)]:size-[28cqw]',
     stage: 'pb-[18.026cqw]',
     shrinkableStage: 'min-h-[78.026cqw] flex-1 basis-0 contain-size',
     scrollablePaper: 'grow',
