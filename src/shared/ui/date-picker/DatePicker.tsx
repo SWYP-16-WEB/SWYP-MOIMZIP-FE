@@ -63,11 +63,11 @@ export const DatePicker = ({
       aria-label={ariaLabel}
       className={cn(
         GLASS_CLASS_NAME,
-        'w-[24.3rem] max-w-full rounded-[0.8rem] bg-bg-primary/40 px-[0.9rem] pt-[1rem] pb-[0.4rem] text-text-white shadow-[inset_0_0_0.6rem_var(--color-calendar-shadow)] backdrop-blur-[0.7rem]',
+        'w-[24.3rem] max-w-full rounded-[0.8rem] bg-bg-primary/40 px-[0.9rem] pt-[1rem] pb-[0.6rem] text-text-white shadow-[inset_0_0_0.6rem_var(--color-calendar-shadow)] backdrop-blur-[0.7rem]',
         className,
       )}
     >
-      <div className='mb-[1rem] flex h-[2.1rem] items-center justify-between pr-[0.6rem]'>
+      <div className='mb-[1rem] flex h-[2.1rem] items-start justify-between pr-[0.6rem]'>
         <span
           id={headingId}
           aria-live='polite'
@@ -97,7 +97,11 @@ export const DatePicker = ({
           />
         </div>
       </div>
-      <table role='grid' aria-labelledby={headingId} className='w-full table-fixed border-collapse'>
+      <table
+        role='grid'
+        aria-labelledby={headingId}
+        className='ml-[0.1rem] w-[calc(100%-0.1rem)] table-fixed border-collapse'
+      >
         <thead>
           <tr>
             {datePickerUtils.WEEKDAY_LABELS.map((label, weekday) => (
@@ -105,7 +109,7 @@ export const DatePicker = ({
                 key={label}
                 scope='col'
                 aria-label={`${datePickerUtils.WEEKDAYS[weekday]}요일`}
-                className='h-[2.6rem] pb-[0.6rem] text-center caption-md-7 text-text-white/70'
+                className='h-[2.2rem] p-0 text-center caption-md-7 text-text-white/70'
               >
                 {label}
               </th>
@@ -122,7 +126,7 @@ export const DatePicker = ({
                     key={dateKey}
                     aria-selected={dateState?.isSelected}
                     aria-disabled={dateState?.isDisabled}
-                    className='h-[2.5rem] p-0 text-center [tr:last-child_&]:h-[2rem]'
+                    className='h-[2.8rem] p-0 text-center align-middle'
                   >
                     {date ? (
                       <button
@@ -138,7 +142,7 @@ export const DatePicker = ({
                       >
                         <span
                           className={cn(
-                            'flex size-[2rem] items-center justify-center rounded-full caption-rg-10',
+                            'flex size-[2rem] items-center justify-center rounded-full caption-rg-12',
                             dateState?.isSelected
                               ? 'bg-text-white text-bg-primary group-disabled/date:text-bg-primary/50'
                               : 'text-text-white group-disabled/date:text-text-white/50',
