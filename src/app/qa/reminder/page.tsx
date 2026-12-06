@@ -60,14 +60,14 @@ export default function QaReminderPage() {
 
   return (
     <main className='flex flex-1 flex-col'>
-      <Header variant='back' onBack={() => router.back()} />
-      <h1 className='mt-[2.1rem] text-center head-b-28'>
-        게스트 리마인드 알림을
-        <br />
-        설정할게요
-      </h1>
+      <Header
+        variant='back'
+        title={'게스트 리마인드 알림을\n설정할게요'}
+        onBack={() => router.back()}
+        className='whitespace-pre-line'
+      />
 
-      <div className='mt-[3.4rem] flex flex-col gap-[2.1rem]'>
+      <div className='mt-[5.8rem] flex flex-col gap-[2.1rem]'>
         <Section title='언제 보낼까요?'>
           <div className='flex gap-[0.8rem]'>
             {SEND_DAY_OPTIONS.map((option) => (
