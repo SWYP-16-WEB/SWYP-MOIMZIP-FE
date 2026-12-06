@@ -71,3 +71,10 @@
   line-height: 1.5;
   letter-spacing: 0;
 }
+
+@utility caption-md-8 {
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}

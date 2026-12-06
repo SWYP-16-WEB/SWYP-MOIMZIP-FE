@@ -15,6 +15,7 @@ const mergeClasses = extendTailwindMerge<'typography'>({
         'caption-sb-12',
         'caption-rg-10',
         'caption-md-7',
+        'caption-md-8',
       ],
     },
     conflictingClassGroups: {

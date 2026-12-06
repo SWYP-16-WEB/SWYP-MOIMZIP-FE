@@ -109,7 +109,7 @@ export const DatePicker = ({
                 key={label}
                 scope='col'
                 aria-label={`${datePickerUtils.WEEKDAYS[weekday]}요일`}
-                className='h-[2.2rem] p-0 text-center caption-md-7 text-text-white/70'
+                className='h-[2.2rem] p-0 text-center caption-md-8 text-text-white/70'
               >
                 {label}
               </th>
