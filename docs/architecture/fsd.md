@@ -121,7 +121,7 @@ const { setReminder } = useCreateEventDraft();
 | 입력     | `InputBase` 기반 `FilledInput`·`InfoField`·`InfoFieldInput`·`LineInput`, `textarea` 기반 `TextFieldInput` (구현 완료), 라벨·필수 표시·에러 문구·글자 수 카운터를 묶은 입력 필드                                                                                      |
 | 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                               |
 | 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능) |
-| 오버레이 | 바텀시트, 토스트(시안 미정)                                                                                                                                                                                                                                          |
+| 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                          |
 | 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료)                                                                                                            |
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
@@ -141,6 +141,8 @@ const { setReminder } = useCreateEventDraft();
 - 입력 컴포넌트는 `shared/ui/input`에 구현되어 있으며 `@/shared/ui`에서 가져옵니다. 공통 기반인 `InputBase`는 폴더 내부에서만 사용합니다. 사용 방법은 [입력 컴포넌트 문서](../design/inputs.md)를 참고합니다.
 
 - `DatePicker`는 도메인과 무관한 날짜 선택 UI로 `shared/ui/date-picker`에 둡니다. 선택값과 저장 처리는 상위 화면에서 관리합니다.
+
+- `Toast`는 `shared/ui/toast`에 두며 문구는 호출부에서 전달합니다. Jotai 상태와 자동 닫힘은 공용 UI에서 관리하고, `app/layout.tsx`에서 `JotaiProvider` 안에 전역 표시 영역을 연결합니다. 표시·닫힘에 0.3초 페이드를 적용하며, 표시 시점의 포커스가 있는 모달에 연결하고, 닫힘·제거 시 남은 모달이나 본문으로 옮깁니다. 접근성 안내는 시각 표시와 분리해 빈 영역을 먼저 렌더링합니다.
 
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
 
