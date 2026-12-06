@@ -58,13 +58,14 @@ export default function QaComponentsPage() {
   const close = () => setOpenSheet(null);
 
   return (
-    <main className='flex flex-col gap-[2.4rem]'>
+    <main className='flex flex-col gap-[2.4rem] pt-[2rem]'>
       <h1 className='head-b-28'>공용 컴포넌트</h1>
 
       <Section title='Header'>
         <Header variant='logo-user' onLogoClick={() => undefined} onMyPage={() => undefined} />
         <Header variant='back-logo' onBack={() => undefined} onLogoClick={() => undefined} />
         <Header variant='back' onBack={() => undefined} />
+        <Header variant='back' title='제목이 있는 헤더' onBack={() => undefined} />
       </Section>
 
       <Section title='Button'>
