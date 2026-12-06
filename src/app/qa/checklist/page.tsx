@@ -102,21 +102,23 @@ export default function QaChecklistPage() {
 
   return (
     <main className='flex flex-1 flex-col items-center'>
-      <Header variant='back' onBack={() => router.back()} className='self-stretch' />
-      <h1 className='mt-[2.1rem] text-center head-b-28'>
-        {items.length}개 항목 중 {completedCount}개 완료
-      </h1>
+      <Header
+        variant='back'
+        title={`${items.length}개 항목 중 ${completedCount}개 완료`}
+        onBack={() => router.back()}
+        className='self-stretch'
+      />
 
       <CircularProgress
         value={progress}
         aria-label='준비물 체크리스트 진행률'
-        className='mt-[2.2rem]'
+        className='mt-[4.4rem]'
       >
         <BirthdayIcon />
       </CircularProgress>
-      <p className='mt-[1.3rem] caption-rg-12'>항목 클릭 시 세부사항 수정 가능해요</p>
+      <p className='mt-[2.7rem] caption-rg-12'>항목 클릭 시 세부사항 수정 가능해요</p>
 
-      <section className='mt-[0.9rem] w-full rounded-[1rem] bg-brand-primary/10 px-[1.2rem] pt-[1.8rem] pb-[1.4rem]'>
+      <section className='mt-[1.7rem] w-full rounded-[1rem] bg-brand-primary/10 px-[1.2rem] pt-[1.8rem] pb-[1.4rem]'>
         <div className='flex items-baseline justify-between px-[0.5rem]'>
           <h2 className='title-sb-20'>준비물 체크리스트</h2>
           <span className='caption-rg-12 text-text-white/50'>Ai 추천 항목 포함</span>
@@ -132,7 +134,7 @@ export default function QaChecklistPage() {
               <button
                 type='button'
                 onClick={() => openSheet({ mode: 'edit', item })}
-                className='flex-1 text-left body-md-14'
+                className='flex-1 text-left body-md-16'
               >
                 {item.label}
               </button>

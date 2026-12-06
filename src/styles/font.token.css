@@ -37,6 +37,13 @@
   letter-spacing: 0;
 }
 
+@utility body-md-16 {
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
 @utility body-md-14 {
   font-size: 1.4rem;
   font-weight: 500;
@@ -61,6 +68,13 @@
 @utility caption-rg-10 {
   font-size: 1rem;
   font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@utility caption-sb-10 {
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0;
 }
