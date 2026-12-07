@@ -1,6 +1,3 @@
-import { EVENT_TYPE_META } from './eventTypeMeta';
-import type { Invitation } from './invitation';
-
 const HANGUL_START = 0xac00;
 const HANGUL_END = 0xd7a3;
 const FINAL_CONSONANT_COUNT = 28;
@@ -14,13 +11,6 @@ export const getDirectionParticle = (word: string) => {
   const finalConsonant = (code - HANGUL_START) % FINAL_CONSONANT_COUNT;
   return finalConsonant === 0 || finalConsonant === FINAL_CONSONANT_RIEUL ? '로' : '으로';
 };
-
-// 모임 유형 이름입니다. 직접 입력(CUSTOM)은 사용자가 입력한 이름을 씁니다.
-export const getEventTypeLabel = ({
-  eventType,
-  customEventType,
-}: Pick<Invitation, 'eventType' | 'customEventType'>) =>
-  eventType === 'CUSTOM' && customEventType ? customEventType : EVENT_TYPE_META[eventType].label;
 
 const eventAtFormatter = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',

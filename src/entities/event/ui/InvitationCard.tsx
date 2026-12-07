@@ -3,12 +3,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
-import {
-  formatEventAt,
-  formatFee,
-  getDirectionParticle,
-  getEventTypeLabel,
-} from '../model/formatInvitation';
+import { formatEventAt, formatFee, getDirectionParticle } from '../model/formatInvitation';
 import type { Invitation } from '../model/invitation';
 import type { InvitationCardSize } from './invitationCardStyles';
 import { INVITATION_CARD_STYLES } from './invitationCardStyles';
@@ -93,8 +88,8 @@ export const InvitationCard = ({
 
       <p className={cn('w-full', layout.message, photoGap)}>
         <span className={lineClassName}>
-          <Highlight className={highlightClassName}>{title}</Highlight>의{' '}
-          {getEventTypeLabel(invitation)}
+          {/* 모임 유형은 2-1 상단 문구에만 쓰고 카드에는 제목만 보여 줍니다. */}
+          <Highlight className={highlightClassName}>{title}</Highlight>
         </span>{' '}
         <span className={lineClassName}>
           <Highlight className={highlightClassName}>{formatEventAt(eventAt)}</Highlight>
