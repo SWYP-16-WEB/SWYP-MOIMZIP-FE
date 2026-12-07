@@ -1,0 +1,128 @@
+import { EVENT_TYPES } from '@/entities/event';
+
+import type {
+  CreateEventChecklistItem,
+  CreateEventDraft,
+  CreateEventReminder,
+} from './createEventDraft';
+
+export const DRAFT_STORAGE_KEY = 'moimzip:create-event-draft';
+const DRAFT_STORAGE_VERSION = 1;
+
+const hasRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasNullableString = (value: unknown): value is string | null =>
+  value === null || typeof value === 'string';
+
+const hasRemotePhotoUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+};
+
+const hasChecklistItem = (value: unknown): value is CreateEventChecklistItem =>
+  hasRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.content === 'string' &&
+  hasNullableString(value.memo) &&
+  hasNullableString(value.purchaseUrl) &&
+  typeof value.isDone === 'boolean';
+
+const hasReminder = (value: unknown): value is CreateEventReminder =>
+  hasRecord(value) &&
+  hasNullableString(value.reminderAt) &&
+  typeof value.title === 'string' &&
+  typeof value.message === 'string';
+
+// 완성 여부·제출 가능 여부가 아니라 저장 데이터의 구조만 검사합니다.
+const hasDraft = (value: unknown): value is CreateEventDraft =>
+  hasRecord(value) &&
+  (value.eventType === null || EVENT_TYPES.some((eventType) => eventType === value.eventType)) &&
+  hasNullableString(value.customEventType) &&
+  typeof value.title === 'string' &&
+  hasNullableString(value.eventAt) &&
+  typeof value.place === 'string' &&
+  hasNullableString(value.rsvpDeadline) &&
+  hasNullableString(value.settlementInfo) &&
+  (value.fee === null || (typeof value.fee === 'number' && Number.isFinite(value.fee))) &&
+  hasNullableString(value.photoKey) &&
+  (value.photoUrl === null || hasRemotePhotoUrl(value.photoUrl)) &&
+  Array.isArray(value.checklistItems) &&
+  value.checklistItems.every(hasChecklistItem) &&
+  new Set(value.checklistItems.map(({ id }) => id)).size === value.checklistItems.length &&
+  (value.reminder === null || hasReminder(value.reminder));
+
+// 저장 대상 필드만 복사해 File 등 화면 전용 값이 저장소에 섞이지 않게 합니다.
+export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
+  eventType: draft.eventType,
+  customEventType: draft.eventType === 'CUSTOM' ? draft.customEventType : null,
+  title: draft.title,
+  eventAt: draft.eventAt,
+  place: draft.place,
+  rsvpDeadline: draft.rsvpDeadline,
+  settlementInfo: draft.settlementInfo,
+  fee: draft.fee,
+  photoKey: draft.photoKey,
+  // OS 선택기의 임시 blob/data URL은 로그인 왕복 후 복원할 수 없습니다.
+  photoUrl: hasRemotePhotoUrl(draft.photoUrl) ? draft.photoUrl : null,
+  checklistItems: draft.checklistItems.map(({ id, content, memo, purchaseUrl, isDone }) => ({
+    id,
+    content,
+    memo,
+    purchaseUrl,
+    isDone,
+  })),
+  reminder: draft.reminder
+    ? {
+        reminderAt: draft.reminder.reminderAt,
+        title: draft.reminder.title,
+        message: draft.reminder.message,
+      }
+    : null,
+});
+
+export const readDraft = (): { draft: CreateEventDraft | null; storageAvailable: boolean } => {
+  try {
+    const stored = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!stored) return { draft: null, storageAvailable: true };
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(stored);
+    } catch {
+      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      return { draft: null, storageAvailable: true };
+    }
+    if (!hasRecord(parsed) || parsed.version !== DRAFT_STORAGE_VERSION || !hasDraft(parsed.draft)) {
+      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      return { draft: null, storageAvailable: true };
+    }
+    return { draft: copyDraft(parsed.draft), storageAvailable: true };
+  } catch {
+    return { draft: null, storageAvailable: false };
+  }
+};
+
+export const writeDraft = (draft: CreateEventDraft): boolean => {
+  try {
+    window.sessionStorage.setItem(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify({ version: DRAFT_STORAGE_VERSION, draft: copyDraft(draft) }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const removeDraft = (): boolean => {
+  try {
+    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
