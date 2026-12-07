@@ -369,7 +369,16 @@
 
 ```json
 {
-  "items": [{ "content": "케이크 주문" }, { "content": "풍선 장식" }]
+  "items": [
+    { "content": "케이크 주문" },
+    { "content": "풍선 장식" },
+    { "content": "생일 초 준비" },
+    { "content": "선물 준비" },
+    { "content": "장소 예약 확인" },
+    { "content": "음료·간식 준비" },
+    { "content": "포토존 꾸미기" },
+    { "content": "참석 인원 확인" }
+  ]
 }
 ```
 
@@ -802,7 +811,8 @@
   "fee": 15000,
   "settlementInfo": "회비는 당일 현금으로",
   "status": "IN_PROGRESS",
-  "edited": true
+  "edited": true,
+  "attendingCount": null
 }
 ```
 
@@ -1153,6 +1163,55 @@ X-Host-Code: (이벤트를 만들 때 받은 코드)
     {
       "itemId": 41,
       "content": "케이크 주문",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 42,
+      "content": "풍선 장식",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 43,
+      "content": "생일 초 준비",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 44,
+      "content": "선물 준비",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 45,
+      "content": "장소 예약 확인",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 46,
+      "content": "음료·간식 준비",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 47,
+      "content": "포토존 꾸미기",
+      "memo": null,
+      "purchaseUrl": null,
+      "isDone": false
+    },
+    {
+      "itemId": 48,
+      "content": "참석 인원 확인",
       "memo": null,
       "purchaseUrl": null,
       "isDone": false
