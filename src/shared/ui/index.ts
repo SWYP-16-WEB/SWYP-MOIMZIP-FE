@@ -12,4 +12,5 @@ export * from './header';
 export * from './image-box';
 export * from './input';
 export * from './list-card';
+export * from './result-screen';
 export * from './toast';
