@@ -1,0 +1,52 @@
+import type { EventType } from '@/entities/event';
+
+export interface CreateEventChecklistItem {
+  // API 전송용 ID가 아니라 작성 중 항목을 구분하는 키입니다.
+  id: string;
+  content: string;
+  memo: string | null;
+  purchaseUrl: string | null;
+  isDone: boolean;
+}
+
+export interface CreateEventReminder {
+  reminderAt: string | null;
+  title: string;
+  message: string;
+}
+
+// API-01 필드를 기준으로 하되, 작성 중 필수 값은 비어 있을 수 있습니다.
+// photoUrl과 체크리스트 id는 화면용이며 최종 요청을 만들 때 제외합니다.
+export interface CreateEventDraft {
+  eventType: EventType | null;
+  customEventType: string | null;
+  title: string;
+  eventAt: string | null;
+  place: string;
+  rsvpDeadline: string | null;
+  settlementInfo: string | null;
+  fee: number | null;
+  photoKey: string | null;
+  // 업로드된 원격 주소만 보관합니다. File·blob/data 미리보기는 화면 상태에서 관리합니다.
+  photoUrl: string | null;
+  checklistItems: CreateEventChecklistItem[];
+  reminder: CreateEventReminder | null;
+}
+
+export type CreateEventDraftUpdate =
+  Partial<CreateEventDraft> | ((draft: CreateEventDraft) => Partial<CreateEventDraft>);
+
+export const createInitialDraft = (): CreateEventDraft => ({
+  eventType: null,
+  customEventType: null,
+  title: '',
+  eventAt: null,
+  place: '',
+  rsvpDeadline: null,
+  settlementInfo: null,
+  fee: null,
+  photoKey: null,
+  photoUrl: null,
+  checklistItems: [],
+  reminder: null,
+});
