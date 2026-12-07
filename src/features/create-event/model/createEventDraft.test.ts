@@ -308,3 +308,24 @@ test('직접 입력은 유형 선택 전에도 유지하고 실제로 다른 유
   reloaded.set(updateCreateEventDraftAtom, { eventType: 'CLUB' });
   assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, null);
 });
+
+test('날짜와 시간을 따로 작성한 상태를 저장하고 이전 초안도 그대로 복원한다', () => {
+  const first = createStore();
+  first.set(updateCreateEventDraftAtom, {
+    eventDate: '2027-01-01',
+    eventTime: '18:',
+    eventAt: null,
+  });
+  const restored = createStore();
+  restored.set(restoreCreateEventDraftAtom);
+  const { draft } = restored.get(createEventDraftAtom);
+  assert.equal(draft.eventDate, '2027-01-01');
+  assert.equal(draft.eventTime, '18:');
+  assert.equal(draft.eventAt, null);
+
+  const legacy = { ...createInitialDraft(), eventAt: '2027-01-02T18:30:00+09:00' };
+  values.set(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, draft: legacy }));
+  const legacyStore = createStore();
+  legacyStore.set(restoreCreateEventDraftAtom);
+  assert.equal(legacyStore.get(createEventDraftAtom).draft.eventAt, legacy.eventAt);
+});

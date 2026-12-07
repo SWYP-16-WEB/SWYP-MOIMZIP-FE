@@ -45,6 +45,8 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   hasNullableString(value.customEventType) &&
   typeof value.title === 'string' &&
   hasNullableString(value.eventAt) &&
+  (value.eventDate === undefined || hasNullableString(value.eventDate)) &&
+  (value.eventTime === undefined || typeof value.eventTime === 'string') &&
   typeof value.place === 'string' &&
   hasNullableString(value.rsvpDeadline) &&
   hasNullableString(value.settlementInfo) &&
@@ -77,6 +79,8 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   customEventType: draft.customEventType,
   title: draft.title,
   eventAt: draft.eventAt,
+  ...(draft.eventDate !== undefined ? { eventDate: draft.eventDate } : {}),
+  ...(draft.eventTime !== undefined ? { eventTime: draft.eventTime } : {}),
   place: draft.place,
   rsvpDeadline: draft.rsvpDeadline,
   settlementInfo: draft.settlementInfo,
