@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { CalendarIcon } from '@/shared/assets';
-import { DatePicker, IconButton, LineInput, TextButton } from '@/shared/ui';
+import { DatePicker, IconButton, LineInput } from '@/shared/ui';
 
 import { getDateLabel } from '../model/eventForm';
 import { EventFormField } from './EventFormField';
@@ -107,11 +107,6 @@ export const EventDateField = ({
               aria-label={`${label} 날짜 선택`}
               className='w-full'
             />
-            {!required && value ? (
-              <TextButton onClick={() => handleSelect(null)} className='mt-[0.5rem]'>
-                선택 해제
-              </TextButton>
-            ) : null}
           </div>
         ) : null}
       </div>
