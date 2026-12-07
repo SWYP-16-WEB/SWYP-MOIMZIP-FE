@@ -53,13 +53,28 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   (value.photoUrl === null || hasRemotePhotoUrl(value.photoUrl)) &&
   Array.isArray(value.checklistItems) &&
   value.checklistItems.every(hasChecklistItem) &&
-  new Set(value.checklistItems.map(({ id }) => id)).size === value.checklistItems.length &&
   (value.reminder === null || hasReminder(value.reminder));
+
+// 기존 ID를 우선 보존하고 충돌한 항목만 안정적인 새 키를 부여합니다.
+const copyChecklistItems = (items: CreateEventChecklistItem[]): CreateEventChecklistItem[] => {
+  const reservedIds = new Set(items.map(({ id }) => id));
+  const seenIds = new Set<string>();
+  const getUniqueId = (id: string, suffix = 2): string => {
+    const candidate = `${id}-${suffix}`;
+    return reservedIds.has(candidate) ? getUniqueId(id, suffix + 1) : candidate;
+  };
+  return items.map(({ id, content, memo, purchaseUrl, isDone }) => {
+    const nextId = seenIds.has(id) ? getUniqueId(id) : id;
+    seenIds.add(id);
+    reservedIds.add(nextId);
+    return { id: nextId, content, memo, purchaseUrl, isDone };
+  });
+};
 
 // 저장 대상 필드만 복사해 File 등 화면 전용 값이 저장소에 섞이지 않게 합니다.
 export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   eventType: draft.eventType,
-  customEventType: draft.eventType === 'CUSTOM' ? draft.customEventType : null,
+  customEventType: draft.customEventType,
   title: draft.title,
   eventAt: draft.eventAt,
   place: draft.place,
@@ -69,13 +84,7 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   photoKey: draft.photoKey,
   // OS 선택기의 임시 blob/data URL은 로그인 왕복 후 복원할 수 없습니다.
   photoUrl: hasRemotePhotoUrl(draft.photoUrl) ? draft.photoUrl : null,
-  checklistItems: draft.checklistItems.map(({ id, content, memo, purchaseUrl, isDone }) => ({
-    id,
-    content,
-    memo,
-    purchaseUrl,
-    isDone,
-  })),
+  checklistItems: copyChecklistItems(draft.checklistItems),
   reminder: draft.reminder
     ? {
         reminderAt: draft.reminder.reminderAt,
