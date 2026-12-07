@@ -14,6 +14,14 @@ interface LogoHeaderProps extends HeaderElementProps {
   logoDisabled?: boolean;
 }
 
+// 로고만 있는 헤더입니다. (Figma 2-1-1 오류·2-2 응답 완료)
+interface OnlyLogoHeaderProps extends LogoHeaderProps {
+  variant: 'logo';
+  onBack?: never;
+  onMyPage?: never;
+  title?: never;
+}
+
 interface BackLogoHeaderProps extends LogoHeaderProps {
   variant: 'back-logo';
   onBack: MouseEventHandler<HTMLButtonElement>;
@@ -38,7 +46,7 @@ interface UserHeaderProps extends LogoHeaderProps {
   title?: never;
 }
 
-type HeaderProps = BackLogoHeaderProps | BackHeaderProps | UserHeaderProps;
+type HeaderProps = OnlyLogoHeaderProps | BackLogoHeaderProps | BackHeaderProps | UserHeaderProps;
 
 export const Header = ({
   variant,
@@ -73,14 +81,14 @@ export const Header = ({
       )}
     >
       <span className={slotClassName}>
-        {variant === 'logo-user' ? null : (
+        {variant === 'back' || variant === 'back-logo' ? (
           <IconButton
             variant='plain'
             aria-label='뒤로가기'
             onClick={onBack}
             icon={<BackIcon focusable='false' />}
           />
-        )}
+        ) : null}
       </span>
       {variant === 'back' ? (
         title ? (
