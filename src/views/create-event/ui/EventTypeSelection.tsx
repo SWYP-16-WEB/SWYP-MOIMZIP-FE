@@ -53,7 +53,12 @@ export const EventTypeSelection = () => {
         </fieldset>
       </form>
       <div className='fixed-center bottom-[max(3.5rem,env(safe-area-inset-bottom))] z-40 px-[2rem]'>
-        <PrimaryButton type='submit' form={formId} disabled={!canContinue} className='w-full'>
+        <PrimaryButton
+          type='submit'
+          form={formId}
+          disabled={!canContinue}
+          className='w-full disabled:opacity-100'
+        >
           다음
         </PrimaryButton>
       </div>
