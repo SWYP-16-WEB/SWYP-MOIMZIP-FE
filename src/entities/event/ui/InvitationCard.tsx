@@ -38,14 +38,15 @@ export const InvitationCard = ({
 }: InvitationCardProps) => {
   const { title, eventAt, place, photoUrl, fee, settlementInfo, edited } = invitation;
   const hasPhoto = photoUrl !== null;
-  const detailLines = [fee ? formatFee(fee) : null, settlementInfo].filter((line): line is string =>
-    Boolean(line),
-  );
+  const isPast = variant === 'past';
+  // 참가비가 없거나 0원이면 참가비 줄을 숨깁니다. 과거형(1-3)은 참가비·정산 줄을 보여 주지 않습니다.
+  const detailLines = isPast
+    ? []
+    : [fee ? formatFee(fee) : null, settlementInfo].filter((line): line is string => Boolean(line));
+  // 여백도 실제로 보여 주는 참가비·정산 줄 기준으로 정합니다.
   const hasDetail = detailLines.length > 0;
   const styles = INVITATION_CARD_STYLES[size];
   const layout = hasPhoto ? styles.withPhoto : styles.withoutPhoto;
-  const isPast = variant === 'past';
-  // 참가비가 없거나 0원이면 참가비 줄을 숨깁니다.
   // 작은 카드에 사진이 있으면 문장을 한 덩어리로 줄바꿈하고, 나머지는 제목·일시·장소를 한 줄씩 둡니다.
   const isInline = size === 'small' && hasPhoto;
   const lineClassName = isInline ? 'inline' : 'block';
@@ -106,7 +107,7 @@ export const InvitationCard = ({
         ) : null}
       </p>
 
-      {hasDetail && !isPast ? (
+      {hasDetail ? (
         <p className={cn('w-full', layout.detail)}>
           {detailLines.map((line) => (
             <span key={line} className='block'>
