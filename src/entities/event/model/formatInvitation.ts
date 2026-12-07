@@ -4,9 +4,18 @@ const FINAL_CONSONANT_COUNT = 28;
 // 받침 ㄹ의 인덱스입니다. ㄹ 받침 뒤에는 '으로'가 아니라 '로'를 씁니다. (예: 서울로)
 const FINAL_CONSONANT_RIEUL = 8;
 
-// 장소 뒤에 붙는 조사(으로/로)를 고릅니다. 한글로 끝나지 않으면 '로'를 씁니다.
+// 숫자로 끝날 때 끝자리 발음에 받침(ㄹ 제외)이 있으면 '으로'를 씁니다.
+// 0(영)이나 끝자리가 0인 수(십·백·천·만)와 3(삼)·6(육)은 '으로', 나머지는 '로'입니다. (예: 스튜디오 3으로, 2층 1로)
+const DIGITS_WITH_FINAL_CONSONANT = new Set(['0', '3', '6']);
+
+// 끝에 붙은 괄호·따옴표·문장부호는 발음하지 않으므로 떼고 판단합니다. (예: 스타벅스(강남점) → 강남점)
+const TRAILING_SYMBOLS = /[\s)\]}>'"”’.,!?~·]+$/;
+
+// 장소 뒤에 붙는 조사(으로/로)를 고릅니다. 한글·숫자로 끝나지 않으면 '로'를 씁니다.
 export const getDirectionParticle = (word: string) => {
-  const code = word.trim().slice(-1).charCodeAt(0);
+  const lastChar = word.replace(TRAILING_SYMBOLS, '').slice(-1);
+  if (/[0-9]/.test(lastChar)) return DIGITS_WITH_FINAL_CONSONANT.has(lastChar) ? '으로' : '로';
+  const code = lastChar.charCodeAt(0);
   if (Number.isNaN(code) || code < HANGUL_START || code > HANGUL_END) return '로';
   const finalConsonant = (code - HANGUL_START) % FINAL_CONSONANT_COUNT;
   return finalConsonant === 0 || finalConsonant === FINAL_CONSONANT_RIEUL ? '로' : '으로';
