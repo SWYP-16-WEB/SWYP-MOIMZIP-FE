@@ -187,3 +187,124 @@ test('임시 사진 URL이 들어와도 저장하지 않고 나머지 입력은 
   reloaded.set(restoreCreateEventDraftAtom);
   assert.equal(reloaded.get(createEventDraftAtom).draft.title, '사진 있는 모임');
 });
+
+test('최초 읽기 실패 후 접근이 복구되면 저장값과 메모리 변경 필드만 병합한다', () => {
+  const saved = { ...createInitialDraft(), title: '기존 제목', settlementInfo: '정산 안내' };
+  values.set(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, draft: saved }));
+  const getItem = window.sessionStorage.getItem;
+  window.sessionStorage.getItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(restoreCreateEventDraftAtom);
+  store.set(updateCreateEventDraftAtom, { place: '제주' });
+  assert.equal(JSON.parse(values.get(DRAFT_STORAGE_KEY)!).draft.title, '기존 제목');
+  window.sessionStorage.getItem = getItem;
+  store.set(updateCreateEventDraftAtom, { eventType: 'BIRTHDAY' });
+  const draft = store.get(createEventDraftAtom).draft;
+  assert.equal(draft.title, '기존 제목');
+  assert.equal(draft.settlementInfo, '정산 안내');
+  assert.equal(draft.place, '제주');
+  assert.equal(draft.eventType, 'BIRTHDAY');
+  assert.equal(store.get(createEventDraftAtom).storageAvailable, true);
+});
+
+test('복원 재시도는 메모리에서 명시한 null·빈 문자열·빈 목록도 보존한다', () => {
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      draft: {
+        ...createInitialDraft(),
+        title: '기존',
+        fee: 1000,
+        checklistItems: [
+          { id: '1', content: '준비물', memo: null, purchaseUrl: null, isDone: false },
+        ],
+      },
+    }),
+  );
+  const getItem = window.sessionStorage.getItem;
+  window.sessionStorage.getItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { title: '', fee: null, checklistItems: [] });
+  window.sessionStorage.getItem = getItem;
+  store.set(restoreCreateEventDraftAtom);
+  assert.equal(store.get(createEventDraftAtom).draft.title, '');
+  assert.equal(store.get(createEventDraftAtom).draft.fee, null);
+  assert.deepEqual(store.get(createEventDraftAtom).draft.checklistItems, []);
+});
+
+test('삭제 실패 후 재복원해도 명시적으로 비운 이전 초안은 되살리지 않는다', () => {
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      draft: {
+        ...createInitialDraft(),
+        title: '삭제할 제목',
+      },
+    }),
+  );
+  const removeItem = window.sessionStorage.removeItem;
+  window.sessionStorage.removeItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(clearCreateEventDraftAtom);
+  store.set(updateCreateEventDraftAtom, { place: '새 장소' });
+  window.sessionStorage.removeItem = removeItem;
+  store.set(restoreCreateEventDraftAtom);
+  assert.equal(store.get(createEventDraftAtom).draft.title, '');
+  assert.equal(store.get(createEventDraftAtom).draft.place, '새 장소');
+  const reloaded = createStore();
+  reloaded.set(restoreCreateEventDraftAtom);
+  assert.equal(reloaded.get(createEventDraftAtom).draft.title, '');
+  assert.equal(reloaded.get(createEventDraftAtom).draft.place, '새 장소');
+});
+
+test('갱신·기존 저장값의 중복 ID를 보정하고 모든 항목과 제목을 보존한다', () => {
+  const items = ['a', 'a', 'a-2', 'a'].map((id, index) => ({
+    id,
+    content: `항목 ${index}`,
+    memo: null,
+    purchaseUrl: null,
+    isDone: false,
+  }));
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { title: '보존', checklistItems: items });
+  const updated = store.get(createEventDraftAtom).draft;
+  assert.equal(new Set(updated.checklistItems.map(({ id }) => id)).size, 4);
+  assert.deepEqual(
+    updated.checklistItems.map(({ content }) => content),
+    items.map(({ content }) => content),
+  );
+  assert.deepEqual(
+    JSON.parse(values.get(DRAFT_STORAGE_KEY)!).draft.checklistItems,
+    updated.checklistItems,
+  );
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({ version: 1, draft: { ...updated, checklistItems: items } }),
+  );
+  const reloaded = createStore();
+  reloaded.set(restoreCreateEventDraftAtom);
+  assert.equal(reloaded.get(createEventDraftAtom).draft.title, '보존');
+  assert.deepEqual(reloaded.get(createEventDraftAtom).draft.checklistItems, updated.checklistItems);
+});
+
+test('직접 입력은 유형 선택 전에도 유지하고 실제로 다른 유형으로 바꿀 때만 비운다', () => {
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { customEventType: '동창 모임' });
+  store.set(updateCreateEventDraftAtom, { title: '초대해요' });
+  assert.equal(store.get(createEventDraftAtom).draft.customEventType, '동창 모임');
+  const reloaded = createStore();
+  reloaded.set(restoreCreateEventDraftAtom);
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '동창 모임');
+  reloaded.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM' });
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '동창 모임');
+  reloaded.set(updateCreateEventDraftAtom, { eventType: 'CLUB' });
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, null);
+});

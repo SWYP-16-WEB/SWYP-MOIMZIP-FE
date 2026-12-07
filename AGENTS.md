@@ -30,6 +30,7 @@
 | 코딩·스타일링 컨벤션  | [dev-convention.md](docs/conventions/dev-convention.md)          |
 | 프로젝트 구조·의존성  | [fsd.md](docs/architecture/fsd.md)                               |
 | 서버 연동·인증        | [server-integration.md](docs/architecture/server-integration.md) |
+| API 엔드포인트 명세   | [api-specification.md](docs/architecture/api-specification.md)   |
 | 화면 맵·라우트        | [routes.md](docs/architecture/routes.md)                         |
 | 포맷팅·Lint·Git hook  | [tooling.md](docs/conventions/tooling.md)                        |
 | 디자인 토큰·사용 예시 | [design-tokens.md](docs/design/design-tokens.md)                 |

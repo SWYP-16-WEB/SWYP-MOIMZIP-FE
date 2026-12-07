@@ -122,12 +122,13 @@ const { setReminder } = useCreateEventDraft();
 | 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                               |
 | 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능) |
 | 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                          |
-| 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료)                                                                                                            |
+| 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료), 로고·아이콘·제목·설명·하단 버튼 안내 화면(`ResultScreen`, 구현 완료: 2-1 오류·만료, 2-2 응답 완료, 404)   |
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
   - `Envelope`는 봉투 뒷면·내지(배경·크기·둥글기·그림자)·앞면과 상단 아이콘 배치만 담당합니다. `large`(1-3·3-2, 시안 기준 내지 304×440)는 편지지가 봉투에 깊이 들어간 1-3 시안 위치를 따르고, `small`(4-1·6-1, 시안 기준 내지 204×244)은 봉투가 -7.21° 기울어집니다.
   - 큰 봉투가 화면을 차지하는 화면(3-2·3-4·1-3)은 `shared/layout`의 `EnvelopeLayout`을 사용합니다. 헤더(`header`, 화면 제목은 `Header`의 `title`)·아이콘(`icon`)·하단 버튼(`footer`)을 slot으로 받고, 화면 높이를 채워 봉투를 화면 아래에 붙이며 `footer`는 봉투 앞면 위에 겹칩니다. 화면 높이가 부족하면 내지 높이가 줄어들고 내지 안 내용은 스크롤합니다(`Envelope`의 `scrollable`). 내지가 최소 높이까지 줄어도 부족하면 내지 하단 여백을 유지한 채 화면 전체가 스크롤됩니다. 라우트 `layout.tsx` 대신 컴포넌트로 둔 이유는 제목·아이콘·버튼이 페이지마다 다르고 이벤트 데이터에 따라 바뀌기 때문입니다. 작은 봉투 화면(4-1·6-1)은 `Envelope`를 그대로 사용합니다.
   - 크기·위치는 시안 폭(390px) 대비 비율(`cqw`)로 계산해 모든 폰에서 같은 비율로 보이며, 봉투는 공통 레이아웃의 좌우 여백을 넘어 화면 양끝까지 채웁니다.
+  - 초대장 내용은 `entities/event`의 `InvitationCard`(구현 완료)를 `Envelope` 안에 넣어 씁니다. 데이터는 `Invitation` 타입(API-06·09 응답 기준)으로 받고, `size`(large·small)와 `variant='past'`(1-3 과거형, `attendeeCount`로 참석 인원)를 지정합니다. 일시·참가비·조사(으로/로) 문구는 `model/formatInvitation.ts`에서 만듭니다.
   - 내지 안쪽 여백은 내용(대표 사진·참가비 유무)에 따라 달라지므로 `InvitationCard`에서 정합니다. Figma '초대장 패딩값' 기준 값(시안 폭 390px 기준 px)은 아래와 같으며, `Envelope`와 같은 비율로 줄어들도록 `cqw`로 옮깁니다.
 
     | 크기  | 대표 사진 있음                  | 대표 사진 없음                                 |
@@ -147,6 +148,8 @@ const { setReminder } = useCreateEventDraft();
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
 
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
+
+- `ResultScreen`은 `shared/ui/result-screen`의 공용 안내 화면입니다. `header`(기본은 로고만 있는 `Header variant='logo'`)·`icon`·`title`·`description`·`action`을 slot으로 받고, 아이콘·제목·설명 묶음은 Header와 하단 버튼 사이 가운데에 둡니다. 문구와 [완료] 이동(`getHomePath`)은 사용하는 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 
 ## 인증
 
