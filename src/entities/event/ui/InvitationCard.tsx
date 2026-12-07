@@ -42,7 +42,10 @@ export const InvitationCard = ({
   // 참가비가 없거나 0원이면 참가비 줄을 숨깁니다. 과거형(1-3)은 참가비·정산 줄을 보여 주지 않습니다.
   const detailLines = isPast
     ? []
-    : [fee ? formatFee(fee) : null, settlementInfo].filter((line): line is string => Boolean(line));
+    : [
+        { key: 'fee', text: fee ? formatFee(fee) : null },
+        { key: 'settlement', text: settlementInfo },
+      ].filter((line): line is { key: string; text: string } => Boolean(line.text));
   // 여백도 실제로 보여 주는 참가비·정산 줄 기준으로 정합니다.
   const hasDetail = detailLines.length > 0;
   const styles = INVITATION_CARD_STYLES[size];
@@ -109,9 +112,9 @@ export const InvitationCard = ({
 
       {hasDetail ? (
         <p className={cn('w-full', layout.detail)}>
-          {detailLines.map((line) => (
-            <span key={line} className='block'>
-              {line}
+          {detailLines.map(({ key, text }) => (
+            <span key={key} className='block'>
+              {text}
             </span>
           ))}
         </p>
