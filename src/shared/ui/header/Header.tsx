@@ -14,7 +14,6 @@ interface LogoHeaderProps extends HeaderElementProps {
   logoDisabled?: boolean;
 }
 
-// 로고만 있는 헤더입니다. (Figma 2-1-1 오류·2-2 응답 완료)
 interface OnlyLogoHeaderProps extends LogoHeaderProps {
   variant: 'logo';
   onBack?: never;
