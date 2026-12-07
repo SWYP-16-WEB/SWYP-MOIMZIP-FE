@@ -35,8 +35,8 @@ const getNormalizedTime = (time: string) => {
   const input = time.trim();
   const parts =
     input.match(/^([01]\d|2[0-3]):([0-5]\d)$/) ??
-    input.match(/^([01]?\d|2[0-3])시\s*([0-5]?\d)분$/);
-  return parts ? `${parts[1].padStart(2, '0')}:${parts[2].padStart(2, '0')}` : null;
+    input.match(/^([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?$/);
+  return parts ? `${parts[1].padStart(2, '0')}:${(parts[2] ?? '0').padStart(2, '0')}` : null;
 };
 
 export const hasTime = (time: string) => getNormalizedTime(time) !== null;
@@ -47,7 +47,7 @@ export const getEventAt = (date: string | null, time: string) =>
 export const getEventFormErrors = (values: EventFormValues, today: string) => ({
   title: !values.title.trim() || values.title.length > 16 ? '제목을 1~16자로 입력해주세요.' : '',
   date: !hasDate(values.date) || values.date <= today ? '오늘 이후의 날짜를 선택해주세요.' : '',
-  time: !hasTime(values.time) ? '시간을 18:30 또는 18시 30분 형식으로 입력해주세요.' : '',
+  time: !hasTime(values.time) ? '시간을 18시, 18:30 또는 18시 30분 형식으로 입력해주세요.' : '',
   place: !values.place.trim() || values.place.length > 16 ? '장소를 1~16자로 입력해주세요.' : '',
   fee:
     values.fee &&

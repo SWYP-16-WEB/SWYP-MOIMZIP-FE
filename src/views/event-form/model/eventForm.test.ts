@@ -89,3 +89,12 @@ test('시간 입력은 HH:mm과 H시 m분을 허용하고 동일한 KST 일시�
   assert.equal(getEventAt('2027-01-01', '저녁 6시'), null);
   assert.equal(getEventAt('2027-01-01', `${' '.repeat(16)}18:30`), null);
 });
+
+test('분을 생략한 정각 입력은 00분으로 변환하고 잘못된 시각은 차단한다', () => {
+  assert.equal(getEventAt('2027-01-01', '18시'), '2027-01-01T18:00:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '0시'), '2027-01-01T00:00:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '23시'), '2027-01-01T23:00:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '24시'), null);
+  assert.equal(getEventAt('2027-01-01', '18'), null);
+  assert.equal(getEventAt('2027-01-01', '18시 60분'), null);
+});
