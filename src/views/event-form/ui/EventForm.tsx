@@ -1,0 +1,197 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useId, useState } from 'react';
+
+import { EVENT_TYPE_META, type EventType } from '@/entities/event';
+import { CustomIcon } from '@/shared/assets';
+import { EnvelopeLayout } from '@/shared/layout';
+import { Header, LineInput, PrimaryButton } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
+
+import { type EventFormValues, getEventFormErrors, getNextDate } from '../model/eventForm';
+import { EventDateField } from './EventDateField';
+import { EventFormField } from './EventFormField';
+
+interface EventFormProps {
+  mode: 'create' | 'edit';
+  values: EventFormValues;
+  eventType: EventType | null;
+  today: string;
+  disabled?: boolean;
+  photoAction: ReactNode;
+  onChange: (patch: Partial<EventFormValues>) => void;
+  onSubmit: () => void;
+  onBack: () => void;
+}
+
+export const EventForm = ({
+  mode,
+  values,
+  eventType,
+  today,
+  disabled = false,
+  photoAction,
+  onChange,
+  onSubmit,
+  onBack,
+}: EventFormProps) => {
+  const formId = useId();
+  const [calendar, setCalendar] = useState<'date' | 'rsvpDeadline' | null>(null);
+  const [touched, setTouched] = useState<Partial<Record<keyof EventFormValues, boolean>>>({});
+  const errors = getEventFormErrors(values, today);
+  const canSubmit = !disabled && !Object.values(errors).some(Boolean);
+  const Icon = eventType ? EVENT_TYPE_META[eventType].icon : CustomIcon;
+  const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
+  const fieldError = (field: keyof EventFormValues) =>
+    touched[field] || ((field === 'date' || field === 'rsvpDeadline') && values[field])
+      ? errors[field]
+      : undefined;
+  const inputProps = (field: keyof EventFormValues) => ({
+    id: fieldId(field),
+    disabled,
+    invalid: Boolean(fieldError(field)),
+    'aria-describedby': fieldError(field) ? `${fieldId(field)}-error` : undefined,
+    onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
+  });
+
+  return (
+    <main className='flex flex-1 flex-col pt-[4.5rem] pb-[3.5rem]'>
+      <EnvelopeLayout
+        header={
+          <Header
+            variant='back'
+            title={mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}
+            onBack={onBack}
+          />
+        }
+        icon={<Icon aria-hidden='true' focusable='false' />}
+        footer={
+          <PrimaryButton
+            type='submit'
+            form={formId}
+            disabled={!canSubmit}
+            className='w-full disabled:opacity-100'
+          >
+            다음
+          </PrimaryButton>
+        }
+      >
+        <form
+          id={formId}
+          noValidate
+          aria-busy={disabled}
+          className={cn(
+            'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
+            calendar && 'pb-[30rem]',
+          )}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (canSubmit) onSubmit();
+          }}
+        >
+          <EventFormField id={fieldId('title')} label='제목' required error={fieldError('title')}>
+            <LineInput
+              {...inputProps('title')}
+              required
+              maxLength={16}
+              value={values.title}
+              placeholder='제목을 입력해주세요.'
+              className='py-[0.15rem]'
+              action={photoAction}
+              onChange={(event) => onChange({ title: event.target.value })}
+            />
+          </EventFormField>
+          <EventDateField
+            id={fieldId('date')}
+            label='일시'
+            required
+            value={values.date}
+            today={today}
+            minDate={getNextDate(today)}
+            disabled={disabled}
+            open={calendar === 'date'}
+            error={fieldError('date')}
+            onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
+            onChange={(date) => {
+              onChange({
+                date,
+                ...(date && values.rsvpDeadline && values.rsvpDeadline > date
+                  ? { rsvpDeadline: null }
+                  : {}),
+              });
+              setCalendar(null);
+            }}
+          />
+          <EventFormField id={fieldId('time')} label='시간' required error={fieldError('time')}>
+            <LineInput
+              {...inputProps('time')}
+              required
+              value={values.time}
+              maxLength={16}
+              placeholder='예) 18시 30분'
+              inputMode='text'
+              autoComplete='off'
+              onChange={(event) => onChange({ time: event.target.value })}
+              className='py-[0.45rem]'
+            />
+          </EventFormField>
+          <EventFormField id={fieldId('place')} label='장소' required error={fieldError('place')}>
+            <LineInput
+              {...inputProps('place')}
+              required
+              maxLength={16}
+              value={values.place}
+              placeholder='장소를 입력해주세요.'
+              className='py-[0.45rem]'
+              onChange={(event) => onChange({ place: event.target.value })}
+            />
+          </EventFormField>
+          <EventFormField id={fieldId('fee')} label='참가비' error={fieldError('fee')}>
+            <LineInput
+              {...inputProps('fee')}
+              value={values.fee}
+              inputMode='numeric'
+              maxLength={7}
+              placeholder='금액을 입력해주세요.'
+              className='py-[0.45rem]'
+              onChange={(event) => {
+                if (/^\d*$/.test(event.target.value)) onChange({ fee: event.target.value });
+              }}
+            />
+          </EventFormField>
+          <EventFormField
+            id={fieldId('settlementInfo')}
+            label='정산 정보'
+            error={fieldError('settlementInfo')}
+          >
+            <LineInput
+              {...inputProps('settlementInfo')}
+              value={values.settlementInfo}
+              maxLength={40}
+              placeholder='은행명, 계좌번호, 예금주'
+              className='py-[0.45rem]'
+              onChange={(event) => onChange({ settlementInfo: event.target.value })}
+            />
+          </EventFormField>
+          <EventDateField
+            id={fieldId('rsvpDeadline')}
+            label='응답마감일'
+            value={values.rsvpDeadline}
+            today={today}
+            minDate={today}
+            maxDate={values.date ?? undefined}
+            disabled={disabled || Boolean(errors.date)}
+            open={calendar === 'rsvpDeadline'}
+            error={fieldError('rsvpDeadline')}
+            onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
+            onChange={(rsvpDeadline) => {
+              onChange({ rsvpDeadline });
+              setCalendar(null);
+            }}
+          />
+        </form>
+      </EnvelopeLayout>
+    </main>
+  );
+};

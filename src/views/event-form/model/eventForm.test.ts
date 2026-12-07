@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import {
+  type EventFormValues,
+  getEventAt,
+  getEventFormErrors,
+  getNextDate,
+  getToday,
+} from './eventForm';
+import { getPhotoError } from './photoValidation';
+
+const values: EventFormValues = {
+  title: '생일 모임',
+  date: '2027-01-01',
+  time: '18:30',
+  place: '서울',
+  fee: '',
+  settlementInfo: '',
+  rsvpDeadline: null,
+};
+
+test('날짜와 시간을 모두 입력해야 한국 시간대의 eventAt을 만든다', () => {
+  assert.equal(getEventAt(null, '18:30'), null);
+  assert.equal(getEventAt('2027-01-01', ''), null);
+  assert.equal(getEventAt('2027-01-01', '24:00'), null);
+  assert.equal(getEventAt('2027-01-01', '23:60'), null);
+  assert.equal(getEventAt('2027-01-01', '00:00'), '2027-01-01T00:00:00+09:00');
+});
+
+test('오늘과 응답마감일 경계를 검사하고 참가비 미입력은 허용한다', () => {
+  assert.ok(Object.values(getEventFormErrors(values, '2026-12-08')).every((error) => !error));
+  assert.ok(getEventFormErrors({ ...values, date: '2026-12-08' }, '2026-12-08').date);
+  assert.ok(
+    getEventFormErrors({ ...values, rsvpDeadline: '2027-01-02' }, '2026-12-08').rsvpDeadline,
+  );
+  assert.ok(
+    getEventFormErrors({ ...values, rsvpDeadline: '2026-12-07' }, '2026-12-08').rsvpDeadline,
+  );
+  assert.equal(
+    getEventFormErrors({ ...values, rsvpDeadline: '2027-01-01' }, '2026-12-08').rsvpDeadline,
+    '',
+  );
+  ['0', '-1', '1.5', '10000000'].forEach((fee) =>
+    assert.ok(getEventFormErrors({ ...values, fee }, '2026-12-08').fee),
+  );
+  ['1', '9999999'].forEach((fee) =>
+    assert.equal(getEventFormErrors({ ...values, fee }, '2026-12-08').fee, ''),
+  );
+});
+
+test('빈 제목·장소와 글자 수 초과를 검증한다', () => {
+  assert.ok(getEventFormErrors({ ...values, title: ' ' }, '2026-12-08').title);
+  assert.ok(getEventFormErrors({ ...values, place: '가'.repeat(17) }, '2026-12-08').place);
+  assert.ok(
+    getEventFormErrors({ ...values, settlementInfo: '가'.repeat(41) }, '2026-12-08').settlementInfo,
+  );
+});
+
+test('브라우저 시간대에 상관없이 한국의 오늘과 월말 다음 날짜를 계산한다', () => {
+  assert.equal(getToday(new Date('2026-12-31T15:00:00Z')), '2027-01-01');
+  assert.equal(getNextDate('2026-12-31'), '2027-01-01');
+  assert.equal(getNextDate('2028-02-28'), '2028-02-29');
+});
+
+test('HEIC 원본·다른 파일 형식과 5MB 초과 파일은 거부하고 경계 크기의 사진은 허용한다', () => {
+  assert.ok(getPhotoError({ name: 'photo.HEIC', type: 'image/jpeg', size: 1024 }));
+  assert.ok(getPhotoError({ name: 'photo.gif', type: 'image/gif', size: 1024 }));
+  assert.ok(getPhotoError({ name: 'photo.png', type: 'image/png', size: 0 }));
+  assert.ok(getPhotoError({ name: 'photo.png', type: 'image/png', size: 5 * 1024 * 1024 + 1 }));
+  assert.equal(
+    getPhotoError({ name: 'photo.webp', type: 'image/webp', size: 5 * 1024 * 1024 }),
+    '',
+  );
+});
+
+test('복원 전 비어 있는 오늘과 잘못된 날짜 입력도 안전하게 처리한다', () => {
+  assert.equal(getNextDate(''), '');
+  assert.equal(getEventAt('2027-02-30', '18:30'), null);
+  assert.ok(getEventFormErrors({ ...values, date: '2027-02-30' }, '2026-12-08').date);
+});
+
+test('시간 입력은 HH:mm과 H시 m분을 허용하고 동일한 KST 일시로 정규화한다', () => {
+  assert.equal(getEventAt('2027-01-01', '18시 30분'), '2027-01-01T18:30:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '0시 5분'), '2027-01-01T00:05:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '23시59분'), '2027-01-01T23:59:00+09:00');
+  assert.equal(getEventAt('2027-01-01', '24시 00분'), null);
+  assert.equal(getEventAt('2027-01-01', '18시 60분'), null);
+  assert.equal(getEventAt('2027-01-01', '저녁 6시'), null);
+  assert.equal(getEventAt('2027-01-01', `${' '.repeat(16)}18:30`), null);
+});
