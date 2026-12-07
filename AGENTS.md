@@ -48,6 +48,7 @@
 | 새 작업·구조·컨벤션 확인 | `.agents/skills/project-rule/SKILL.md`      | 구조 문서, Docs Map, 관련 코드         |
 | 페이지·route·화면 구현   | `.agents/skills/app-page/SKILL.md`          | 구조·코딩 컨벤션, 설치된 Next.js 문서  |
 | 공용 UI 구현             | `.agents/skills/shared-components/SKILL.md` | 구조·코딩 컨벤션, 기존 공용 UI         |
+| 서버 API 연동·명세 대조  | `.agents/skills/api-integration/SKILL.md`   | API 명세서, 서버 연동·인증 가이드      |
 | Figma 디자인 구현        | `.agents/skills/figma/SKILL.md`             | 디자인 토큰 문서·CSS, 구조·코딩 컨벤션 |
 | 코드 품질 점검           | `.agents/skills/code-quality/SKILL.md`      | 코딩 컨벤션, tooling                   |
 | 커밋                     | `.agents/skills/git-commit/SKILL.md`        | commit                                 |
