@@ -122,7 +122,7 @@ const { setReminder } = useCreateEventDraft();
 | 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                               |
 | 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능) |
 | 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                          |
-| 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료)                                                                                                            |
+| 레이아웃 | 헤더(뒤로가기·로고·사용자 아이콘 슬롯), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료), 로고·아이콘·제목·설명·하단 버튼 안내 화면(`ResultScreen`, 구현 완료: 2-1 오류·만료, 2-2 응답 완료, 404)   |
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
   - `Envelope`는 봉투 뒷면·내지(배경·크기·둥글기·그림자)·앞면과 상단 아이콘 배치만 담당합니다. `large`(1-3·3-2, 시안 기준 내지 304×440)는 편지지가 봉투에 깊이 들어간 1-3 시안 위치를 따르고, `small`(4-1·6-1, 시안 기준 내지 204×244)은 봉투가 -7.21° 기울어집니다.
@@ -147,6 +147,8 @@ const { setReminder } = useCreateEventDraft();
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
 
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
+
+- `ResultScreen`은 `shared/ui/result-screen`의 공용 안내 화면입니다. `header`(기본은 로고만 있는 `Header variant='logo'`)·`icon`·`title`·`description`·`action`을 slot으로 받고, 아이콘·제목·설명 묶음은 Header와 하단 버튼 사이 가운데에 둡니다. 문구와 [완료] 이동(`getHomePath`)은 사용하는 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 
 ## 인증
 
