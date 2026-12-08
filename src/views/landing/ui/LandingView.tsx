@@ -11,11 +11,13 @@ import { ROUTES } from '@/shared/config/routes';
 import { TitleLayout } from '@/shared/layout';
 import { Header, HeaderMyPageButton, PrimaryButton } from '@/shared/ui';
 
+import { useHostCodeForm } from '../model/useHostCodeForm';
 import { HostCodeForm } from './HostCodeForm';
 
 export const LandingView = () => {
   const router = useRouter();
   const { status } = useAuth();
+  const hostCodeForm = useHostCodeForm();
 
   useEffect(() => {
     if (status === 'member') router.replace(ROUTES.memberHome);
@@ -35,6 +37,16 @@ export const LandingView = () => {
       }
       title='새로운 이벤트를 만들어보세요'
       description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
+      action={
+        <PrimaryButton
+          type='submit'
+          form={hostCodeForm.formId}
+          disabled={hostCodeForm.isEmpty}
+          className='w-full'
+        >
+          확인
+        </PrimaryButton>
+      }
     >
       {/* 새 이벤트 만들기 */}
       <section
@@ -62,9 +74,9 @@ export const LandingView = () => {
         </PrimaryButton>
       </section>
 
-      {/* 비회원 초대장 관리 코드 입력 */}
-      <div className='pb-[3.5rem]'>
-        <HostCodeForm />
+      {/* 비회원 초대장 관리 코드 입력. 입력칸과 하단 [확인] 사이는 3rem (시안) */}
+      <div className='pb-[3rem]'>
+        <HostCodeForm form={hostCodeForm} />
       </div>
     </TitleLayout>
   );
