@@ -6,22 +6,23 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
-interface FooterItem {
+interface FooterNavItem {
   href: string;
   label: string;
   icon: ReactNode;
 }
 
-interface FooterProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
-  items: readonly FooterItem[];
+interface FooterNavProps extends Omit<ComponentPropsWithRef<'nav'>, 'children'> {
+  items: readonly FooterNavItem[];
 }
 
-export const Footer = ({
+// 하단 탭 내비게이션 (Figma Segmented Control). 하단 영역 `Footer` 안에 넣어 화면 아래 가운데에 둡니다.
+export const FooterNav = ({
   items,
   className,
   'aria-label': ariaLabel = '하단 메뉴',
   ...props
-}: FooterProps) => {
+}: FooterNavProps) => {
   const pathname = usePathname();
   const activeIndex = items.findIndex(({ href }) => href === pathname);
   const gridStyle = { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` };
@@ -33,7 +34,7 @@ export const Footer = ({
       {...props}
       aria-label={ariaLabel}
       className={cn(
-        'relative isolate inline-grid shrink-0 overflow-hidden rounded-[2.2rem] bg-text-white/15 px-[0.5rem] py-[0.5rem] glass backdrop-blur-[0.4rem]',
+        'relative isolate inline-grid shrink-0 self-center overflow-hidden rounded-[2.2rem] bg-text-white/15 px-[0.5rem] py-[0.5rem] glass backdrop-blur-[0.4rem]',
         className,
       )}
     >
@@ -54,7 +55,7 @@ export const Footer = ({
             </span>
           </Link>
         ))}
-        {activeIndex !== -1 && (
+        {activeIndex !== -1 ? (
           <span
             aria-hidden='true'
             className='pointer-events-none absolute inset-y-0 left-0 z-10 overflow-hidden rounded-[1.8rem] bg-text-white slide-transition'
@@ -81,7 +82,7 @@ export const Footer = ({
               ))}
             </span>
           </span>
-        )}
+        ) : null}
       </div>
     </nav>
   );
