@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { useAuth } from '@/entities/user';
+import { HomeLogo } from '@/features/auth';
 import invitationImage from '@/shared/assets/images/invitation.svg';
 import { ROUTES } from '@/shared/config/routes';
 import { TitleLayout } from '@/shared/layout';
-import { Header, PrimaryButton } from '@/shared/ui';
+import { Header, HeaderMyPageButton, PrimaryButton } from '@/shared/ui';
 
 import { HostCodeForm } from './HostCodeForm';
 
@@ -26,14 +27,19 @@ export const LandingView = () => {
 
   return (
     <TitleLayout
-      header={<Header variant='logo-user' onMyPage={() => router.push(ROUTES.login)} />}
+      header={
+        <Header
+          center={<HomeLogo />}
+          right={<HeaderMyPageButton onClick={() => router.push(ROUTES.login)} />}
+        />
+      }
       title='새로운 이벤트를 만들어보세요'
       description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
     >
       {/* 새 이벤트 만들기 */}
       <section
         aria-label='새 이벤트 만들기'
-        className='relative flex flex-1 flex-col items-center justify-center gap-[2rem] pt-[4.4rem] pb-[2.4rem]'
+        className='relative flex flex-1 flex-col items-center justify-center gap-[2rem] pt-[6.6rem] pb-[2.4rem]'
       >
         {/* 봉투 뒤의 옅은 그림자 (Figma Ellipse 8) */}
         <span

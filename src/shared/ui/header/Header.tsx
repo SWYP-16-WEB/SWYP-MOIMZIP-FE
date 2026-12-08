@@ -1,115 +1,31 @@
-import type { ComponentPropsWithRef, MouseEventHandler, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import { BackIcon, LogoIcon, UserIcon } from '@/shared/assets';
 import { cn } from '@/shared/utils/cn';
 
-import { ButtonBase, IconButton } from '../button';
-
-// title은 화면 제목 slot으로 쓰므로 HTML title 속성은 받지 않습니다.
-type HeaderElementProps = Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'>;
-
-interface LogoHeaderProps extends HeaderElementProps {
-  // 로그인 여부와 목적지는 상위 화면에서 판단해 연결합니다.
-  onLogoClick?: MouseEventHandler<HTMLButtonElement>;
-  logoDisabled?: boolean;
+// 화면 제목은 Header 밖의 PageTitle로 두므로 title 속성은 받지 않습니다. (HTML title은 툴팁만 띄움)
+interface HeaderProps extends Omit<ComponentPropsWithRef<'header'>, 'children' | 'title'> {
+  // 각 칸에는 HeaderBackButton·HeaderLogo·HeaderMyPageButton 같은 헤더 부품을 넣습니다.
+  left?: ReactNode;
+  center?: ReactNode;
+  right?: ReactNode;
 }
 
-interface BackLogoHeaderProps extends LogoHeaderProps {
-  variant: 'back-logo';
-  onBack: MouseEventHandler<HTMLButtonElement>;
-  onMyPage?: never;
-  title?: never;
-}
-
-interface BackHeaderProps extends HeaderElementProps {
-  variant: 'back';
-  onBack: MouseEventHandler<HTMLButtonElement>;
-  // 뒤로가기 오른쪽 가운데에 들어가는 화면 제목입니다. (Figma Input_Line/Header_1, 길면 여러 줄)
-  title?: ReactNode;
-  onMyPage?: never;
-  onLogoClick?: never;
-  logoDisabled?: never;
-}
-
-interface UserHeaderProps extends LogoHeaderProps {
-  variant: 'logo-user';
-  onMyPage?: MouseEventHandler<HTMLButtonElement>;
-  onBack?: never;
-  title?: never;
-}
-
-type HeaderProps = BackLogoHeaderProps | BackHeaderProps | UserHeaderProps;
-
-export const Header = ({
-  variant,
-  onBack,
-  onMyPage,
-  onLogoClick,
-  logoDisabled = false,
-  title,
-  className,
-  ...props
-}: HeaderProps) => {
-  const logo = (
-    <LogoIcon
-      role='img'
-      aria-label='모임집'
-      focusable='false'
-      className='block h-[2rem] w-[6rem] text-brand-primary'
-    />
-  );
-
-  // 모든 헤더는 제목 한 줄 높이(4.2rem) 기준으로 맞춥니다. 아이콘·로고는 첫 줄 가운데에 둡니다.
-  const slotClassName = 'flex h-[4.2rem] items-center';
-
-  return (
-    <header
-      {...props}
-      className={cn(
-        // 화면 맨 위(0)에서 시작해 스크롤해도 위에 고정됩니다. Figma 상단 상태 표시줄 영역은 구현하지 않습니다. (design-tokens.md 화면 레이아웃 기준)
-        // 위아래 여백은 0.6rem입니다. 위 여백은 헤더 내용을 화면 맨 위에서 띄우고, 아래 여백은 음수 여백으로 상쇄해 다음 요소가 헤더 줄 바로 아래에서 시작합니다.
-        'sticky top-0 z-40 -mx-[2rem] -mb-[0.6rem] grid grid-cols-[2.4rem_minmax(0,1fr)_2.4rem] items-start px-[2rem] py-[0.6rem] backdrop-blur-[1rem]',
-        className,
-      )}
-    >
-      <span className={slotClassName}>
-        {variant === 'logo-user' ? null : (
-          <IconButton
-            variant='plain'
-            aria-label='뒤로가기'
-            onClick={onBack}
-            icon={<BackIcon focusable='false' />}
-          />
-        )}
-      </span>
-      {variant === 'back' ? (
-        title ? (
-          <h1 className='text-center head-b-28 break-keep'>{title}</h1>
-        ) : (
-          <span aria-hidden='true' />
-        )
-      ) : onLogoClick || logoDisabled ? (
-        <ButtonBase
-          aria-label='홈으로 이동'
-          onClick={onLogoClick}
-          disabled={logoDisabled}
-          className={cn(slotClassName, 'justify-self-center disabled:opacity-100')}
-        >
-          <span aria-hidden='true'>{logo}</span>
-        </ButtonBase>
-      ) : (
-        <span className={cn(slotClassName, 'justify-self-center')}>{logo}</span>
-      )}
-      <span className={slotClassName}>
-        {variant === 'logo-user' ? (
-          <IconButton
-            variant='plain'
-            aria-label='마이페이지'
-            onClick={onMyPage}
-            icon={<UserIcon focusable='false' />}
-          />
-        ) : null}
-      </span>
-    </header>
-  );
-};
+/*
+ * 화면 상단 헤더 (Figma Header_Logo)
+ * - 배치만 담당합니다. 어떤 버튼을 넣고 어디로 이동할지는 사용하는 화면에서 정합니다.
+ * - 화면 맨 위에서 시작하는 5rem 높이 한 줄이며, 스크롤해도 위에 고정됩니다.
+ * - 앱 열 전체 너비를 쓰고(공통 레이아웃 좌우 여백 상쇄), 3등분한 칸의 왼쪽·가운데·오른쪽에 둡니다.
+ */
+export const Header = ({ left, center, right, className, ...props }: HeaderProps) => (
+  <header
+    {...props}
+    className={cn(
+      'sticky top-0 z-40 -mx-[2rem] grid h-[5rem] shrink-0 grid-cols-3 items-center px-[2rem] backdrop-blur-[1rem]',
+      className,
+    )}
+  >
+    <div className='flex justify-self-start'>{left}</div>
+    <div className='flex justify-self-center'>{center}</div>
+    <div className='flex justify-self-end'>{right}</div>
+  </header>
+);
