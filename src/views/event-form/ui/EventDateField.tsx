@@ -99,6 +99,7 @@ export const EventDateField = ({
             }}
           >
             <DatePicker
+              disabled={disabled}
               value={value}
               defaultMonth={value || minDate || today}
               minDate={minDate}
