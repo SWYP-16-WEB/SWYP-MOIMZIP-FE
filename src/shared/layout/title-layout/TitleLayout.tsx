@@ -7,6 +7,8 @@ interface TitleLayoutProps extends Omit<ComponentPropsWithRef<'main'>, 'title'> 
   title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
+  // 화면 맨 아래 하단 버튼 영역 (Figma 하단 87px 영역, 버튼 아래 3.5rem)
+  action?: ReactNode;
 }
 
 export const TitleLayout = ({
@@ -14,6 +16,7 @@ export const TitleLayout = ({
   title,
   description,
   children,
+  action,
   className,
   ...props
 }: TitleLayoutProps) => (
@@ -27,6 +30,7 @@ export const TitleLayout = ({
         <p className='mt-[0.5rem] caption-rg-12 font-bold break-keep'>{description}</p>
       ) : null}
       <div className='flex flex-1 flex-col'>{children}</div>
+      {action ? <div className='flex shrink-0 flex-col pb-[3.5rem]'>{action}</div> : null}
     </main>
   </>
 );
