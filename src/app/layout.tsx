@@ -70,7 +70,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <QueryProvider>
             {/*
             전 화면 공통 레이아웃: 가운데 최대 너비 45rem 열 안에서만 스크롤합니다. (데스크톱에서도 모바일 폭으로 표시)
-            스크롤 영역에 좌우 2rem·하단 3.5rem 여백을 두고 (상단 여백 없음: Figma 상태 표시줄 영역은 구현하지 않음), 페이지는 flex-1로 남은 높이를 채웁니다.
+            스크롤 영역에 좌우 2rem 여백만 둡니다. 위·아래 여백은 없고, 하단 버튼 아래 3.5rem은 각 화면(공용 레이아웃)이 둡니다. 페이지는 flex-1로 남은 높이를 채웁니다.
             바텀시트 스크롤 잠금은 data-app-scroll 영역을 함께 잠급니다.
           */}
             <div className='mx-auto h-dvh w-full max-w-app'>
