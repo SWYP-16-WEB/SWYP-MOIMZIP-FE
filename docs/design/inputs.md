@@ -23,7 +23,7 @@
 
 - `label`을 전달하면 입력칸 위에 라벨(`body-md-14`, 입력칸과 0.3rem 간격)을 그리고 `htmlFor`로 연결합니다. `required`면 라벨 옆에 빨간 필수 표시가 붙습니다. (Figma 라벨 텍스트 + `Input_Color`)
 - `errorMessage`를 전달하면 빨간 테두리와 함께 입력칸 아래 0.4rem에 에러 문구(`caption-rg-12`, `text-error`)를 그립니다. (Figma `Input_Color_Error`)
-- `label`·`errorMessage`가 없으면 입력칸만 그립니다. 이때는 `aria-label`로 이름을 붙입니다.
+- 라벨·에러 문구가 없어도 같은 구조(바깥 영역 안의 입력칸)로 그립니다. 에러 문구가 생기거나 사라져도 입력칸이 새로 만들어지지 않아 입력 중인 값과 포커스가 유지됩니다. 라벨이 없으면 `aria-label`로 이름을 붙입니다.
 - `className`은 입력칸에, `fieldClassName`은 라벨·에러 문구까지 감싸는 영역에 적용됩니다.
 
 ```tsx

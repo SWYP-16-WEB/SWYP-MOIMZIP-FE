@@ -149,7 +149,7 @@ const { setReminder } = useCreateEventDraft();
 
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 
-- `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작(`onClick`)만 화면에서 넘깁니다. 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
+- `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
 
 - `ResultScreen`은 `shared/ui/result-screen`의 공용 안내 화면입니다. `header`(필수. 로고가 권한별 홈으로 가도록 `<Header center={<HomeLogo />} />`를 넘김)·`icon`·`title`·`description`·`action`을 slot으로 받고, 아이콘·제목·설명 묶음은 Header와 하단 버튼 사이 가운데에 둡니다. 문구와 [완료] 이동(`getHomePath`)은 사용하는 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 
@@ -165,7 +165,7 @@ const { setReminder } = useCreateEventDraft();
 | `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                     |
 | `shared/api`              | 공통 HTTP 클라이언트. 연동 시 `/api` + Vercel rewrites(확정), CSRF 헤더, 에러 정규화를 설정합니다. |
 
-공용 `Header`·`HeaderLogo`는 인증 상태와 목적지를 직접 판단하지 않습니다. 로고를 누르면 **모든 화면에서** 권한별 홈(회원 5-1, 비회원 1-1)으로 이동하며(PM 확정), 이 동작은 `features/auth`의 `HomeLogo`가 `useAuth()`·`getHomePath()`로 처리합니다. 화면은 `<Header center={<HomeLogo />} />`처럼 넣고, 프로필 수정 모드에서는 `disabled`를 전달합니다. 로그인 확인 전(loading)·확인 실패(error)에는 누를 수 없습니다.
+공용 `Header`·`HeaderLogo`는 인증 상태와 목적지를 직접 판단하지 않습니다. 로고를 누르면 **모든 화면에서** 권한별 홈(회원 5-1, 비회원 1-1)으로 이동하며(PM 확정), 이 동작은 `features/auth`의 `HomeLogo`가 `useAuth()`·`getHomePath()`로 처리합니다. 화면은 `<Header center={<HomeLogo />} />`처럼 넣고, 프로필 수정 모드에서는 `disabled`를 전달합니다. 로고는 `href`가 있는 링크라 새 탭 열기·주소 복사가 됩니다. 로그인 확인 전(loading)·확인 실패(error)에는 목적지를 몰라 누를 수 없는 로고 그림으로 그립니다.
 서버 API 연동 전에는 `useAuth()`가 목업 값을 돌려줍니다. 개발 환경에서 주소에 `?auth=member` / `?auth=guest`를 붙이거나 `NEXT_PUBLIC_MOCK_AUTH`로 상태를 바꿔 회원·비회원 화면을 모두 확인합니다.
 
 ## 레이어 추가 기준
