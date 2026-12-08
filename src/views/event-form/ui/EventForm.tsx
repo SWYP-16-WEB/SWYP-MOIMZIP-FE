@@ -9,7 +9,8 @@ import { EnvelopeLayout } from '@/shared/layout';
 import { Header, LineInput, PrimaryButton } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
-import { type EventFormValues, getEventFormErrors, getNextDate } from '../model/eventForm';
+import { type EventFormValues, getEventFormErrors, getToday } from '../model/eventForm';
+import { useEventFormClock } from '../model/useEventFormClock';
 import { EventDateField } from './EventDateField';
 import { EventFormField } from './EventFormField';
 
@@ -17,7 +18,6 @@ interface EventFormProps {
   mode: 'create' | 'edit';
   values: EventFormValues;
   eventType: EventType | null;
-  today: string;
   disabled?: boolean;
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
@@ -29,7 +29,6 @@ export const EventForm = ({
   mode,
   values,
   eventType,
-  today,
   disabled = false,
   photoAction,
   onChange,
@@ -39,8 +38,10 @@ export const EventForm = ({
   const formId = useId();
   const [calendar, setCalendar] = useState<'date' | 'rsvpDeadline' | null>(null);
   const [touched, setTouched] = useState<Partial<Record<keyof EventFormValues, boolean>>>({});
-  const errors = getEventFormErrors(values, today);
-  const canSubmit = !disabled && !Object.values(errors).some(Boolean);
+  const { now, refreshNow } = useEventFormClock();
+  const today = now ? getToday(now) : '';
+  const errors = getEventFormErrors(values, now ?? new Date(0));
+  const canSubmit = !disabled && Boolean(now) && !Object.values(errors).some(Boolean);
   const Icon = eventType ? EVENT_TYPE_META[eventType].icon : CustomIcon;
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
@@ -87,7 +88,14 @@ export const EventForm = ({
           )}
           onSubmit={(event) => {
             event.preventDefault();
-            if (canSubmit) onSubmit();
+            const currentErrors = getEventFormErrors(values, refreshNow());
+            if (Object.values(currentErrors).some(Boolean)) {
+              setTouched(
+                Object.fromEntries(Object.keys(currentErrors).map((field) => [field, true])),
+              );
+              return;
+            }
+            if (!disabled) onSubmit();
           }}
         >
           <EventFormField id={fieldId('title')} label='제목' required error={fieldError('title')}>
@@ -108,8 +116,8 @@ export const EventForm = ({
             required
             value={values.date}
             today={today}
-            minDate={getNextDate(today)}
-            disabled={disabled}
+            minDate={today}
+            disabled={disabled || !now}
             open={calendar === 'date'}
             error={fieldError('date')}
             onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
@@ -181,7 +189,7 @@ export const EventForm = ({
             today={today}
             minDate={today}
             maxDate={values.date ?? undefined}
-            disabled={disabled || Boolean(errors.date)}
+            disabled={disabled || !now || Boolean(errors.date)}
             open={calendar === 'rsvpDeadline'}
             error={fieldError('rsvpDeadline')}
             onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
