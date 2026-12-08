@@ -10,7 +10,8 @@ interface ResultScreenProps extends Omit<ComponentPropsWithRef<'section'>, 'titl
   icon?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
-  action?: ReactNode;
+  // 하단 영역. `<Footer><FooterButton>완료</FooterButton></Footer>`처럼 넘깁니다.
+  footer?: ReactNode;
 }
 
 export const ResultScreen = ({
@@ -18,7 +19,7 @@ export const ResultScreen = ({
   icon,
   title,
   description,
-  action,
+  footer,
   className,
   ...props
 }: ResultScreenProps) => (
@@ -40,6 +41,6 @@ export const ResultScreen = ({
         </p>
       ) : null}
     </div>
-    {action ? <div className='flex shrink-0 flex-col pb-[3.5rem]'>{action}</div> : null}
+    {footer}
   </section>
 );

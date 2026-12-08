@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
 import { CustomIcon } from '@/shared/assets';
 import { EnvelopeLayout } from '@/shared/layout';
-import { Header, HeaderBackButton, LineInput, PrimaryButton } from '@/shared/ui';
+import { Footer, FooterButton, Header, HeaderBackButton, LineInput } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { type EventFormValues, getEventFormErrors, getToday } from '../model/eventForm';
@@ -63,14 +63,16 @@ export const EventForm = ({
         title={mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}
         icon={<Icon aria-hidden='true' focusable='false' />}
         footer={
-          <PrimaryButton
-            type='submit'
-            form={formId}
-            disabled={!canSubmit}
-            className='w-full disabled:opacity-100'
-          >
-            다음
-          </PrimaryButton>
+          <Footer>
+            <FooterButton
+              type='submit'
+              form={formId}
+              disabled={!canSubmit}
+              className='disabled:opacity-100'
+            >
+              다음
+            </FooterButton>
+          </Footer>
         }
       >
         <form

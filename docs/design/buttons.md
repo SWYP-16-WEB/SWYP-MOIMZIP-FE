@@ -118,3 +118,44 @@ import { KakaoLoginButton } from '@/features/auth';
 - 단색 아이콘은 `currentColor`를 사용하므로 `text-*` 토큰으로 색을 제어합니다. 선택 상태마다 SVG 파일을 추가하지 않습니다.
 - `public/`은 CSS `url()`처럼 고정 주소로 불러야 하는 배경 등 정적 자원을 둡니다. 컴포넌트에서 쓰는 이미지는 `src/shared/assets/images/`에서 `import`합니다. 원형 버튼의 배경과 상태 색은 CSS로 표현하므로 별도의 `public/images/buttons/` 에셋은 사용하지 않습니다.
 - SVG 내부 ID에는 컴포넌트명 prefix를 붙여 서로 다른 일러스트를 함께 표시할 때 참조가 충돌하지 않도록 합니다.
+
+## 하단 영역 버튼 (`Footer`)
+
+화면 맨 아래 버튼·탭바는 하단 영역 `Footer` 안에 부품을 넣어 만듭니다. `Footer`가 맨 아래 배치와 아래 여백 3.5rem을 맡으므로 화면에서 여백을 다시 넣지 않습니다.
+
+```tsx
+import { Footer, FooterButton, FooterButtonGroup, FooterGroupButton, FooterNav } from '@/shared/ui';
+
+// 버튼 1개 (1-1 [확인], 2-2 [완료], 3-2 [다음])
+<Footer>
+  <FooterButton onClick={handleNext}>다음</FooterButton>
+</Footer>;
+
+// 폼 밖의 제출 버튼: form 속성으로 폼과 연결
+<Footer>
+  <FooterButton type='submit' form={formId} disabled={isEmpty}>
+    확인
+  </FooterButton>
+</Footer>;
+
+// 버튼 2개 (2-1 [참가할게요][불참할게요], 4-1 [공유하기][완료])
+<Footer>
+  <FooterButtonGroup>
+    <FooterGroupButton onClick={handleAttend}>참가할게요</FooterGroupButton>
+    <FooterGroupButton onClick={handleDecline}>불참할게요</FooterGroupButton>
+  </FooterButtonGroup>
+</Footer>;
+
+// 탭 내비게이션 (5-1·5-2)
+<Footer>
+  <FooterNav items={MEMBER_TABS} />
+</Footer>;
+
+// 버튼 위에 안내 요소: 위에서부터 1.7rem 간격으로 쌓임
+<Footer>
+  <Chip>…</Chip>
+  <FooterButton>다음</FooterButton>
+</Footer>;
+```
+
+레이아웃에는 `footer` slot으로 넘깁니다. 예) `<ResultScreen header={…} title='…' footer={<Footer>…</Footer>} />`
