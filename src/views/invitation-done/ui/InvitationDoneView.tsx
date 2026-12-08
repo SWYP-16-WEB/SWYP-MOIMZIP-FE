@@ -23,10 +23,14 @@ export const InvitationDoneView = () => {
           description={'응답해주셔서 감사합니다.\n입력하신 사항이 호스트에게 전달되었어요!'}
         />
         <Footer>
-          {/* 로그인 여부를 확인하기 전에는 목적지를 몰라 누를 수 없게 둡니다. */}
+          {/*
+            로그인 확인 전(loading)에는 목적지를 몰라 누를 수 없게 둡니다.
+            확인 실패(error)는 [완료]가 이 화면의 유일한 출구라 막지 않고 비회원 홈(1-1)으로 보냅니다. (2-2는 대부분 게스트가 봄)
+            replace로 이동해 뒤로가기로 2-2·응답 폼에 돌아가 다시 제출하지 않게 합니다.
+          */}
           <FooterButton
             disabled={status === 'loading'}
-            onClick={() => router.push(getHomePath(status))}
+            onClick={() => router.replace(getHomePath(status))}
           >
             완료
           </FooterButton>
