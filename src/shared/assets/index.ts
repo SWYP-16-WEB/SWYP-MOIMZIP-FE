@@ -34,6 +34,7 @@ export { NotificationIcon } from './icons/NotificationIcon';
 export { OpenIcon } from './icons/OpenIcon';
 export { PlusIcon } from './icons/PlusIcon';
 export { PresentationIcon } from './icons/PresentationIcon';
+export { RequiredIcon } from './icons/RequiredIcon';
 export { SearchIcon } from './icons/SearchIcon';
 export { SendIcon } from './icons/SendIcon';
 export { SettingIcon } from './icons/SettingIcon';
