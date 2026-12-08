@@ -1,8 +1,10 @@
-import type { ComponentProps, MouseEventHandler } from 'react';
+import Link from 'next/link';
+import type { ComponentProps } from 'react';
 
 import { BackIcon, LogoIcon, UserIcon } from '@/shared/assets';
 
 import { ButtonBase, IconButton } from '../button';
+import { BUTTON_FOCUS_CLASS_NAME } from '../button/buttonStyles';
 
 // 헤더에 넣는 부품입니다. 모양과 접근 가능한 이름은 고정하고, 누를 때의 동작만 화면에서 넘깁니다.
 type HeaderBackButtonProps = Omit<
@@ -34,13 +36,14 @@ export const HeaderMyPageButton = (props: HeaderMyPageButtonProps) => (
 );
 
 interface HeaderLogoProps {
-  // 전달하면 홈으로 이동하는 버튼이 됩니다. 화면에서는 권한별 홈으로 보내는 `features/auth`의 `HomeLogo`를 씁니다.
+  // 전달하면 그 주소로 가는 링크가 됩니다. (새 탭 열기·주소 복사 가능) 화면에서는 권한별 홈으로 보내는 `features/auth`의 `HomeLogo`를 씁니다.
   // 전달하지 않으면 누를 수 없는 로고 그림입니다.
-  onClick?: MouseEventHandler<HTMLButtonElement>;
+  href?: string;
+  // 프로필 수정 중처럼 이동을 막아야 할 때. 누를 수 없는 버튼으로 그려 스크린리더가 비활성 상태를 알 수 있게 합니다.
   disabled?: boolean;
 }
 
-export const HeaderLogo = ({ onClick, disabled = false }: HeaderLogoProps) => {
+export const HeaderLogo = ({ href, disabled = false }: HeaderLogoProps) => {
   const logo = (
     <LogoIcon
       role='img'
@@ -50,16 +53,19 @@ export const HeaderLogo = ({ onClick, disabled = false }: HeaderLogoProps) => {
     />
   );
 
-  if (!onClick && !disabled) return logo;
+  if (disabled) {
+    return (
+      <ButtonBase aria-label='홈으로 이동' disabled className='disabled:opacity-100'>
+        <span aria-hidden='true'>{logo}</span>
+      </ButtonBase>
+    );
+  }
+
+  if (!href) return logo;
 
   return (
-    <ButtonBase
-      aria-label='홈으로 이동'
-      onClick={onClick}
-      disabled={disabled}
-      className='disabled:opacity-100'
-    >
+    <Link href={href} aria-label='홈으로 이동' className={BUTTON_FOCUS_CLASS_NAME}>
       <span aria-hidden='true'>{logo}</span>
-    </ButtonBase>
+    </Link>
   );
 };

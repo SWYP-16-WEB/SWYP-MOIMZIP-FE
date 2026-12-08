@@ -30,20 +30,8 @@ export const FilledInput = ({
   const errorId = `${inputId}-error`;
   const hasError = Boolean(errorMessage);
 
-  const input = (
-    <InputBase
-      {...props}
-      id={inputId}
-      required={required}
-      invalid={invalid || hasError}
-      aria-describedby={cn(ariaDescribedBy, hasError && errorId) || undefined}
-      className={cn(INPUT_CLASS_NAME, className)}
-    />
-  );
-
-  // 라벨·에러 문구가 없으면 입력칸만 그립니다.
-  if (!label && !hasError) return input;
-
+  // 라벨·에러 문구가 있든 없든 같은 div로 감쌉니다.
+  // 구조가 바뀌면 React가 입력칸을 새로 만들어 입력 중인 값·포커스가 사라지기 때문입니다.
   return (
     <div className={cn('flex w-full flex-col', fieldClassName)}>
       {label ? (
@@ -55,7 +43,14 @@ export const FilledInput = ({
           {required ? <RequiredIcon aria-hidden='true' className='text-text-error' /> : null}
         </label>
       ) : null}
-      {input}
+      <InputBase
+        {...props}
+        id={inputId}
+        required={required}
+        invalid={invalid || hasError}
+        aria-describedby={cn(ariaDescribedBy, hasError && errorId) || undefined}
+        className={cn(INPUT_CLASS_NAME, className)}
+      />
       {hasError ? (
         <p id={errorId} role='alert' className='mt-[0.4rem] caption-rg-12 text-text-error'>
           {errorMessage}
