@@ -8,7 +8,14 @@ import { createPortal } from 'react-dom';
 
 import { BirthdayIcon, CalendarIcon, CameraIcon } from '@/shared/assets';
 import { EnvelopeLayout } from '@/shared/layout';
-import { DatePicker, Header, IconButton, LineInput, PrimaryButton } from '@/shared/ui';
+import {
+  DatePicker,
+  Header,
+  HeaderBackButton,
+  IconButton,
+  LineInput,
+  PrimaryButton,
+} from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 // Figma 3-2-3(인라인 캘린더)·3-2-5(대표 사진 첨부) (디자인 QA용 임시 화면)
@@ -175,7 +182,8 @@ export default function QaInvitationPage() {
 
   return (
     <EnvelopeLayout
-      header={<Header variant='back' title='초대장을 작성해주세요' onBack={() => router.back()} />}
+      header={<Header left={<HeaderBackButton onClick={() => router.back()} />} />}
+      title='초대장을 작성해주세요'
       icon={
         photoUrl ? (
           <Image
