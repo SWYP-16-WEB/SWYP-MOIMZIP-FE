@@ -7,7 +7,7 @@ import { useId } from 'react';
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
 import { useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
-import { Header, HeaderBackButton, PageTitle, PrimaryButton } from '@/shared/ui';
+import { Footer, FooterButton, Header, HeaderBackButton, PageTitle } from '@/shared/ui';
 
 import { EVENT_TYPE_OPTIONS } from '../model/eventTypeOptions';
 import { CategoryCard } from './CategoryCard';
@@ -53,16 +53,16 @@ export const EventTypeSelection = () => {
           })}
         </fieldset>
       </form>
-      <div className='fixed-center bottom-[max(3.5rem,env(safe-area-inset-bottom))] z-40 px-[2rem]'>
-        <PrimaryButton
+      <Footer className='fixed-center bottom-0 z-40 px-[2rem] pb-[max(3.5rem,env(safe-area-inset-bottom))]'>
+        <FooterButton
           type='submit'
           form={formId}
           disabled={!canContinue}
-          className='w-full disabled:opacity-100'
+          className='disabled:opacity-100'
         >
           다음
-        </PrimaryButton>
-      </div>
+        </FooterButton>
+      </Footer>
     </main>
   );
 };
