@@ -6,7 +6,7 @@ import { useId, useState } from 'react';
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
 import { CustomIcon } from '@/shared/assets';
 import { EnvelopeLayout } from '@/shared/layout';
-import { Header, LineInput, PrimaryButton } from '@/shared/ui';
+import { Header, HeaderBackButton, LineInput, PrimaryButton } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { type EventFormValues, getEventFormErrors, getToday } from '../model/eventForm';
@@ -57,15 +57,10 @@ export const EventForm = ({
   });
 
   return (
-    <main className='flex flex-1 flex-col pt-[4.5rem] pb-[3.5rem]'>
+    <main className='flex flex-1 flex-col'>
       <EnvelopeLayout
-        header={
-          <Header
-            variant='back'
-            title={mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}
-            onBack={onBack}
-          />
-        }
+        header={<Header left={<HeaderBackButton onClick={onBack} />} />}
+        title={mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}
         icon={<Icon aria-hidden='true' focusable='false' />}
         footer={
           <PrimaryButton
