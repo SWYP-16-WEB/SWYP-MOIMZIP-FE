@@ -7,7 +7,7 @@ import { useId } from 'react';
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
 import { useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
-import { Header, PrimaryButton } from '@/shared/ui';
+import { Header, HeaderBackButton, PageTitle, PrimaryButton } from '@/shared/ui';
 
 import { EVENT_TYPE_OPTIONS } from '../model/eventTypeOptions';
 import { CategoryCard } from './CategoryCard';
@@ -29,8 +29,9 @@ export const EventTypeSelection = () => {
   };
 
   return (
-    <main className='flex flex-1 flex-col pt-[4.6rem] pb-[12rem]'>
-      <Header variant='back' title='어떤 이벤트인가요?' onBack={() => router.back()} />
+    <main className='flex flex-1 flex-col pb-[12rem]'>
+      <Header left={<HeaderBackButton onClick={() => router.back()} />} />
+      <PageTitle>어떤 이벤트인가요?</PageTitle>
       <form id={formId} onSubmit={handleSubmit} aria-busy={!isRestored}>
         <fieldset className='mx-auto mt-[3.2rem] grid w-full max-w-[34.7rem] grid-cols-2 gap-[1.3rem]'>
           <legend className='sr-only'>모임 유형 선택</legend>

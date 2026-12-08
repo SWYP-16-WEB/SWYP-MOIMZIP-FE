@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
+import { HomeLogo } from '@/features/auth';
 import { PlusIcon, SearchIcon } from '@/shared/assets';
 import defaultProfileImage from '@/shared/assets/images/default-profile.png';
 import {
@@ -14,6 +15,9 @@ import {
   Envelope,
   FilledInput,
   Header,
+  HeaderBackButton,
+  HeaderLogo,
+  HeaderMyPageButton,
   HOUR_OPTIONS,
   IconButton,
   ImageBox,
@@ -23,6 +27,7 @@ import {
   LinkButton,
   ListCard,
   MINUTE_OPTIONS,
+  PageTitle,
   PrimaryButton,
   SelectionIndicator,
   TextButton,
@@ -62,10 +67,11 @@ export default function QaComponentsPage() {
       <h1 className='head-b-28'>공용 컴포넌트</h1>
 
       <Section title='Header'>
-        <Header variant='logo-user' onLogoClick={() => undefined} onMyPage={() => undefined} />
-        <Header variant='back-logo' onBack={() => undefined} onLogoClick={() => undefined} />
-        <Header variant='back' onBack={() => undefined} />
-        <Header variant='back' title='제목이 있는 헤더' onBack={() => undefined} />
+        <Header center={<HomeLogo />} right={<HeaderMyPageButton onClick={() => undefined} />} />
+        <Header left={<HeaderBackButton onClick={() => undefined} />} center={<HomeLogo />} />
+        <Header left={<HeaderBackButton onClick={() => undefined} />} />
+        <Header center={<HeaderLogo />} />
+        <PageTitle>Header 아래 제목 (PageTitle)</PageTitle>
       </Section>
 
       <Section title='Button'>
@@ -100,6 +106,14 @@ export default function QaComponentsPage() {
       <Section title='Input'>
         <FilledInput placeholder='FilledInput' />
         <FilledInput placeholder='FilledInput invalid' invalid />
+        <FilledInput label='이메일' placeholder='일정 안내를 받을 이메일을 입력해 주세요.' />
+        <FilledInput label='이름' required placeholder='이름을 입력해주세요.' />
+        <FilledInput
+          label='이름'
+          required
+          defaultValue='올바른 이름을 입력해 주세요.'
+          errorMessage='올바른 양식을 입력해 주세요.'
+        />
         <div className='rounded-[1rem] bg-brand-light p-[1.2rem]'>
           <LineInput
             placeholder='LineInput (내지 위에서 사용)'

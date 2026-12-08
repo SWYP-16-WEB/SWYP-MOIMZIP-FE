@@ -7,7 +7,9 @@ import { useState } from 'react';
 import {
   Dropdown,
   Header,
+  HeaderBackButton,
   MINUTE_OPTIONS,
+  PageTitle,
   PrimaryButton,
   TextButton,
   TextFieldInput,
@@ -60,12 +62,8 @@ export default function QaReminderPage() {
 
   return (
     <main className='flex flex-1 flex-col'>
-      <Header
-        variant='back'
-        title={'게스트 리마인드 알림을\n설정할게요'}
-        onBack={() => router.back()}
-        className='whitespace-pre-line'
-      />
+      <Header left={<HeaderBackButton onClick={() => router.back()} />} />
+      <PageTitle>{'게스트 리마인드 알림을\n설정할게요'}</PageTitle>
 
       <div className='mt-[5.8rem] flex flex-col gap-[2.1rem]'>
         <Section title='언제 보낼까요?'>
