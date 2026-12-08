@@ -100,6 +100,14 @@ export default function QaComponentsPage() {
       <Section title='Input'>
         <FilledInput placeholder='FilledInput' />
         <FilledInput placeholder='FilledInput invalid' invalid />
+        <FilledInput label='이메일' placeholder='일정 안내를 받을 이메일을 입력해 주세요.' />
+        <FilledInput label='이름' required placeholder='이름을 입력해주세요.' />
+        <FilledInput
+          label='이름'
+          required
+          defaultValue='올바른 이름을 입력해 주세요.'
+          errorMessage='올바른 양식을 입력해 주세요.'
+        />
         <div className='rounded-[1rem] bg-brand-light p-[1.2rem]'>
           <LineInput
             placeholder='LineInput (내지 위에서 사용)'
