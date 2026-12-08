@@ -88,7 +88,10 @@ const { status, user } = useAuth();
 const { status } = useAuth();
 
 // 권한별 홈 이동
-<Header variant='logo-user' onLogoClick={() => router.push(getHomePath(status))} />;
+<Header
+  center={<HomeLogo />} // features/auth: 권한별 홈으로 이동
+  right={<HeaderMyPageButton onClick={() => router.push(ROUTES.myPage)} />}
+/>;
 
 // 비회원에게만 보이는 영역
 {
@@ -96,7 +99,7 @@ const { status } = useAuth();
 }
 ```
 
-공용 `Header`는 인증 상태를 직접 알지 않습니다. 화면(`views`)에서 `useAuth()`로 목적지를 계산해 `onLogoClick`으로 넘깁니다.
+공용 `Header`는 인증 상태를 직접 알지 않습니다. 로고의 권한별 홈 이동은 `features/auth`의 `HomeLogo`가 `useAuth()`·`getHomePath()`로 처리하고, 화면은 `HomeLogo`를 Header에 넣기만 합니다. (로고 클릭은 모든 화면에서 권한별 홈 이동, PM 확정)
 
 ### 회원 전용 가드 (`MemberGuard`)
 
@@ -317,3 +320,4 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 - 체크리스트는 이벤트당 50개, API-04 항목 추가도 같은 상한 (2026-12-08)
 - AI 생성(API-02·22)은 OpenAI 오류·타임아웃·한도 소진 모두 502 `AI_GENERATION_FAILED`, 자체 제한만 429. 화면은 1회 실패 재시도, 2회 연속 실패 시 직접 추가·건너뛰기 (2026-12-08)
 - +48시간(API-06·08·10 410, API-09 상세 참가비·정산 null)과 +1년 응답 기준 확정. 1-3은 참가비·정산을 그리지 않음 (2026-12-08)
+- 로고 클릭은 모든 화면에서 권한별 홈(회원 5-1, 비회원 1-1)으로 이동. 기존 1-1·5-1 무동작 안은 폐기 (2026-12-08 PM 확정)
