@@ -14,6 +14,10 @@ import {
   Dropdown,
   Envelope,
   FilledInput,
+  Footer,
+  FooterButton,
+  FooterButtonGroup,
+  FooterGroupButton,
   Header,
   HeaderBackButton,
   HeaderLogo,
@@ -219,8 +223,18 @@ export default function QaComponentsPage() {
 
       <Section title='Footer'>
         <p className='body-md-14 text-text-white/60'>
-          화면 아래 고정된 탭이 Footer예요. 탭을 눌러 구현한 화면으로 이동할 수 있어요.
+          화면 하단 영역이에요. 버튼 1개·버튼 2개·탭 내비게이션(FooterNav, 화면 아래 고정된 QA 탭)을
+          넣어요.
         </p>
+        <Footer className='pb-0'>
+          <FooterButton>버튼 1개 (FooterButton)</FooterButton>
+        </Footer>
+        <Footer className='pb-0'>
+          <FooterButtonGroup>
+            <FooterGroupButton>참가할게요</FooterGroupButton>
+            <FooterGroupButton>불참할게요</FooterGroupButton>
+          </FooterButtonGroup>
+        </Footer>
       </Section>
 
       <BottomSheet
