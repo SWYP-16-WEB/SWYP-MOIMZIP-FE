@@ -2,10 +2,11 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
-import { Header } from '../header';
+import { PageTitle } from '../header';
 
 interface ResultScreenProps extends Omit<ComponentPropsWithRef<'section'>, 'title' | 'children'> {
-  header?: ReactNode;
+  // 로고가 권한별 홈으로 이동하도록 화면에서 `<Header center={<HomeLogo />} />`를 넘깁니다. (HomeLogo는 features/auth)
+  header: ReactNode;
   icon?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -13,7 +14,7 @@ interface ResultScreenProps extends Omit<ComponentPropsWithRef<'section'>, 'titl
 }
 
 export const ResultScreen = ({
-  header = <Header variant='logo' />,
+  header,
   icon,
   title,
   description,
@@ -32,9 +33,9 @@ export const ResultScreen = ({
           {icon}
         </span>
       ) : null}
-      <h1 className='head-b-28 break-keep text-text-white'>{title}</h1>
+      <PageTitle className='self-stretch'>{title}</PageTitle>
       {description ? (
-        <p className='mt-[1.2rem] caption-rg-12 break-keep whitespace-pre-line text-text-white'>
+        <p className='mt-[0.4rem] caption-rg-12 break-keep whitespace-pre-line text-text-white'>
           {description}
         </p>
       ) : null}

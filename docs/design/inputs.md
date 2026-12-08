@@ -2,45 +2,53 @@
 
 공용 입력 컴포넌트는 `@/shared/ui`에서 가져옵니다. 한 줄 입력칸은 같은 폴더의 `InputBase`를 기반으로 하며, 네이티브 `input` 속성·이벤트·`ref`를 그대로 전달할 수 있습니다. 여러 줄로 늘어나는 `TextFieldInput`은 `textarea`를 사용하며 네이티브 `textarea` 속성을 전달합니다. `InputBase`는 입력칸끼리 공유하는 내부 기반이라 외부에 공개하지 않습니다.
 
-| 컴포넌트         | Figma              | 주요 props           | 용도                                     |
-| ---------------- | ------------------ | -------------------- | ---------------------------------------- |
-| `TextFieldInput` | `Input_Line_Black` | `value`, `maxLength` | 글자 수 카운터가 있는 여러 줄 입력칸     |
-| `FilledInput`    | `Input_Color`      | `invalid`            | 어두운 배경 위의 배경이 채워진 입력칸    |
-| `InfoField`      | `InfoField`        | `label`, `value`     | 라벨과 값을 보여주는 읽기 전용 정보 칸   |
-| `InfoFieldInput` | `InfoField_Button` | `label`, `onClear`   | 라벨이 붙은 수정용 정보 칸 (지우기 버튼) |
-| `LineInput`      | `Input_Line`       | `action`             | 흰 배경(초대장 카드) 위의 테두리 입력칸  |
+| 컴포넌트         | Figma              | 주요 props                         | 용도                                                            |
+| ---------------- | ------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| `TextFieldInput` | `Input_Line_Black` | `value`, `maxLength`               | 글자 수 카운터가 있는 여러 줄 입력칸                            |
+| `FilledInput`    | `Input_Color`      | `label`, `errorMessage`, `invalid` | 어두운 배경 위의 배경이 채워진 입력칸. 라벨·에러 문구 포함 가능 |
+| `InfoField`      | `InfoField`        | `label`, `value`                   | 라벨과 값을 보여주는 읽기 전용 정보 칸                          |
+| `InfoFieldInput` | `InfoField_Button` | `label`, `onClear`                 | 라벨이 붙은 수정용 정보 칸 (지우기 버튼)                        |
+| `LineInput`      | `Input_Line`       | `action`                           | 흰 배경(초대장 카드) 위의 테두리 입력칸                         |
 
 ## 공통 규칙
 
 - **접근 가능한 이름**: 화면에 라벨이 보이지 않는 입력칸(`FilledInput`, `LineInput`)은 `aria-label`을 전달하거나, 바깥 `label`과 `id`/`htmlFor`로 연결합니다. `InfoFieldInput`은 `label` 문구가 입력칸과 자동으로 연결됩니다.
-- **에러 상태**: `invalid`를 전달하면 `aria-invalid`가 붙습니다. 현재 에러 모양은 `FilledInput`(빨간 테두리)에만 정의되어 있습니다. 에러 문구를 함께 보여줄 때는 문구 요소의 `id`를 입력칸의 `aria-describedby`로 연결합니다.
+- **에러 상태**: `invalid`를 전달하면 `aria-invalid`가 붙습니다. 현재 에러 모양은 `FilledInput`(빨간 테두리)에만 정의되어 있습니다. `FilledInput`은 `errorMessage`로 입력칸 아래 에러 문구까지 그리며, 문구와 입력칸의 `aria-describedby` 연결도 컴포넌트가 처리합니다. 다른 입력칸에 에러 문구를 직접 붙일 때는 문구 요소의 `id`를 `aria-describedby`로 연결합니다.
 - **상태 관리**: 컴포넌트에는 상태가 없어 `use client`가 필요 없습니다. 서버 컴포넌트에서는 `defaultValue`로 쓰고, 값을 직접 관리할 때는 `'use client'` 컴포넌트에서 `value`와 `onChange`를 전달합니다.
 - **크기**: 높이는 고정하지 않고 글자와 패딩으로 정합니다. 너비는 부모를 꽉 채우며, 필요하면 `className`으로 조정합니다.
 
 ## FilledInput
 
-배경이 채워진 입력칸입니다. 에러 테두리가 생겨도 높이와 글자 위치가 바뀌지 않습니다.
+배경이 채워진 입력칸입니다. 에러 테두리가 생겨도 높이와 글자 위치가 바뀌지 않습니다. 글자는 `body-md-16`입니다.
+
+- `label`을 전달하면 입력칸 위에 라벨(`body-md-14`, 입력칸과 0.3rem 간격)을 그리고 `htmlFor`로 연결합니다. `required`면 라벨 옆에 빨간 필수 표시가 붙습니다. (Figma 라벨 텍스트 + `Input_Color`)
+- `errorMessage`를 전달하면 빨간 테두리와 함께 입력칸 아래 0.4rem에 에러 문구(`caption-rg-12`, `text-error`)를 그립니다. (Figma `Input_Color_Error`)
+- 라벨·에러 문구가 없어도 같은 구조(바깥 영역 안의 입력칸)로 그립니다. 에러 문구가 생기거나 사라져도 입력칸이 새로 만들어지지 않아 입력 중인 값과 포커스가 유지됩니다. 라벨이 없으면 `aria-label`로 이름을 붙입니다.
+- `className`은 입력칸에, `fieldClassName`은 라벨·에러 문구까지 감싸는 영역에 적용됩니다.
 
 ```tsx
 import { FilledInput } from '@/shared/ui';
 
-// 기본: placeholder만 보이는 상태
+// 입력칸만 (라벨이 화면에 없으면 aria-label)
 <FilledInput aria-label='이름' placeholder='이름을 입력하세요.' />;
 
-// 입력됨: 값이 들어간 상태 (서버 컴포넌트에서는 defaultValue)
-<FilledInput aria-label='이름' defaultValue='스위프' />;
+// 라벨 + 필수 표시
+<FilledInput label='이름' required placeholder='이름을 입력해주세요.' />;
 
-// 에러: 빨간 테두리 + aria-invalid, 에러 문구는 aria-describedby로 연결
+// 라벨만 (선택 입력)
+<FilledInput label='이메일' type='email' placeholder='일정 안내를 받을 이메일을 입력해 주세요.' />;
+
+// 에러: 빨간 테두리 + 아래 문구. 문구가 없을 때는 undefined를 넘깁니다.
 <FilledInput
-  aria-label='이름'
+  label='이름'
+  required
   value={name}
   onChange={handleNameChange}
-  invalid
-  aria-describedby='name-error'
+  errorMessage={nameError ? '올바른 양식을 입력해 주세요.' : undefined}
 />;
-<p id='name-error' className='caption-rg-12 text-text-error'>
-  올바른 이름을 입력해 주세요.
-</p>;
+
+// 문구 없이 테두리만 빨갛게
+<FilledInput aria-label='이름' invalid />;
 ```
 
 ## InfoField / InfoFieldInput

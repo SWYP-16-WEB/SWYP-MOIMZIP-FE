@@ -11,7 +11,9 @@ import {
   CircularProgress,
   FilledInput,
   Header,
+  HeaderBackButton,
   LinkButton,
+  PageTitle,
   PrimaryButton,
   TextButton,
 } from '@/shared/ui';
@@ -102,12 +104,8 @@ export default function QaChecklistPage() {
 
   return (
     <main className='flex flex-1 flex-col items-center'>
-      <Header
-        variant='back'
-        title={`${items.length}개 항목 중 ${completedCount}개 완료`}
-        onBack={() => router.back()}
-        className='self-stretch'
-      />
+      <Header left={<HeaderBackButton onClick={() => router.back()} />} className='self-stretch' />
+      <PageTitle className='self-stretch'>{`${items.length}개 항목 중 ${completedCount}개 완료`}</PageTitle>
 
       <CircularProgress
         value={progress}
