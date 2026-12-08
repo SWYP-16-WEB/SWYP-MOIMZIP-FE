@@ -5,7 +5,7 @@ import {
   type CreateEventDraftUpdate,
   createInitialDraft,
 } from './createEventDraft';
-import { copyDraft, readDraft, removeDraft, writeDraft } from './draftStorage';
+import { copyDraft, mergeDraft, readDraft, removeDraft, writeDraft } from './draftStorage';
 
 const draftStateAtom = atom({
   draft: createInitialDraft(),
@@ -47,7 +47,7 @@ export const restoreCreateEventDraftAtom = atom(null, (get, set) => {
   }
 
   const pendingPatch = get(pendingPatchAtom);
-  const draft = copyDraft({ ...(restored.draft ?? createInitialDraft()), ...pendingPatch });
+  const draft = mergeDraft(restored.draft ?? createInitialDraft(), pendingPatch);
   const storageAvailable = Object.keys(pendingPatch).length > 0 ? writeDraft(draft) : true;
   set(storageRestoreStateAtom, 'restored');
   set(pendingPatchAtom, {});
@@ -70,7 +70,7 @@ export const updateCreateEventDraftAtom = atom(null, (get, set, update: CreateEv
   ) {
     definedPatch.customEventType = null;
   }
-  const draft = copyDraft({ ...current.draft, ...definedPatch });
+  const draft = mergeDraft(current.draft, definedPatch);
   const hasRestoredStorage = get(storageRestoreStateAtom) === 'restored';
   if (!hasRestoredStorage) {
     set(pendingPatchAtom, { ...get(pendingPatchAtom), ...definedPatch });

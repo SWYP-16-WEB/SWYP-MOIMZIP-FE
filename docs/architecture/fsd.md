@@ -86,7 +86,7 @@ entities/event/
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 회원 화면(5-1, 5-2)의 하단 탭바는 회원 전용 route group의 `layout.tsx`에서 배치합니다.
 
-- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·아이콘을 공유합니다. `CUSTOM`의 라벨은 선택 화면용이며, 사용자가 입력한 모임 이름은 별도 데이터로 관리합니다.
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·아이콘을 공유합니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
