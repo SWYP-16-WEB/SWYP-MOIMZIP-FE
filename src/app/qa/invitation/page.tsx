@@ -10,11 +10,12 @@ import { BirthdayIcon, CalendarIcon, CameraIcon } from '@/shared/assets';
 import { EnvelopeLayout } from '@/shared/layout';
 import {
   DatePicker,
+  Footer,
+  FooterButton,
   Header,
   HeaderBackButton,
   IconButton,
   LineInput,
-  PrimaryButton,
 } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -198,7 +199,11 @@ export default function QaInvitationPage() {
           <BirthdayIcon />
         )
       }
-      footer={<PrimaryButton className='w-full'>다음</PrimaryButton>}
+      footer={
+        <Footer>
+          <FooterButton>다음</FooterButton>
+        </Footer>
+      }
     >
       <div className='flex flex-col px-[3rem] pt-[2.3rem]'>
         <Field label='제목' required>
