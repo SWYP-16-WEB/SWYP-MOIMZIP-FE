@@ -6,7 +6,8 @@ import type { ChangeEvent, ReactNode, RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { BirthdayIcon, CalendarIcon, CameraIcon } from '@/shared/assets';
+import { CalendarIcon, CameraIcon } from '@/shared/assets';
+import birthdayImage from '@/shared/assets/images/event-types/birthday.png';
 import {
   DatePicker,
   Envelope,
@@ -205,7 +206,12 @@ export default function QaInvitationPage() {
                   className='rounded-[2rem] object-cover'
                 />
               ) : (
-                <BirthdayIcon />
+                <Image
+                  src={birthdayImage}
+                  alt=''
+                  sizes='150px'
+                  className='size-full object-contain'
+                />
               )
             }
             scrollable
