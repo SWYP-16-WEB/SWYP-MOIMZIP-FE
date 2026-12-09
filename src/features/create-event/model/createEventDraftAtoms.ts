@@ -5,6 +5,7 @@ import {
   type CreateEventDraftUpdate,
   createInitialDraft,
 } from './createEventDraft';
+import { clearCreateEventPhotoAtom } from './createEventPhotoAtoms';
 import { copyDraft, mergeDraft, readDraft, removeDraft, writeDraft } from './draftStorage';
 
 const draftStateAtom = atom({
@@ -81,6 +82,7 @@ export const updateCreateEventDraftAtom = atom(null, (get, set, update: CreateEv
 });
 
 export const clearCreateEventDraftAtom = atom(null, (_get, set) => {
+  set(clearCreateEventPhotoAtom);
   const storageAvailable = removeDraft();
   set(storageRestoreStateAtom, storageAvailable ? 'restored' : 'cleared');
   set(pendingPatchAtom, {});
