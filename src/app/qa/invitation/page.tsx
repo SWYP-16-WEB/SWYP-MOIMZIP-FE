@@ -7,15 +7,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { BirthdayIcon, CalendarIcon, CameraIcon } from '@/shared/assets';
-import { EnvelopeLayout } from '@/shared/layout';
 import {
   DatePicker,
+  Envelope,
   Footer,
   FooterButton,
   Header,
   HeaderBackButton,
   IconButton,
   LineInput,
+  PageTitle,
 } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -182,77 +183,90 @@ export default function QaInvitationPage() {
   };
 
   return (
-    <EnvelopeLayout
-      header={<Header left={<HeaderBackButton onClick={() => router.back()} />} />}
-      title='초대장을 작성해주세요'
-      icon={
-        photoUrl ? (
-          <Image
-            src={photoUrl}
-            alt='대표 사진'
-            width={150}
-            height={150}
-            unoptimized
-            className='rounded-[2rem] object-cover'
-          />
-        ) : (
-          <BirthdayIcon />
-        )
-      }
-      footer={
-        <Footer>
+    <>
+      <Header left={<HeaderBackButton onClick={() => router.back()} />} />
+      <main className='flex flex-1 flex-col'>
+        <PageTitle>초대장을 작성해주세요</PageTitle>
+
+        {/* 봉투는 화면 바닥에서 6.622rem 위에서 끝나고, 하단 영역(8.7rem)과 2.078rem 겹칩니다. */}
+        <section
+          aria-label='초대장 정보'
+          className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'
+        >
+          <Envelope
+            icon={
+              photoUrl ? (
+                <Image
+                  src={photoUrl}
+                  alt='대표 사진'
+                  width={150}
+                  height={150}
+                  unoptimized
+                  className='rounded-[2rem] object-cover'
+                />
+              ) : (
+                <BirthdayIcon />
+              )
+            }
+            scrollable
+            className='flex-1 basis-0'
+          >
+            <div className='flex flex-col px-[3rem] pt-[2.3rem]'>
+              <Field label='제목' required>
+                <LineInput
+                  placeholder='제목을 입력해주세요.'
+                  defaultValue='스위프의 생일파티'
+                  action={
+                    <IconButton
+                      aria-label='대표 사진 첨부'
+                      icon={<CameraIcon />}
+                      onClick={() => fileInputRef.current?.click()}
+                      className='bg-bg-primary'
+                    />
+                  }
+                />
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept={ACCEPTED_IMAGE_TYPES.join(',')}
+                  onChange={handlePhotoChange}
+                  className='hidden'
+                />
+                <p
+                  role='alert'
+                  className={cn(
+                    'px-[0.5rem] pt-[0.4rem] caption-rg-10 text-text-error',
+                    !photoError && 'hidden',
+                  )}
+                >
+                  JPG, JPEG, PNG, WEBP 형식의 5MB 이하 사진만 업로드할 수 있어요.
+                </p>
+              </Field>
+              <Field label='일시' required>
+                {renderDateField('eventDate', eventDateRef)}
+              </Field>
+              <Field label='시간' required>
+                <LineInput placeholder='예) 18시 30분' />
+              </Field>
+              <Field label='장소' required>
+                <LineInput placeholder='장소를 입력해주세요.' />
+              </Field>
+              <Field label='참가비'>
+                <LineInput placeholder='금액을 입력해주세요.' />
+              </Field>
+              <Field label='정산 정보'>
+                <LineInput placeholder='은행명, 예금주, 계좌번호를 입력해주세요.' />
+              </Field>
+              <Field label='응답마감일'>{renderDateField('deadline', deadlineRef)}</Field>
+            </div>
+          </Envelope>
+        </section>
+
+        {/* 봉투 앞면 위에 버튼이 올라오도록 쌓임 순서를 올립니다. */}
+        <Footer className='relative z-40'>
           <FooterButton>다음</FooterButton>
         </Footer>
-      }
-    >
-      <div className='flex flex-col px-[3rem] pt-[2.3rem]'>
-        <Field label='제목' required>
-          <LineInput
-            placeholder='제목을 입력해주세요.'
-            defaultValue='스위프의 생일파티'
-            action={
-              <IconButton
-                aria-label='대표 사진 첨부'
-                icon={<CameraIcon />}
-                onClick={() => fileInputRef.current?.click()}
-                className='bg-bg-primary'
-              />
-            }
-          />
-          <input
-            ref={fileInputRef}
-            type='file'
-            accept={ACCEPTED_IMAGE_TYPES.join(',')}
-            onChange={handlePhotoChange}
-            className='hidden'
-          />
-          <p
-            role='alert'
-            className={cn(
-              'px-[0.5rem] pt-[0.4rem] caption-rg-10 text-text-error',
-              !photoError && 'hidden',
-            )}
-          >
-            JPG, JPEG, PNG, WEBP 형식의 5MB 이하 사진만 업로드할 수 있어요.
-          </p>
-        </Field>
-        <Field label='일시' required>
-          {renderDateField('eventDate', eventDateRef)}
-        </Field>
-        <Field label='시간' required>
-          <LineInput placeholder='예) 18시 30분' />
-        </Field>
-        <Field label='장소' required>
-          <LineInput placeholder='장소를 입력해주세요.' />
-        </Field>
-        <Field label='참가비'>
-          <LineInput placeholder='금액을 입력해주세요.' />
-        </Field>
-        <Field label='정산 정보'>
-          <LineInput placeholder='은행명, 예금주, 계좌번호를 입력해주세요.' />
-        </Field>
-        <Field label='응답마감일'>{renderDateField('deadline', deadlineRef)}</Field>
-      </div>
-    </EnvelopeLayout>
+      </main>
+    </>
   );
 }
