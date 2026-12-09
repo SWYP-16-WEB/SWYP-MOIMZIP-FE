@@ -70,9 +70,10 @@ entities/event/
 
 | 레이어     | 슬라이스(예정)     | 담당                                                                                                                                                                                                            | 사용 화면                                   |
 | ---------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `views`    | `create-event`     | 생성 화면 전용 유형 카드(`CategoryCard`)와 준비 옵션 카드(`FeatureCard`)                                                                                                                                        | 3-1, 3-3                                    |
+| `views`    | `create-event`     | 유형 선택(`EventTypeView`)·준비 옵션(`CreateOptionView`) 화면과 내부 카드                                                                                                                                       | 3-1, 3-3                                    |
 | `views`    | `event-form`       | 생성·수정 공용 기본 정보 폼(`EventForm`), 생성 draft 연결(`CreateEventInfo`), 날짜·사진 입력 UI                                                                                                                 | 3-2                                         |
 | `views`    | `landing`          | 1-1 메인 랜딩 화면과 비회원 관리 코드 입력 폼(`HostCodeForm`)                                                                                                                                                   | 1-1                                         |
+| `views`    | `login-callback`   | 로그인 콜백 화면. 회원 확인 후 3-3 진입점의 draft 복원·체크리스트 복귀 연결 (인증 요청은 후속 작업)                                                                                                             | 1-5                                         |
 | `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`) | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
 | `entities` | `response`         | 참석 응답 타입·API, 참석/불참 집계, 참석 상태 뱃지, 집계 카드                                                                                                                                                   | 2-1, 4-2                                    |
 | `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12, 현재 목업), 권한별 홈 경로 `getHomePath`(구현)                                                                                                             | 1-1, 3-3, 4-1, 5-x                          |
@@ -88,6 +89,8 @@ entities/event/
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 회원 화면(5-1, 5-2)의 하단 탭바도 화면에서 `<Footer><FooterNav items={…} /></Footer>`로 둡니다.
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
+
+3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장하며, 로그인 콜백에서 회원 확인·초안 복원 후 체크리스트로 복귀하고 진입점을 지웁니다.
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
