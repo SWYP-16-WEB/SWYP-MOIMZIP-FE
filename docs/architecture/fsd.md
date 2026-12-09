@@ -17,7 +17,7 @@ src/
     │   ├── icons/               # SVGR 생성 아이콘 컴포넌트 (자동 생성)
     │   └── index.ts             # 아이콘 barrel (자동 생성)
     ├── config/                  # 환경·상수 설정
-    ├── layout/                  # 공통 레이아웃 컴포넌트 (barrel 자동 생성)
+    ├── layout/                  # 공통 레이아웃 컴포넌트 (barrel 자동 생성, 현재 없음: 필요할 때 추가)
     ├── ui/                      # 공통 UI 컴포넌트 (barrel 자동 생성)
     └── utils/                   # 공통 유틸리티
 ```
@@ -86,7 +86,7 @@ entities/event/
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 회원 화면(5-1, 5-2)의 하단 탭바도 화면에서 `<Footer><FooterNav items={…} /></Footer>`로 둡니다.
 
-- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·아이콘을 공유합니다. `CUSTOM`의 라벨은 선택 화면용이며, 사용자가 입력한 모임 이름은 별도 데이터로 관리합니다.
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
@@ -116,22 +116,14 @@ const { setReminder } = useCreateEventDraft();
 
 디자인 시안에서 여러 화면에 반복되고 도메인 용어가 없는 UI입니다. 실제로 사용하는 화면을 구현할 때 함께 추가합니다.
 
-| 분류     | 컴포넌트                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 버튼     | `ButtonBase` 기반 `Button`(Large·Small), `TextButton`(Secondary·Lime), `LinkButton`, `IconButton`, `SelectionIndicator` (구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| 입력     | `InputBase` 기반 `FilledInput`·`InfoField`·`InfoFieldInput`·`LineInput`, `textarea` 기반 `TextFieldInput` (구현 완료), 라벨·필수 표시·에러 문구·글자 수 카운터를 묶은 입력 필드                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능)                                                                                                                                                                                                                                                                                                                                                  |
-| 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 레이아웃 | 헤더(`Header`, 구현 완료: `left`·`center`·`right` 3등분 slot, 부품 `HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`), 화면 제목(`PageTitle`, 구현 완료: 작업 화면의 가운데 28px 제목), 화면 소개(`PageIntro`, 구현 완료: 홈·목록 화면의 왼쪽 24px 제목+설명), 하단 영역(`Footer`, 구현 완료: 버튼 1개 `FooterButton`·버튼 2개 `FooterButtonGroup`+`FooterGroupButton`·탭 내비게이션 `FooterNav`), 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료), 로고·아이콘·제목·설명·하단 버튼 안내 화면(`ResultScreen`, 구현 완료: 2-1 오류·만료, 2-2 응답 완료, 404) |
-| 분류     | 컴포넌트                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------                                                                                                                                                    |
-| 버튼     | `ButtonBase` 기반 `Button`(Large·Small), `TextButton`(Secondary·Lime), `LinkButton`, `IconButton`, `SelectionIndicator` (구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| 입력     | `InputBase` 기반 `FilledInput`·`InfoField`·`InfoFieldInput`·`LineInput`, `textarea` 기반 `TextFieldInput` (구현 완료), 라벨·필수 표시·에러 문구·글자 수 카운터를 묶은 입력 필드                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능)                                                                                                                                                                                                                                                                                                                                                  |
-| 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 레이아웃 | 헤더(`Header`, 구현 완료: `left`·`center`·`right` 3등분 slot, 부품 `HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`), 화면 제목(`PageTitle`, 구현 완료), 하단 탭바, 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 큰 봉투 화면 레이아웃(`EnvelopeLayout`, 구현 완료), 로고·아이콘·제목·설명·하단 버튼 안내 화면(`ResultScreen`, 구현 완료: 2-1 오류·만료, 2-2 응답 완료, 404)                                                                                                                                                                                                                               |
+| 분류     | 컴포넌트                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 버튼     | `ButtonBase` 기반 `Button`(Large·Small), `TextButton`(Secondary·Lime), `LinkButton`, `IconButton`, `SelectionIndicator` (구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 입력     | `InputBase` 기반 `FilledInput`·`InfoField`·`InfoFieldInput`·`LineInput`, `textarea` 기반 `TextFieldInput` (구현 완료), 라벨·필수 표시·에러 문구·글자 수 카운터를 묶은 입력 필드                                                                                                                                                                                                                                                                                                                                                                                   |
+| 목록     | 이미지·제목·설명·상태 뱃지를 보여주는 목록 카드(`ListCard`, 구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 선택     | 체크박스(`Checkbox`, 구현됨), 날짜 선택(`DatePicker`, 구현됨), 시간·분 선택(`Dropdown`, 구현 완료: 선택지는 props로 전달), 세그먼트 컨트롤(필터 칩), 이미지 업로드, 이미지 박스(`ImageBox`, 구현됨: 프로필·대표 사진 등 모서리가 둥근 이미지, 기본 이미지 지정 가능)                                                                                                                                                                                                                                                                                              |
+| 오버레이 | 바텀시트, 토스트(구현 완료)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 레이아웃 | 헤더(`Header`, 구현 완료: `left`·`center`·`right` 3등분 slot, 부품 `HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`), 화면 제목(`PageTitle`, 구현 완료: 작업 화면의 가운데 28px 제목), 화면 소개(`PageIntro`, 구현 완료: 홈·목록 화면의 왼쪽 24px 제목+설명), 하단 영역(`Footer`, 구현 완료: 버튼 1개 `FooterButton`·버튼 2개 `FooterButtonGroup`+`FooterGroupButton`·탭 내비게이션 `FooterNav`), 봉투 틀(`Envelope`, 구현 완료: `size` large·small), 로고·아이콘·제목·설명·하단 버튼 안내 화면(`ResultScreen`, 구현 완료: 2-1 오류·만료, 2-2 응답 완료, 404) |
 
 - Header 아래 제목은 두 컴포넌트로 나눕니다. Figma에서도 서로 다른 컴포넌트라 한쪽 시안이 바뀌어도 영향이 섞이지 않도록 합니다.
   |       | `PageTitle`                               | `PageIntro`                                                         |
@@ -139,11 +131,83 @@ const { setReminder } = useCreateEventDraft();
   | Figma | `Input_Line/Header_1`                     | `Header_2` + `Caption`                                              |
   | 모양  | 가운데 28px, Header 바로 아래 5rem 줄     | 왼쪽 24px, Header 아래 2rem에 5rem 줄 + 선택 설명(0.5rem 아래 12px) |
   | 화면  | 작업 화면: 3-2·2-3·7-1, 2-1·2-2 안내 화면 | 홈·목록 화면: 1-1·5-1·5-2·4-2                                       |
-- 두 컴포넌트는 제목만 그립니다. 화면 뼈대(`Header` → `<main>` → `Footer`)는 각 화면(`views`)이 직접 가집니다. 화면마다 제목 아래 내용이 달라 레이아웃으로 묶지 않습니다. (예외: 봉투 위에 하단 영역을 겹쳐야 하는 `EnvelopeLayout`, 화면 전체가 같은 모양인 `ResultScreen`)
+- 두 컴포넌트는 제목만 그립니다. 화면 뼈대는 아래 [화면 뼈대](#화면-뼈대) 규칙대로 각 화면(`views`)이 직접 가집니다.
+
+### 화면 뼈대
+
+화면 뼈대(`Header` → `<main>` → `Footer`)는 공용 레이아웃 컴포넌트로 묶지 않고 각 화면(`views`)이 직접 배치합니다.
+
+- **이유**: 화면마다 제목 아래 내용이 전부 다릅니다(1-1 봉투+폼, 5-1 대시보드, 4-2 참석 목록, 3-2 큰 봉투 폼). 뼈대를 레이아웃이 쥐면 slot에 맞추느라 화면 구조를 비틀게 되고, 레이아웃 이름보다 역할이 커집니다. 그래서 `TitleLayout`(제목+설명+하단 버튼)과 `EnvelopeLayout`(헤더+제목+큰 봉투+하단 버튼)을 없앴습니다.
+- **위치는 부품이 스스로 잡습니다**: `Header`는 화면 맨 위에 붙고(`sticky top-0`), `Footer`는 세로 flex 부모의 맨 아래로 내려가며(`mt-auto`) 아래 여백 3.5rem을 둡니다. 그래서 화면은 순서대로 놓기만 하면 됩니다.
+- **예외**: 화면 전체가 같은 모양인 안내 화면만 `ResultScreen`(2-1 오류·만료, 2-2 응답 완료, 404)으로 묶습니다.
+
+기본 모양:
+
+```tsx
+export const SomeView = () => (
+  <>
+    <Header left={…} center={<HomeLogo />} right={…} />
+    <main className='flex flex-1 flex-col'>
+      {/* 제목: 작업 화면은 PageTitle, 홈·목록 화면은 PageIntro */}
+      <PageIntro title='…' description='…' />
+
+      {/* 본문: 의미 단위로 section + aria-label (스크린리더에서 영역 단위로 이동) */}
+      <section aria-label='…' className='flex-1'>
+        …
+      </section>
+
+      {/* 하단 영역: 버튼 1개·2개·탭바 중 선택 */}
+      <Footer>
+        <FooterButton onClick={…}>다음</FooterButton>
+      </Footer>
+    </main>
+  </>
+);
+```
+
+- `Header`는 `<main>` 밖, 제목·본문·`Footer`는 `<main>` 안에 둡니다. `<main>`은 `flex flex-1 flex-col`로 남은 높이를 채워 `Footer`가 화면 아래로 내려가게 합니다.
+- 제목은 위 표대로 고릅니다. 작업 화면은 `<Header left={<HeaderBackButton onClick={() => router.back()} />} />` + `PageTitle`, 홈·목록 화면은 `<Header center={<HomeLogo />} right={<HeaderMyPageButton onClick={…} />} />` + `PageIntro`입니다.
+- 하단 영역은 `Footer` 안에 부품 하나를 넣습니다: 버튼 1개 `FooterButton`, 버튼 2개 `FooterButtonGroup`(한 선택지 묶음이면 `role='group'`·`aria-label`) + `FooterGroupButton` 두 개, 탭바 `FooterNav`. 폼 밖의 하단 버튼으로 제출할 때는 `type='submit'`과 `form`(폼 `id`)을 넘기고, 입력 상태는 화면의 `model` 훅으로 빼서 폼과 버튼이 함께 씁니다. (예: 1-1 `useHostCodeForm`)
+
+#### 큰 봉투 화면 (3-2·3-4·1-3)
+
+큰 봉투 화면도 같은 뼈대에 `Envelope`를 놓아 만듭니다. Figma 기준 봉투는 **화면 바닥에서 66.22px(6.622rem) 위에서 끝나고**, 하단 CTA 버튼은 봉투 앞면 위에 **겹치는 것이 정상**입니다.
+
+```tsx
+<>
+  <Header left={<HeaderBackButton onClick={() => router.back()} />} />
+  <main className='flex flex-1 flex-col'>
+    <PageTitle>초대장을 작성해주세요</PageTitle>
+
+    {/* 봉투는 화면 바닥에서 6.622rem 위에서 끝나고, 하단 영역(8.7rem)과 2.078rem 겹칩니다. */}
+    <section aria-label='초대장 정보' className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'>
+      <Envelope icon={…} scrollable className='flex-1 basis-0'>
+        …
+      </Envelope>
+    </section>
+
+    {/* 봉투 앞면 위에 버튼이 올라오도록 쌓임 순서를 올립니다. */}
+    <Footer className='relative z-40'>
+      <FooterButton>다음</FooterButton>
+    </Footer>
+  </main>
+</>
+```
+
+| 값                       | 의미                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mt-[1.3rem]`            | 봉투 아이콘이 제목 아래 1.3rem에서 시작 (Figma)                                                                                                                                |
+| `-mb-[2.078rem]`         | `Footer` 높이 8.7rem(버튼 5.2rem + 아래 여백 3.5rem, Figma 하단 87px 영역) − 봉투 하단 여백 6.622rem = 2.078rem 만큼 봉투를 하단 영역 쪽으로 내려 겹칩니다.                    |
+| `flex-1 basis-0`         | `scrollable` 봉투가 남는 높이를 채웁니다. 화면이 길면 내지가 위로 늘어나고, 짧으면 내지가 줄어 내지 안에서 스크롤하며, 최소 높이까지 줄어도 부족하면 화면 전체가 스크롤됩니다. |
+| `Footer` `relative z-40` | 봉투 앞면(`z-20`)·아이콘(`z-30`)보다 위에 버튼을 그립니다. (`Header`와 같은 단계)                                                                                              |
+
+- `Footer`는 다른 화면과 똑같이 `<main>` 안 맨 아래에 그대로 둡니다. 절대 위치로 띄우지 않으므로 화면 전체가 스크롤될 때도 하단 영역 높이가 스크롤 높이에 포함됩니다.
+- 겹침 값(2.078rem)은 하단 영역이 버튼 한 줄(`FooterButton` 또는 `FooterButtonGroup`, 둘 다 높이 5.2rem)일 때 기준입니다. 버튼 위에 안내 칩 등을 추가해 하단 영역이 높아지면 겹침 값도 다시 계산합니다.
+- 작은 봉투 화면(4-1·6-1)은 `Envelope size='small'`을 본문 안에 그대로 둡니다. (화면 높이를 채우거나 하단 영역과 겹치지 않음)
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
   - `Envelope`는 봉투 뒷면·내지(배경·크기·둥글기·그림자)·앞면과 상단 아이콘 배치만 담당합니다. `large`(1-3·3-2, 시안 기준 내지 304×440)는 편지지가 봉투에 깊이 들어간 1-3 시안 위치를 따르고, `small`(4-1·6-1, 시안 기준 내지 204×244)은 봉투가 -7.21° 기울어집니다.
-  - 큰 봉투가 화면을 차지하는 화면(3-2·3-4·1-3)은 `shared/layout`의 `EnvelopeLayout`을 사용합니다. 헤더(`header`)·화면 제목(`title`, Header 아래 `PageTitle`로 그림)·아이콘(`icon`)·하단 영역(`footer`, `Footer`를 넘김)을 slot으로 받고, 화면 높이를 채워 봉투를 화면 아래에 붙이며 `footer`는 봉투 앞면 위에 겹칩니다. 화면 높이가 부족하면 내지 높이가 줄어들고 내지 안 내용은 스크롤합니다(`Envelope`의 `scrollable`). 내지가 최소 높이까지 줄어도 부족하면 내지 하단 여백을 유지한 채 화면 전체가 스크롤됩니다. 라우트 `layout.tsx` 대신 컴포넌트로 둔 이유는 제목·아이콘·버튼이 페이지마다 다르고 이벤트 데이터에 따라 바뀌기 때문입니다. 작은 봉투 화면(4-1·6-1)은 `Envelope`를 그대로 사용합니다.
+  - 큰 봉투가 화면을 차지하는 화면(3-2·3-4·1-3)은 레이아웃 컴포넌트 없이 화면이 `Envelope`(`scrollable`)와 `Footer`를 직접 배치합니다. 배치 값은 [큰 봉투 화면](#큰-봉투-화면-3-23-41-3)을 따릅니다. 작은 봉투 화면(4-1·6-1)은 `Envelope`를 그대로 사용합니다.
   - 크기·위치는 시안 폭(390px) 대비 비율(`cqw`)로 계산해 모든 폰에서 같은 비율로 보이며, 봉투는 공통 레이아웃의 좌우 여백을 넘어 화면 양끝까지 채웁니다.
   - 초대장 내용은 `entities/event`의 `InvitationCard`(구현 완료)를 `Envelope` 안에 넣어 씁니다. 데이터는 `Invitation` 타입(API-06·09 응답 기준)으로 받고, `size`(large·small)와 `variant='past'`(1-3 과거형, `attendeeCount`로 참석 인원)를 지정합니다. 일시·참가비·조사(으로/로) 문구는 `model/formatInvitation.ts`에서 만듭니다.
   - 내지 안쪽 여백은 내용(대표 사진·참가비 유무)에 따라 달라지므로 `InvitationCard`에서 정합니다. Figma '초대장 패딩값' 기준 값(시안 폭 390px 기준 px)은 아래와 같으며, `Envelope`와 같은 비율로 줄어들도록 `cqw`로 옮깁니다.
@@ -168,7 +232,7 @@ const { setReminder } = useCreateEventDraft();
 
 - `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
 
-- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 아래 여백 3.5rem을 둡니다(Figma 하단 87px 영역). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 레이아웃(`EnvelopeLayout`·`ResultScreen` 등)은 하단 영역을 `footer` slot 하나로 받습니다. 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
+- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. `fixed`를 지정하면 하단에 고정하고 실제 푸터 높이만큼 본문 공간을 확보합니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 아래 여백 3.5rem을 둡니다(Figma 하단 87px 영역). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 화면은 `Footer`를 `<main>` 맨 아래에 직접 두고, 화면 전체가 같은 모양인 `ResultScreen`만 하단 영역을 `footer` slot으로 받습니다. 큰 봉투 화면처럼 하단 영역이 본문 위에 겹치면 `className='relative z-40'`을 넘깁니다. 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
 
 - `ResultScreen`은 `shared/ui/result-screen`의 공용 안내 화면입니다. `header`(필수. 로고가 권한별 홈으로 가도록 `<Header center={<HomeLogo />} />`를 넘김)·`icon`·`title`·`description`·`footer`(하단 영역 `Footer`)를 slot으로 받고, 아이콘·제목·설명 묶음은 Header와 하단 버튼 사이 가운데에 둡니다. 문구와 [완료] 이동(`getHomePath`)은 사용하는 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 

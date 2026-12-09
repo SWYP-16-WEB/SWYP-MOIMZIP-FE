@@ -1,10 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 
-import { BirthdayIcon } from '@/shared/assets';
+import birthdayImage from '@/shared/assets/images/event-types/birthday.png';
 import {
   BottomSheet,
   Checkbox,
@@ -112,7 +113,7 @@ export default function QaChecklistPage() {
         aria-label='준비물 체크리스트 진행률'
         className='mt-[4.4rem]'
       >
-        <BirthdayIcon />
+        <Image src={birthdayImage} alt='' sizes='150px' className='size-full object-contain' />
       </CircularProgress>
       <p className='mt-[2.7rem] caption-rg-12'>항목 클릭 시 세부사항 수정 가능해요</p>
 
