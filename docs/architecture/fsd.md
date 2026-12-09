@@ -86,7 +86,7 @@ entities/event/
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 회원 화면(5-1, 5-2)의 하단 탭바도 화면에서 `<Footer><FooterNav items={…} /></Footer>`로 둡니다.
 
-- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·아이콘을 공유합니다. `CUSTOM`의 라벨은 선택 화면용이며, 사용자가 입력한 모임 이름은 별도 데이터로 관리합니다.
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
@@ -232,7 +232,7 @@ export const SomeView = () => (
 
 - `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
 
-- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 아래 여백 3.5rem을 둡니다(Figma 하단 87px 영역). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 화면은 `Footer`를 `<main>` 맨 아래에 직접 두고, 화면 전체가 같은 모양인 `ResultScreen`만 하단 영역을 `footer` slot으로 받습니다. 큰 봉투 화면처럼 하단 영역이 본문 위에 겹치면 `className='relative z-40'`을 넘깁니다. 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
+- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. `fixed`를 지정하면 하단에 고정하고 실제 푸터 높이만큼 본문 공간을 확보합니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 아래 여백 3.5rem을 둡니다(Figma 하단 87px 영역). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 화면은 `Footer`를 `<main>` 맨 아래에 직접 두고, 화면 전체가 같은 모양인 `ResultScreen`만 하단 영역을 `footer` slot으로 받습니다. 큰 봉투 화면처럼 하단 영역이 본문 위에 겹치면 `className='relative z-40'`을 넘깁니다. 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
 
 - `ResultScreen`은 `shared/ui/result-screen`의 공용 안내 화면입니다. `header`(필수. 로고가 권한별 홈으로 가도록 `<Header center={<HomeLogo />} />`를 넘김)·`icon`·`title`·`description`·`footer`(하단 영역 `Footer`)를 slot으로 받고, 아이콘·제목·설명 묶음은 Header와 하단 버튼 사이 가운데에 둡니다. 문구와 [완료] 이동(`getHomePath`)은 사용하는 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 
