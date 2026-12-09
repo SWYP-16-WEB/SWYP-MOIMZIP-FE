@@ -72,7 +72,7 @@ test('복원 전에 부분 갱신해도 저장된 다른 입력값을 보존하�
 
 test('함수형 갱신으로 체크리스트를 이어서 변경하고 일반 유형으로 바꾸면 직접 입력값을 비운다', () => {
   const store = createStore();
-  store.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM', customEventType: '모임' });
+  store.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM', title: '모임' });
   store.set(updateCreateEventDraftAtom, (draft) => ({ title: `${draft.customEventType} 제목` }));
   store.set(updateCreateEventDraftAtom, { eventType: 'BIRTHDAY' });
   assert.equal(store.get(createEventDraftAtom).draft.title, '모임 제목');
@@ -295,16 +295,130 @@ test('갱신·기존 저장값의 중복 ID를 보정하고 모든 항목과 제
   assert.deepEqual(reloaded.get(createEventDraftAtom).draft.checklistItems, updated.checklistItems);
 });
 
-test('직접 입력은 유형 선택 전에도 유지하고 실제로 다른 유형으로 바꿀 때만 비운다', () => {
+test('직접 입력 유형은 3-2 제목을 이름으로 사용하고 수정·복원·재선택 시 동기화한다', () => {
   const store = createStore();
-  store.set(updateCreateEventDraftAtom, { customEventType: '동창 모임' });
-  store.set(updateCreateEventDraftAtom, { title: '초대해요' });
+  store.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM' });
+  assert.equal(store.get(createEventDraftAtom).draft.customEventType, null);
+  store.set(updateCreateEventDraftAtom, { title: '동창 모임' });
   assert.equal(store.get(createEventDraftAtom).draft.customEventType, '동창 모임');
+  store.set(updateCreateEventDraftAtom, { title: '우리 동창회' });
+  assert.equal(store.get(createEventDraftAtom).draft.customEventType, '우리 동창회');
   const reloaded = createStore();
   reloaded.set(restoreCreateEventDraftAtom);
-  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '동창 모임');
-  reloaded.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM' });
-  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '동창 모임');
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '우리 동창회');
   reloaded.set(updateCreateEventDraftAtom, { eventType: 'CLUB' });
   assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, null);
+  reloaded.set(updateCreateEventDraftAtom, { eventType: 'CUSTOM' });
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, '우리 동창회');
+  reloaded.set(updateCreateEventDraftAtom, { title: '' });
+  assert.equal(reloaded.get(createEventDraftAtom).draft.customEventType, null);
+});
+
+test('날짜와 시간을 따로 작성한 상태를 저장하고 이전 초안도 그대로 복원한다', () => {
+  const first = createStore();
+  first.set(updateCreateEventDraftAtom, {
+    eventDate: '2027-01-01',
+    eventTime: '18:',
+    eventAt: null,
+  });
+  const restored = createStore();
+  restored.set(restoreCreateEventDraftAtom);
+  const { draft } = restored.get(createEventDraftAtom);
+  assert.equal(draft.eventDate, '2027-01-01');
+  assert.equal(draft.eventTime, '18:');
+  assert.equal(draft.eventAt, null);
+
+  const legacy = { ...createInitialDraft(), eventAt: '2027-01-02T18:30:00+09:00' };
+  values.set(DRAFT_STORAGE_KEY, JSON.stringify({ version: 1, draft: legacy }));
+  const legacyStore = createStore();
+  legacyStore.set(restoreCreateEventDraftAtom);
+  assert.equal(legacyStore.get(createEventDraftAtom).draft.eventAt, legacy.eventAt);
+});
+
+test('읽기 실패 중 시간만 수정한 뒤 복원해도 저장된 날짜와 정산정보를 보존한다', () => {
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      draft: {
+        ...createInitialDraft(),
+        eventAt: '2027-01-01T18:30:00+09:00',
+        settlementInfo: '저장한 계좌',
+      },
+    }),
+  );
+  const getItem = window.sessionStorage.getItem;
+  window.sessionStorage.getItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(restoreCreateEventDraftAtom);
+  assert.equal(store.get(createEventDraftAtom).storageAvailable, false);
+  store.set(updateCreateEventDraftAtom, { eventTime: '19시' });
+  window.sessionStorage.getItem = getItem;
+  store.set(restoreCreateEventDraftAtom);
+  const { draft } = store.get(createEventDraftAtom);
+  assert.equal(draft.eventDate, '2027-01-01');
+  assert.equal(draft.eventTime, '19시');
+  assert.equal(draft.eventAt, '2027-01-01T19:00:00+09:00');
+  assert.equal(draft.settlementInfo, '저장한 계좌');
+});
+
+test('읽기 실패 중 날짜만 바꿔도 저장된 시간과 합치고 미완성 입력은 유지한다', () => {
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      draft: {
+        ...createInitialDraft(),
+        eventAt: '2027-01-01T18:30:00+09:00',
+      },
+    }),
+  );
+  const getItem = window.sessionStorage.getItem;
+  window.sessionStorage.getItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { eventDate: '2027-01-02' });
+  window.sessionStorage.getItem = getItem;
+  store.set(restoreCreateEventDraftAtom);
+  assert.equal(store.get(createEventDraftAtom).draft.eventAt, '2027-01-02T18:30:00+09:00');
+  store.set(updateCreateEventDraftAtom, { eventTime: '18:' });
+  assert.equal(store.get(createEventDraftAtom).draft.eventDate, '2027-01-02');
+  assert.equal(store.get(createEventDraftAtom).draft.eventTime, '18:');
+  assert.equal(store.get(createEventDraftAtom).draft.eventAt, null);
+});
+
+test('이전 형식의 초안에서 시간을 지워도 날짜를 유지하고 일시만 비운다', () => {
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { eventAt: '2027-01-01T18:30:00+09:00' });
+  store.set(updateCreateEventDraftAtom, { eventTime: '' });
+  assert.equal(store.get(createEventDraftAtom).draft.eventDate, '2027-01-01');
+  assert.equal(store.get(createEventDraftAtom).draft.eventAt, null);
+});
+
+test('직접 입력의 기존 저장 이름이 제목과 다르거나 읽기에 실패해도 제목 기준으로 복원한다', () => {
+  values.set(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      draft: {
+        ...createInitialDraft(),
+        eventType: 'CUSTOM',
+        title: '이전 제목',
+        customEventType: '다른 유형 이름',
+      },
+    }),
+  );
+  const getItem = window.sessionStorage.getItem;
+  window.sessionStorage.getItem = () => {
+    throw new Error('temporarily denied');
+  };
+  const store = createStore();
+  store.set(updateCreateEventDraftAtom, { title: '새 제목' });
+  window.sessionStorage.getItem = getItem;
+  store.set(restoreCreateEventDraftAtom);
+  assert.equal(store.get(createEventDraftAtom).draft.eventType, 'CUSTOM');
+  assert.equal(store.get(createEventDraftAtom).draft.customEventType, '새 제목');
 });

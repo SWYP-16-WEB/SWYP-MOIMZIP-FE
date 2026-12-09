@@ -2,7 +2,11 @@ import type { ComponentPropsWithRef } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
-type FooterProps = ComponentPropsWithRef<'div'>;
+import { FixedFooter } from './FixedFooter';
+
+interface FooterProps extends ComponentPropsWithRef<'div'> {
+  fixed?: boolean;
+}
 
 /*
  * 화면 하단 영역 (Figma 하단 87px 영역: 버튼·탭바가 y 757에서 시작하고 아래 3.5rem이 비어 있음)
@@ -11,12 +15,15 @@ type FooterProps = ComponentPropsWithRef<'div'>;
  * - 버튼 위에 안내 칩처럼 다른 요소를 함께 넣으면 위에서부터 1.7rem 간격으로 가운데에 쌓입니다. (버튼 부품은 전체 너비를 스스로 채움)
  * - `<footer>`로 그리면 화면에 따라 사이트 전체 푸터(contentinfo)로 읽혀 `div`로 그립니다.
  */
-export const Footer = ({ className, ...props }: FooterProps) => (
-  <div
-    {...props}
-    className={cn(
-      'mt-auto flex shrink-0 flex-col items-center gap-[1.7rem] pb-[3.5rem]',
-      className,
-    )}
-  />
-);
+export const Footer = ({ fixed = false, className, ...props }: FooterProps) =>
+  fixed ? (
+    <FixedFooter {...props} className={className} />
+  ) : (
+    <div
+      {...props}
+      className={cn(
+        'mt-auto flex shrink-0 flex-col items-center gap-[1.7rem] pb-[3.5rem]',
+        className,
+      )}
+    />
+  );

@@ -1,2 +1,1 @@
-export { CategoryCard } from './ui/CategoryCard';
-export { FeatureCard } from './ui/FeatureCard';
+export { EventTypeView } from './ui/EventTypeView';

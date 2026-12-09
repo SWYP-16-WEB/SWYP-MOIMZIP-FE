@@ -158,4 +158,4 @@ import { Footer, FooterButton, FooterButtonGroup, FooterGroupButton, FooterNav }
 </Footer>;
 ```
 
-화면에서는 `<main>` 맨 끝에 `Footer`를 두면 맨 아래로 내려갑니다. `EnvelopeLayout`에는 `footer` slot으로 넘깁니다.
+화면에서는 `<main>` 맨 끝에 `Footer`를 두면 맨 아래로 내려갑니다.

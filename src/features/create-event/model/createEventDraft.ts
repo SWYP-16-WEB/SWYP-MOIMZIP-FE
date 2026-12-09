@@ -22,6 +22,9 @@ export interface CreateEventDraft {
   customEventType: string | null;
   title: string;
   eventAt: string | null;
+  // 날짜·시간 중 한쪽만 입력한 상태도 복원하기 위한 화면용 값입니다. API 요청에서는 제외합니다.
+  eventDate?: string | null;
+  eventTime?: string;
   place: string;
   rsvpDeadline: string | null;
   settlementInfo: string | null;
