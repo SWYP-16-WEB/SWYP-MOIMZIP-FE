@@ -1,4 +1,4 @@
-import { EVENT_TYPES } from '@/entities/event';
+import { EVENT_TYPES, getEventAt } from '@/entities/event';
 
 import type {
   CreateEventChecklistItem,
@@ -45,6 +45,8 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   hasNullableString(value.customEventType) &&
   typeof value.title === 'string' &&
   hasNullableString(value.eventAt) &&
+  (value.eventDate === undefined || hasNullableString(value.eventDate)) &&
+  (value.eventTime === undefined || typeof value.eventTime === 'string') &&
   typeof value.place === 'string' &&
   hasNullableString(value.rsvpDeadline) &&
   hasNullableString(value.settlementInfo) &&
@@ -74,9 +76,12 @@ const copyChecklistItems = (items: CreateEventChecklistItem[]): CreateEventCheck
 // 저장 대상 필드만 복사해 File 등 화면 전용 값이 저장소에 섞이지 않게 합니다.
 export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   eventType: draft.eventType,
-  customEventType: draft.customEventType,
+  // 직접 입력 유형의 이름은 3-2에서 작성한 초대장 제목을 사용합니다.
+  customEventType: draft.eventType === 'CUSTOM' && draft.title.trim() ? draft.title : null,
   title: draft.title,
   eventAt: draft.eventAt,
+  ...(draft.eventDate !== undefined ? { eventDate: draft.eventDate } : {}),
+  ...(draft.eventTime !== undefined ? { eventTime: draft.eventTime } : {}),
   place: draft.place,
   rsvpDeadline: draft.rsvpDeadline,
   settlementInfo: draft.settlementInfo,
@@ -93,6 +98,23 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
       }
     : null,
 });
+
+// 실제로 변경한 날짜·시간만 병합한 뒤 완성된 일시를 계산합니다.
+export const mergeDraft = (
+  draft: CreateEventDraft,
+  patch: Partial<CreateEventDraft>,
+): CreateEventDraft => {
+  const merged = { ...draft, ...patch };
+  if (patch.eventDate !== undefined || patch.eventTime !== undefined) {
+    const date =
+      merged.eventDate !== undefined ? merged.eventDate : (merged.eventAt?.slice(0, 10) ?? null);
+    const time = merged.eventTime ?? merged.eventAt?.slice(11, 16) ?? '';
+    merged.eventDate = date;
+    merged.eventTime = time;
+    merged.eventAt = getEventAt(date, time);
+  }
+  return copyDraft(merged);
+};
 
 export const readDraft = (): { draft: CreateEventDraft | null; storageAvailable: boolean } => {
   try {

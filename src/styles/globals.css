@@ -12,6 +12,32 @@
   @apply transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none;
 }
 
+/* 완료 아이콘 등장: 작게 → 살짝 크게 → 제자리 (2-2 응답 완료 체크) */
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@utility pop-in {
+  animation: pop-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @utility footer-item {
   @apply px-[1.15rem] py-[0.9rem];
 }
