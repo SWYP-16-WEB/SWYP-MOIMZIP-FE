@@ -840,18 +840,19 @@
 
 **응답 200**
 
-| 필드                  | 타입     | 설명                                                          |
-| --------------------- | -------- | ------------------------------------------------------------- |
-| `title`               | string   | 제목                                                          |
-| `eventAt`             | datetime | 날짜와 시작 시각                                              |
-| `reminderStatus`      | string   | `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남 |
-| `attendingCount`      | number   | 참석 인원 수                                                  |
-| `declinedCount`       | number   | 불참 인원 수                                                  |
-| `rsvps`               | array    | 응답 목록                                                     |
-| `rsvps[].name`        | string   | 게스트 이름                                                   |
-| `rsvps[].email`       | string   | 이메일. 넣지 않았으면 null                                    |
-| `rsvps[].attendance`  | string   | `ATTENDING` 또는 `DECLINED`                                   |
-| `rsvps[].respondedAt` | datetime | 응답 시각                                                     |
+| 필드                  | 타입     | 설명                                                                       |
+| --------------------- | -------- | -------------------------------------------------------------------------- |
+| `title`               | string   | 제목                                                                       |
+| `eventAt`             | datetime | 날짜와 시작 시각                                                           |
+| `reminderStatus`      | string   | `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남              |
+| `attendingCount`      | number   | 참석 인원 수                                                               |
+| `declinedCount`       | number   | 불참 인원 수                                                               |
+| `rsvps`               | array    | 응답 목록                                                                  |
+| `rsvps[].rsvpId`      | number   | 응답 ID. **FE 추가 요청 중** (2026-12-09, 목록 key용. 타입은 회신 후 확정) |
+| `rsvps[].name`        | string   | 게스트 이름                                                                |
+| `rsvps[].email`       | string   | 이메일. 넣지 않았으면 null                                                 |
+| `rsvps[].attendance`  | string   | `ATTENDING` 또는 `DECLINED`                                                |
+| `rsvps[].respondedAt` | datetime | 응답 시각                                                                  |
 
 ```json
 {
@@ -903,18 +904,19 @@ X-Host-Code: (이벤트를 만들 때 받은 코드)
 
 **응답 200**
 
-| 필드                  | 타입     | 설명                                                          |
-| --------------------- | -------- | ------------------------------------------------------------- |
-| `title`               | string   | 제목                                                          |
-| `eventAt`             | datetime | 날짜와 시작 시각                                              |
-| `reminderStatus`      | string   | `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남 |
-| `attendingCount`      | number   | 참석 인원 수                                                  |
-| `declinedCount`       | number   | 불참 인원 수                                                  |
-| `rsvps`               | array    | 응답 목록                                                     |
-| `rsvps[].name`        | string   | 게스트 이름                                                   |
-| `rsvps[].email`       | string   | 이메일. 넣지 않았으면 null                                    |
-| `rsvps[].attendance`  | string   | `ATTENDING` 또는 `DECLINED`                                   |
-| `rsvps[].respondedAt` | datetime | 응답 시각                                                     |
+| 필드                  | 타입     | 설명                                                                       |
+| --------------------- | -------- | -------------------------------------------------------------------------- |
+| `title`               | string   | 제목                                                                       |
+| `eventAt`             | datetime | 날짜와 시작 시각                                                           |
+| `reminderStatus`      | string   | `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남              |
+| `attendingCount`      | number   | 참석 인원 수                                                               |
+| `declinedCount`       | number   | 불참 인원 수                                                               |
+| `rsvps`               | array    | 응답 목록                                                                  |
+| `rsvps[].rsvpId`      | number   | 응답 ID. **FE 추가 요청 중** (2026-12-09, 목록 key용. 타입은 회신 후 확정) |
+| `rsvps[].name`        | string   | 게스트 이름                                                                |
+| `rsvps[].email`       | string   | 이메일. 넣지 않았으면 null                                                 |
+| `rsvps[].attendance`  | string   | `ATTENDING` 또는 `DECLINED`                                                |
+| `rsvps[].respondedAt` | datetime | 응답 시각                                                                  |
 
 ```json
 {

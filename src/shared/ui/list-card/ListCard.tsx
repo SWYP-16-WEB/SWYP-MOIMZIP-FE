@@ -4,8 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 
 import { BUTTON_FOCUS_CLASS_NAME } from '../button/buttonStyles';
-
-type ListCardTone = 'lime' | 'secondary';
+import { ListCardBadge, type ListCardTone } from './ListCardBadge';
 
 interface ListCardProps {
   title: string;
@@ -17,9 +16,9 @@ interface ListCardProps {
   className?: string;
 }
 
-const TONE_STYLE: Record<ListCardTone, { card: string; badge: string }> = {
-  lime: { card: 'bg-brand-lime/15', badge: 'bg-brand-lime' },
-  secondary: { card: 'bg-brand-primary/15', badge: 'bg-brand-secondary' },
+const CARD_TONE_CLASS_NAME: Record<ListCardTone, string> = {
+  lime: 'bg-brand-lime/15',
+  secondary: 'bg-brand-primary/15',
 };
 
 export const ListCard = ({
@@ -35,7 +34,7 @@ export const ListCard = ({
   const cardClassName = cn(
     'flex h-[8.2rem] w-full rounded-[1rem] pr-[1.4rem]',
     hasLeading ? 'pl-[1.4rem]' : 'pl-[1.7rem]',
-    TONE_STYLE[tone].card,
+    CARD_TONE_CLASS_NAME[tone],
     className,
   );
 
@@ -61,14 +60,7 @@ export const ListCard = ({
           >
             {title}
           </p>
-          <span
-            className={cn(
-              'shrink-0 rounded-[4.7rem] px-[1rem] py-[0.4rem] caption-sb-12 text-bg-primary',
-              TONE_STYLE[tone].badge,
-            )}
-          >
-            {badge}
-          </span>
+          <ListCardBadge tone={tone}>{badge}</ListCardBadge>
         </div>
         <p
           className={cn(

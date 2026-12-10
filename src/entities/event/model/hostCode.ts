@@ -19,3 +19,12 @@ export const saveHostCode = (code: string) => {
     return false;
   }
 };
+
+// 저장된 코드가 없거나 읽지 못하면(사생활 보호 모드 등) null을 돌려줍니다.
+export const getHostCode = () => {
+  try {
+    return window.sessionStorage.getItem(HOST_CODE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
