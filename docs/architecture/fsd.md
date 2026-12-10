@@ -98,9 +98,16 @@ entities/event/
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
 - 한 화면에서만 쓰이는 UI는 `views` 슬라이스 내부에 둡니다. (`views/create-event/ui`의 `CategoryCard`(3-1)·`FeatureCard`(3-3), 체크리스트 항목·항목 바텀시트(7-1 ~ 7-3))
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
-- 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 회원 화면(5-1, 5-2)의 하단 탭바도 화면에서 `<Footer><FooterNav items={…} /></Footer>`로 둡니다.
+- 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 예외로 회원 탭 화면(5-1, 5-2)은 `app/(member)/(tabs)/layout.tsx`가 `views/member-tabs`의 `MemberTabsLayout`으로 헤더와 하단 탭바(`MEMBER_NAV_ITEMS`, `shared/config/navigation.tsx`)를 함께 그립니다. 탭을 오갈 때 헤더·탭바가 다시 그려지지 않아야 탭바 선택 배경이 미끄러지듯 움직이기 때문입니다. 탭 전환 시 각 화면의 제목(`PageIntro`)은 그대로 두고, 그 아래 영역만 `fade-in`으로 나타납니다.
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
+
+### 회원 홈·내 모임 (5-1, 5-2)
+
+- 화면은 `views/member-home`(5-1)과 `views/my-events`(5-2)이고, 헤더·탭바는 공통 틀 `views/member-tabs`가 그립니다. 목록 카드는 두 화면이 함께 쓰므로 `entities/event`의 `EventCard`(공용 `ListCard`에 유형 아이콘·`yyyy.MM.dd` 날짜·상태 뱃지를 넘김)로 둡니다.
+- 상태 뱃지와 5-2 상단 범례 칩은 `EVENT_STATUS_META`(`IN_PROGRESS` 진행중·lime, `DONE` 완료·secondary)를 함께 씁니다. 범례 칩은 필터가 아니라 `ListCardBadge`를 그대로 보여 주는 안내입니다.
+- API-09 연동 전에는 각 화면 슬라이스의 `model/mock*.ts` 목업을 쓰고, `?events=empty`(빈 상태)·`?events=few`(5-2, 3개)로 상태를 확인합니다. 무한 스크롤(`page`·`hasNext`)은 연동할 때 추가합니다.
+- 홈에서 로고를 누르면 이동 대신 공통 스크롤 영역(`data-app-scroll`)을 맨 위로 올립니다. (`features/auth`의 `HomeLogo`)
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
