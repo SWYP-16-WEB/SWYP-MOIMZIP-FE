@@ -6,6 +6,5 @@ export type {
 export {
   clearCreateEventLoginEntry,
   getCreateEventLoginReturnPath,
-  prepareCreateEventLogin,
 } from './model/createEventLogin';
 export { useCreateEventDraft } from './model/useCreateEventDraft';

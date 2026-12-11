@@ -14,7 +14,7 @@ export const CreateOptionView = () => {
   const formId = useId();
   const {
     option,
-    status,
+    showAuthError,
     disabled,
     canContinue,
     handleSelect,
@@ -84,10 +84,10 @@ export const CreateOptionView = () => {
             <br />
             마음에 안 들면 바로 고칠 수 있어요.
           </p>
-          {status === 'error' && option === 'preparation' ? (
+          {showAuthError ? (
             <div className='mt-[1.2rem] text-center caption-rg-12'>
               <p role='alert'>로그인 상태를 확인하지 못했어요. 다시 시도해주세요.</p>
-              <TextButton onClick={() => void handleRetryAuth()}>다시 확인하기</TextButton>
+              <TextButton onClick={handleRetryAuth}>다시 확인하기</TextButton>
             </div>
           ) : null}
         </section>
