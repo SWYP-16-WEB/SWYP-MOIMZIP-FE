@@ -266,6 +266,6 @@ export const SomeView = () => (
 
 ### 생성 중 최종 미리보기
 
-- `views/create-preview`는 기존 `InvitationCard`와 `Envelope`를 조합하고 `features/create-event` draft를 표시 데이터로 변환합니다. `/create/preview?from=checklist`는 체크리스트 복귀, 그 외는 준비 옵션 복귀입니다. 리마인드 화면은 확인 후 이전 preview URL로 돌아와 기존 진입 정보를 유지합니다.
+- `views/create-preview`는 기존 `InvitationCard`와 `Envelope`를 조합하고 `features/create-event` draft를 표시 데이터로 변환합니다. `/create/preview?from=checklist`는 체크리스트 복귀, 그 외는 준비 옵션 복귀입니다. 리마인드 화면은 현재 placeholder입니다. 확인 후 이전 preview URL로 돌아와 기존 진입 정보를 유지하는 동작은 리마인드 화면 구현 시 연결할 예정입니다.
 - 업로드 전 대표 사진은 `useCreateEventPhoto`가 같은 탭의 Jotai 메모리에서만 유지합니다. 교체·삭제·draft 초기화 시 object URL을 해제하며, 파일·blob URL은 sessionStorage에 저장하지 않습니다. 새로고침·외부 로그인 뒤 사진 복원은 API-19 연동 후 원격 `photoKey`·`photoUrl`로 처리합니다.
-- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 `readCreateEventResult`로 읽고 완료·이탈 시 `clearCreateEventResult`로 관리 코드를 포함한 결과를 삭제합니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.
+- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 현재 placeholder이며 결과 조회·정리 함수는 아직 연결되지 않아 저장한 목업 결과가 이탈 후에도 같은 탭에 남습니다. 공유 화면 구현 시 `readCreateEventResult`로 읽고 완료·이탈 시 `clearCreateEventResult`로 관리 코드를 포함한 결과를 삭제하도록 연결할 예정입니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.
