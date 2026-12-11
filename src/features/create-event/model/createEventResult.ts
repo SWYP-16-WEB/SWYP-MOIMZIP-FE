@@ -1,3 +1,5 @@
+import { isHostCodeFormat } from '@/entities/event';
+
 // API-01의 생성 결과입니다. 퍼블리싱 단계에서는 명시적인 목업 값을 사용합니다.
 export type CreateEventResult = {
   eventId: number;
@@ -32,7 +34,7 @@ export const readCreateEventResult = (): CreateEventResult | null => {
       !/^[a-zA-Z0-9]{20}$/.test(result.shareCode) ||
       !('hostCode' in result) ||
       (result.hostCode !== null &&
-        (typeof result.hostCode !== 'string' || !/^[2-9A-HJ-NP-Z]{16}$/.test(result.hostCode)))
+        (typeof result.hostCode !== 'string' || !isHostCodeFormat(result.hostCode)))
     )
       return null;
     return { eventId: result.eventId, shareCode: result.shareCode, hostCode: result.hostCode };

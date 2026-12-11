@@ -58,3 +58,13 @@ test('저장소가 차단되면 예외를 전파하지 않는다', () => {
   };
   assert.equal(saveCreateEventResult(result), false);
 });
+
+test('관리 코드 형식은 공통 도메인 검증을 사용한다', () => {
+  for (const hostCode of ['short', 'ABCDEFGHJKLMNPQ0', 'ABCDEFGHJKLMNPQI']) {
+    saveCreateEventResult({ ...result, hostCode });
+    assert.equal(readCreateEventResult(), null);
+  }
+  const hostCode = 'abcd-efgh-jklm-npqr';
+  saveCreateEventResult({ ...result, hostCode });
+  assert.equal(readCreateEventResult()?.hostCode, hostCode);
+});
