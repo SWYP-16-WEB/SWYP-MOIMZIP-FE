@@ -90,6 +90,15 @@ export const CreateShareView = () => {
             )}
           </section>
           <div className='mb-[3rem] flex shrink-0 flex-col gap-[1.6rem]'>
+            {showResultError ? (
+              <div className='text-center caption-rg-12'>
+                <p role='alert'>
+                  저장 공간에 접근하지 못했어요. 표시된 정보는 계속 복사할 수 있어요.
+                </p>
+                <TextButton onClick={handleRetryResult}>다시 불러오기</TextButton>
+                <TextButton onClick={handleRecover}>초대장 확인으로</TextButton>
+              </div>
+            ) : null}
             {result.hostCode ? (
               <HostCodeNotice
                 hostCode={result.hostCode}

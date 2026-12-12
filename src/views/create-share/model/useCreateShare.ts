@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { useCallback, useTransition } from 'react';
 
 import { getHomePath, meQueryKey, useAuth } from '@/entities/user';
 import {
@@ -25,12 +25,19 @@ export const useCreateShare = () => {
   const { draft, isRestored } = useCreateEventDraft();
   const { showToast } = useToast();
   const [isNavigating, startTransition] = useTransition();
+  const handleClearError = useCallback(() => {
+    showToast('완성 정보를 정리하지 못했어요. 공유 화면에서 다시 시도해주세요.');
+  }, [showToast]);
   const isPreview = process.env.NODE_ENV === 'development' && searchParams.get('preview') === '1';
   const {
     result: savedResult,
     status: resultStatus,
     retry: handleRetryResult,
-  } = useCreateEventResult({ enabled: !isPreview, clearOnUnmount: true });
+  } = useCreateEventResult({
+    enabled: !isPreview,
+    clearOnUnmount: true,
+    onClearError: handleClearError,
+  });
   const result = isPreview ? getMockCreateShareResult(status === 'member') : savedResult;
   const invitation = isPreview
     ? getMockShareInvitation(searchParams.get('photo') === '1')
