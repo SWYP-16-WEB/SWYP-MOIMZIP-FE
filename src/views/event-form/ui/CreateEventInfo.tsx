@@ -4,7 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { useAuth } from '@/entities/user';
-import { type CreateEventDraft, useCreateEventDraft } from '@/features/create-event';
+import {
+  clearCreateEventLoginEntry,
+  type CreateEventDraft,
+  useCreateEventDraft,
+} from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -27,6 +31,10 @@ export const CreateEventInfo = () => {
   const auth = useAuth();
   const { draft, isRestored, storageAvailable, updateDraft } = useCreateEventDraft();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    clearCreateEventLoginEntry();
+  }, []);
 
   useEffect(() => {
     if (

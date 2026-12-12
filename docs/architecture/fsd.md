@@ -70,27 +70,19 @@ entities/event/
 
 | 레이어     | 슬라이스(예정)     | 담당                                                                                                                                                                                                                                        | 사용 화면                                   |
 | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `views`    | `create-event`     | 생성 화면 전용 유형 카드(`CategoryCard`)와 준비 옵션 카드(`FeatureCard`)                                                                                                                                                                    | 3-1, 3-3                                    |
+| `views`    | `create-event`     | 유형 선택(`EventTypeView`)·준비 옵션(`CreateOptionView`) 화면과 내부 카드                                                                                                                                                                   | 3-1, 3-3                                    |
 | `views`    | `checklist`        | 생성·기존 이벤트의 체크리스트 화면과 항목 편집 시트. 생성 중에는 draft, 생성 후에는 이벤트 API·목록 캐시를 갱신                                                                                                                             | 7-1 ~ 7-3                                   |
 | `views`    | `event-form`       | 생성·수정 공용 기본 정보 폼(`EventForm`), 생성 draft 연결(`CreateEventInfo`), 날짜·사진 입력 UI                                                                                                                                             | 3-2                                         |
 | `views`    | `landing`          | 1-1 메인 랜딩 화면과 비회원 관리 코드 입력 폼(`HostCodeForm`)                                                                                                                                                                               | 1-1                                         |
+| `views`    | `login`            | 1-5 카카오 로그인 화면. `?error` 실패 토스트, 회원이면 5-1로 이동, [개인정보 처리 안내] 새 탭 링크                                                                                                                                          | 1-5                                         |
+| `views`    | `login-callback`   | 로그인 콜백 화면. 회원 확인 후 3-3 진입점의 draft 복원·체크리스트 복귀 연결 (인증 요청은 후속 작업)                                                                                                                                         | 1-5                                         |
 | `views`    | `invitation-done`  | 2-2 응답 완료 화면 (`ResultMessage` + 체크 애니메이션, [완료]는 권한별 홈)                                                                                                                                                                  | 2-2                                         |
-| `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`)                             | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
-| `entities` | `response`         | 참석 응답 타입·API, 참석/불참 집계, 참석 상태 뱃지, 집계 카드                                                                                                                                                                               | 2-1, 4-2                                    |
-| `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12, 현재 목업), 권한별 홈 경로 `getHomePath`(구현)                                                                                                                                         | 1-1, 3-3, 4-1, 5-x                          |
-| `features` | `auth`             | 카카오 로그인(버튼 `KakaoLoginButton` 구현), 회원 전용 가드 `MemberGuard`(구현), 로그아웃, 로그인 결과 처리                                                                                                                                 | 1-5, 3-3, 5-3                               |
-| `features` | `create-event`     | 생성 플로우 임시 데이터 (유형 → 기본 정보 → 체크리스트 → 미리보기 → 리마인드)                                                                                                                                                               | 3-1 ~ 3-4, 7-1, 2-3                         |
-| `features` | `set-reminder`     | 리마인드 폼과 검증 (저장 방식은 상위 `views`에서 `onSubmit`으로 연결)                                                                                                                                                                       | 2-3 (3-4, 4-2에서 진입)                     |
-| `features` | `share-invitation` | 공유 URL 복사, 카카오톡 공유                                                                                                                                                                                                                | 4-1, 6-1                                    |
-| 레이어     | 슬라이스(예정)     | 담당                                                                                                                                                                                                                                        | 사용 화면                                   |
-| ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `views`    | `create-event`     | 생성 화면 전용 유형 카드(`CategoryCard`)와 준비 옵션 카드(`FeatureCard`)                                                                                                                                                                    | 3-1, 3-3                                    |
-| `views`    | `landing`          | 1-1 메인 랜딩 화면과 비회원 관리 코드 입력 폼(`HostCodeForm`)                                                                                                                                                                               | 1-1                                         |
 | `views`    | `rsvp-dashboard`   | 4-2 참석자 대시보드. 회원(`EventRsvpsView`, API-08)·라이트 호스트(`HostRsvpsView`, API-10) 두 route가 같은 화면 UI(`RsvpDashboard`)를 씁니다. 연동 시 각 view에 데이터 훅을 연결합니다.                                                     | 4-2                                         |
+| `views`    | `create-preview`   | 3-4 초대장 최종 미리보기, 리마인드 진입, 목업 완성 결과 저장·공유 화면 이동                                                                                                                                                                 | 3-4                                         |
 | `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`)                             | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
 | `entities` | `response`         | 참석 응답 타입(API-08·10 응답 기준, 현재 목데이터 `MOCK_EVENT_RSVPS`), 참석 상태 표시값(`ATTENDANCE_META`), 리마인드 버튼 분기(`getReminderAction`), 참석 상태 뱃지(`AttendanceBadge`), 응답자 카드(`RsvpCard`), 집계 카드(`RsvpCountCard`) | 2-1, 4-2                                    |
 | `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12, 현재 목업), 권한별 홈 경로 `getHomePath`(구현)                                                                                                                                         | 1-1, 3-3, 4-1, 5-x                          |
-| `features` | `auth`             | 카카오 로그인(버튼 `KakaoLoginButton` 구현), 회원 전용 가드 `MemberGuard`(구현), 로그아웃, 로그인 결과 처리                                                                                                                                 | 1-5, 3-3, 5-3                               |
+| `features` | `auth`             | 카카오 로그인(버튼 `KakaoLoginButton`, 브라우저 이동 `startKakaoLogin` 구현), 회원 전용 가드 `MemberGuard`(구현), 로그아웃, 로그인 결과 처리                                                                                                | 1-5, 3-3, 5-3                               |
 | `features` | `create-event`     | 생성 플로우 임시 데이터 (유형 → 기본 정보 → 체크리스트 → 미리보기 → 리마인드)                                                                                                                                                               | 3-1 ~ 3-4, 7-1, 2-3                         |
 | `features` | `set-reminder`     | 리마인드 폼과 검증 (저장 방식은 상위 `views`에서 `onSubmit`으로 연결)                                                                                                                                                                       | 2-3 (3-4, 4-2에서 진입)                     |
 | `features` | `share-invitation` | 공유 URL 복사, 카카오톡 공유                                                                                                                                                                                                                | 4-1, 6-1                                    |
@@ -99,9 +91,18 @@ entities/event/
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
 - 한 화면에서만 쓰이는 UI는 `views` 슬라이스 내부에 둡니다. (`views/create-event/ui`의 `CategoryCard`(3-1)·`FeatureCard`(3-3), 체크리스트 항목·항목 바텀시트(7-1 ~ 7-3))
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
-- 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 회원 화면(5-1, 5-2)의 하단 탭바도 화면에서 `<Footer><FooterNav items={…} /></Footer>`로 둡니다.
+- 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 예외로 회원 탭 화면(5-1, 5-2)은 `app/(member)/(tabs)/layout.tsx`가 `views/member-tabs`의 `MemberTabsLayout`으로 헤더와 하단 탭바(`MEMBER_NAV_ITEMS`, `shared/config/navigation.tsx`)를 함께 그립니다. 탭을 오갈 때 헤더·탭바가 다시 그려지지 않아야 탭바 선택 배경이 미끄러지듯 움직이기 때문입니다. 탭 전환 시 각 화면의 제목(`PageIntro`)은 그대로 두고, 그 아래 영역만 `fade-in`으로 나타납니다.
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
+
+3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 공통 `useAuth()`의 목업으로 회원 여부를 확인하고 초안 복원 후 체크리스트로 복귀합니다. 실제 인증 요청·세션 재확인은 API 연동 단계의 후속 작업입니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도·옵션 화면 복귀를 제공합니다.
+
+### 회원 홈·내 모임 (5-1, 5-2)
+
+- 화면은 `views/member-home`(5-1)과 `views/my-events`(5-2)이고, 헤더·탭바는 공통 틀 `views/member-tabs`가 그립니다. 목록 카드는 두 화면이 함께 쓰므로 `entities/event`의 `EventCard`(공용 `ListCard`에 유형 아이콘·`yyyy.MM.dd` 날짜·상태 뱃지를 넘김)로 둡니다.
+- 상태 뱃지와 5-2 상단 범례 칩은 `EVENT_STATUS_META`(`IN_PROGRESS` 진행중·lime, `DONE` 완료·secondary)를 함께 씁니다. 범례 칩은 필터가 아니라 `ListCardBadge`를 그대로 보여 주는 안내입니다.
+- API-09 연동 전에는 각 화면 슬라이스의 `model/mock*.ts` 목업을 쓰고, `?events=empty`(빈 상태)·`?events=few`(5-2, 3개)로 상태를 확인합니다. 무한 스크롤(`page`·`hasNext`)은 연동할 때 추가합니다.
+- 홈에서 로고를 누르면 이동 대신 공통 스크롤 영역(`data-app-scroll`)을 맨 위로 올립니다. (`features/auth`의 `HomeLogo`)
 
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
@@ -283,3 +284,9 @@ export const SomeView = () => (
 | `widgets` | 여러 기능과 도메인을 조합한 큰 UI 블록(예: 초대장 카드 + 공유 버튼 묶음)이 여러 화면에서 반복될 때 |
 
 레이어를 모두 추가하면 의존 방향은 `app → views → widgets → features → entities → shared`가 됩니다.
+
+### 생성 중 최종 미리보기
+
+- `views/create-preview`는 기존 `InvitationCard`와 `Envelope`를 조합하고 `features/create-event` draft를 표시 데이터로 변환합니다. `/create/preview?from=checklist`는 체크리스트 복귀, 그 외는 준비 옵션 복귀입니다. 리마인드 화면은 현재 placeholder입니다. 확인 후 이전 preview URL로 돌아와 기존 진입 정보를 유지하는 동작은 리마인드 화면 구현 시 연결할 예정입니다.
+- 업로드 전 대표 사진은 `useCreateEventPhoto`가 같은 탭의 Jotai 메모리에서만 유지합니다. 교체·삭제·draft 초기화 시 object URL을 해제하며, 파일·blob URL은 sessionStorage에 저장하지 않습니다. 새로고침·외부 로그인 뒤 사진 복원은 API-19 연동 후 원격 `photoKey`·`photoUrl`로 처리합니다.
+- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 현재 placeholder이며 결과 조회·정리 함수는 아직 연결되지 않아 저장한 목업 결과가 이탈 후에도 같은 탭에 남습니다. 공유 화면 구현 시 `readCreateEventResult`로 읽고 완료·이탈 시 `clearCreateEventResult`로 관리 코드를 포함한 결과를 삭제하도록 연결할 예정입니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.
