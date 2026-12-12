@@ -33,6 +33,8 @@ export interface CreateEventDraft {
   // 업로드된 원격 주소만 보관합니다. File·blob/data 미리보기는 화면 상태에서 관리합니다.
   photoUrl: string | null;
   checklistItems: CreateEventChecklistItem[];
+  // 화면용 생성 이력입니다. 모두 삭제한 빈 목록을 새로고침해도 다시 추천하지 않습니다. API 본문에는 제외합니다.
+  checklistInitialized?: boolean;
   reminder: CreateEventReminder | null;
 }
 
@@ -51,5 +53,6 @@ export const createInitialDraft = (): CreateEventDraft => ({
   photoKey: null,
   photoUrl: null,
   checklistItems: [],
+  checklistInitialized: false,
   reminder: null,
 });
