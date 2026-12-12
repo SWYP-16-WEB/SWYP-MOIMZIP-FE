@@ -96,6 +96,14 @@ entities/event/
 
 3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 공통 `useAuth()`의 목업으로 회원 여부를 확인하고 초안 복원 후 체크리스트로 복귀합니다. 실제 인증 요청·세션 재확인은 API 연동 단계의 후속 작업입니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도·옵션 화면 복귀를 제공합니다.
 
+### 초대장 조회·응답 (2-1)
+
+- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다.
+- 상태 우선순위: 오류·만료(404·410, `InvitationErrorView`) → 응답 마감(`rsvpOpen === false`) → 이미 응답함 → 응답 가능(`RsvpForm`). 마감·기응답은 초대장은 그대로 두고 폼 자리에 안내와 [완료](권한별 홈)를 보여 줍니다.
+- 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
+- 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
+- API-06·07 연동 전에는 `views/invitation/model/mockInvitation.ts`의 목업을 쓰고 `?mock=photo,nofee,nosettlement,edited,closed,expired` 조합으로 상태를 확인합니다.
+
 ### 회원 홈·내 모임 (5-1, 5-2)
 
 - 화면은 `views/member-home`(5-1)과 `views/my-events`(5-2)이고, 헤더·탭바는 공통 틀 `views/member-tabs`가 그립니다. 목록 카드는 두 화면이 함께 쓰므로 `entities/event`의 `EventCard`(공용 `ListCard`에 유형 아이콘·`yyyy.MM.dd` 날짜·상태 뱃지를 넘김)로 둡니다.
