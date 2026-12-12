@@ -11,7 +11,6 @@ import { type CreateEventDraft, useCreateEventDraft } from '@/features/create-ev
 import { useToast } from '@/shared/ui';
 
 import { getGeneratedChecklistPatch } from './checklistDraft';
-import { CHECKLIST_LIMIT_MESSAGE } from './checklistErrors';
 import { useChecklistLoad } from './useChecklistLoad';
 
 // 복원 후 진입 시점의 초안으로 한 번만 추천합니다. 체크할 때마다 다시 생성하지 않습니다.
@@ -20,7 +19,7 @@ export const useCreateChecklist = (
 ) => {
   const [initialDraft] = useState(draft);
   const { showToast } = useToast();
-  const { updateDraft, storageAvailable } = useCreateEventDraft();
+  const { updateDraft } = useCreateEventDraft();
   const request = useMemo(
     () => ({
       eventType: initialDraft.eventType,
@@ -83,7 +82,6 @@ export const useCreateChecklist = (
       created = true;
       return { checklistItems: [...current.checklistItems, item], checklistInitialized: true };
     });
-    if (!created) showToast(CHECKLIST_LIMIT_MESSAGE);
     return created;
   };
   const handleUpdateItem = (id: string, fields: ChecklistItemRequest) => {
@@ -117,6 +115,5 @@ export const useCreateChecklist = (
     handleCreateItem,
     handleUpdateItem,
     handleDeleteItem,
-    storageAvailable,
   };
 };

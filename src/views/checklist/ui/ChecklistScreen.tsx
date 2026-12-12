@@ -29,7 +29,6 @@ interface ChecklistScreenProps extends ChecklistItemActions {
   canRetry: boolean;
   readOnly?: boolean;
   completeLabel?: string;
-  storageAvailable?: boolean;
   onToggle: (key: string, isDone: boolean) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -45,7 +44,6 @@ export const ChecklistScreen = ({
   canRetry,
   readOnly = false,
   completeLabel = '전체 완료하기',
-  storageAvailable = true,
   onCreateItem,
   onUpdateItem,
   onDeleteItem,
@@ -124,11 +122,6 @@ export const ChecklistScreen = ({
         >
           항목 추가하기
         </TextButton>
-        {!storageAvailable ? (
-          <p role='status' className='mb-[1rem] caption-rg-12 text-brand-lime'>
-            임시 저장할 수 없어요. 화면을 닫으면 체크 상태가 사라질 수 있어요.
-          </p>
-        ) : null}
         <Footer>
           <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
         </Footer>

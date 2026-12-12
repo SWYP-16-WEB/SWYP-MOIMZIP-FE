@@ -24,7 +24,6 @@ const CreateChecklistContent = ({ draft }: CreateChecklistContentProps) => {
     <ChecklistScreen
       errorMessage={checklist.errorMessage}
       canRetry={checklist.canRetry}
-      storageAvailable={checklist.storageAvailable}
       items={checklist.items.map((item) => ({
         key: item.id,
         content: item.content,
@@ -72,7 +71,7 @@ export const CreateChecklistView = () => {
           {!isRestored
             ? '작성 중인 모임을 불러오고 있어요.'
             : !storageAvailable
-              ? '임시 저장한 모임 정보를 확인할 수 없어요. 저장소 설정을 확인하거나 모임 정보를 다시 입력해 주세요.'
+              ? ''
               : '모임 정보를 먼저 입력해 주세요.'}
         </p>
         {isRestored && !storageAvailable ? (

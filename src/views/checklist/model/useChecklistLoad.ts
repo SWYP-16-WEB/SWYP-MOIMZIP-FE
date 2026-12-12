@@ -66,6 +66,6 @@ export const useChecklistLoad = <T>({
     errorMessage:
       generationFailures >= 2
         ? '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.'
-        : (notice ?? '준비물 추천을 불러오지 못했어요. 다시 시도해 주세요.'),
+        : (notice ?? ''),
   };
 };

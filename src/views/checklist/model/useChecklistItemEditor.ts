@@ -5,7 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { type ChecklistItemRequest, MAX_CHECKLIST_ITEMS } from '@/entities/event';
 import { useToast } from '@/shared/ui';
 
-import { CHECKLIST_ENDED_MESSAGE, CHECKLIST_LIMIT_MESSAGE } from './checklistErrors';
+import { CHECKLIST_ENDED_MESSAGE } from './checklistErrors';
 import {
   type ChecklistItemFormField,
   type ChecklistItemFormValues,
@@ -61,10 +61,7 @@ export const useChecklistItemEditor = ({
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
     }
-    if (items.length >= MAX_CHECKLIST_ITEMS) {
-      showToast(CHECKLIST_LIMIT_MESSAGE);
-      return;
-    }
+    if (items.length >= MAX_CHECKLIST_ITEMS) return;
     setValues(createChecklistItemForm());
     setInvalidField(null);
     setTarget({ mode: 'create' });
@@ -91,9 +88,12 @@ export const useChecklistItemEditor = ({
     setValues((previous) => ({ ...previous, ...patch }));
     setInvalidField(null);
   };
-  const showInputError = (error: { field: ChecklistItemFormField | null; message: string }) => {
+  const showInputError = (error: {
+    field: ChecklistItemFormField | null;
+    message: string | null;
+  }) => {
     setInvalidField(error.field);
-    showToast(error.message);
+    if (error.message) showToast(error.message);
   };
   const runAction = async (action: () => boolean | Promise<boolean>) => {
     if (pending.current || readOnly) return;
@@ -104,9 +104,8 @@ export const useChecklistItemEditor = ({
       if (active.current && saved) setTarget(null);
     } catch (error) {
       if (active.current) {
-        const inputError = getChecklistItemSubmitError(error, target?.mode);
+        const inputError = getChecklistItemSubmitError(error);
         if (inputError) showInputError(inputError);
-        else showToast('준비물을 저장하지 못했어요. 다시 시도해 주세요.');
       }
     } finally {
       pending.current = false;

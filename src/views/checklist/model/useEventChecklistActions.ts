@@ -62,11 +62,7 @@ export const useEventChecklistActions = (eventId: string) => {
     } catch (error) {
       // 입력 오류는 폼이 해당 필드에 연결합니다. 다른 오류 안내는 컨트롤러가 담당합니다.
       if (getChecklistErrorCode(error) === 'VALIDATION_FAILED') throw error;
-      await controller.handleWriteError(
-        error,
-        itemId,
-        '준비물을 저장하지 못했어요. 다시 시도해 주세요.',
-      );
+      await controller.handleWriteError(error, itemId);
       return false;
     }
   };

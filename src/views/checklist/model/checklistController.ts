@@ -27,7 +27,9 @@ export const createChecklistController = ({
   let refreshSequence = 0;
   let readOnly = false;
 
-  const notifyError = (message: string) => errorListeners.forEach((listener) => listener(message));
+  const notifyError = (message: string | null) => {
+    if (message) errorListeners.forEach((listener) => listener(message));
+  };
   const replaceItem = (updated: ChecklistItem) => {
     revisions.set(updated.itemId, ++revision);
     updateItems((items) => items.map((item) => (item.itemId === updated.itemId ? updated : item)));
@@ -62,8 +64,8 @@ export const createChecklistController = ({
             ),
           ),
       );
-    } catch {
-      notifyError('준비물 목록을 불러오지 못했어요. 다시 시도해 주세요.');
+    } catch (error) {
+      notifyError(getChecklistNotice(error));
     }
   };
 
@@ -82,18 +84,14 @@ export const createChecklistController = ({
     revisions.set(itemId, ++revision);
     updateItems((items) => items.filter((item) => item.itemId !== itemId));
   };
-  const handleWriteError = async (
-    error: unknown,
-    itemId?: number,
-    fallback = '완료 상태를 저장하지 못했어요. 다시 시도해 주세요.',
-  ) => {
+  const handleWriteError = async (error: unknown, itemId?: number) => {
     const code = getChecklistErrorCode(error);
     if (code === 'EVENT_ENDED' && !readOnly) {
       readOnly = true;
       pending.forEach((queued) => replaceItem(queued.confirmed));
       stateListeners.forEach((listener) => listener());
     }
-    notifyError(getChecklistNotice(error) ?? fallback);
+    notifyError(getChecklistNotice(error));
     if (code === 'CHECKLIST_ITEM_NOT_FOUND' && itemId !== undefined) {
       removeItem(itemId);
       await refreshItems();
