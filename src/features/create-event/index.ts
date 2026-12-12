@@ -3,4 +3,8 @@ export type {
   CreateEventDraft,
   CreateEventReminder,
 } from './model/createEventDraft';
+export {
+  clearCreateEventLoginEntry,
+  getCreateEventLoginReturnPath,
+} from './model/createEventLogin';
 export { useCreateEventDraft } from './model/useCreateEventDraft';

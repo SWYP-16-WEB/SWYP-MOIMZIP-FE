@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import {
   clearCreateEventDraftAtom,
   createEventDraftAtom,
+  prepareCreateEventLoginAtom,
   restoreCreateEventDraftAtom,
   updateCreateEventDraftAtom,
 } from './createEventDraftAtoms';
@@ -16,10 +17,11 @@ export const useCreateEventDraft = () => {
   const restoreDraft = useSetAtom(restoreCreateEventDraftAtom);
   const updateDraft = useSetAtom(updateCreateEventDraftAtom);
   const clearDraft = useSetAtom(clearCreateEventDraftAtom);
+  const prepareLogin = useSetAtom(prepareCreateEventLoginAtom);
 
   useEffect(() => {
     restoreDraft();
   }, [restoreDraft]);
 
-  return { ...state, updateDraft, clearDraft };
+  return { ...state, updateDraft, clearDraft, restoreDraft, prepareLogin };
 };
