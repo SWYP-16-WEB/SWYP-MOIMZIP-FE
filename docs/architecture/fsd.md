@@ -102,6 +102,14 @@ entities/event/
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
+### 초대장 조회·응답 (2-1)
+
+- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다.
+- 상태 우선순위: 오류·만료(404·410, `InvitationErrorView`) → 응답 마감(`rsvpOpen === false`) → 이미 응답함 → 응답 가능(`RsvpForm`). 마감·기응답은 초대장은 그대로 두고 폼 자리에 안내와 [완료](권한별 홈)를 보여 줍니다.
+- 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
+- 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
+- API-06·07 연동 전에는 `views/invitation/model/mockInvitation.ts`의 목업을 쓰고 `?mock=photo,nofee,nosettlement,edited,closed,expired` 조합으로 상태를 확인합니다.
+
 ### 리마인드 저장 방식 연결 (feature 간 의존 방지)
 
 리마인드 폼(`features/set-reminder`)은 진입 경로에 따라 저장 방식이 다릅니다. 생성 중(3-4에서 진입)에는 이벤트가 아직 DB에 없어 `features/create-event`의 임시 데이터를 갱신하고, 생성 후(4-2에서 진입)에는 API로 바로 저장합니다.
