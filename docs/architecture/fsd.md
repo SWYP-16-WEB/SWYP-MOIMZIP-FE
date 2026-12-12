@@ -77,6 +77,7 @@ entities/event/
 | `views`    | `login-callback`   | 로그인 콜백 화면. 회원 확인 후 3-3 진입점의 draft 복원·체크리스트 복귀 연결 (인증 요청은 후속 작업)                                                                                                                                         | 1-5                                         |
 | `views`    | `invitation-done`  | 2-2 응답 완료 화면 (`ResultMessage` + 체크 애니메이션, [완료]는 권한별 홈)                                                                                                                                                                  | 2-2                                         |
 | `views`    | `rsvp-dashboard`   | 4-2 참석자 대시보드. 회원(`EventRsvpsView`, API-08)·라이트 호스트(`HostRsvpsView`, API-10) 두 route가 같은 화면 UI(`RsvpDashboard`)를 씁니다. 연동 시 각 view에 데이터 훅을 연결합니다.                                                     | 4-2                                         |
+| `views`    | `create-preview`   | 3-4 초대장 최종 미리보기, 리마인드 진입, 목업 완성 결과 저장·공유 화면 이동                                                                                                                                                                 | 3-4                                         |
 | `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`)                             | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
 | `entities` | `response`         | 참석 응답 타입(API-08·10 응답 기준, 현재 목데이터 `MOCK_EVENT_RSVPS`), 참석 상태 표시값(`ATTENDANCE_META`), 리마인드 버튼 분기(`getReminderAction`), 참석 상태 뱃지(`AttendanceBadge`), 응답자 카드(`RsvpCard`), 집계 카드(`RsvpCountCard`) | 2-1, 4-2                                    |
 | `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12, 현재 목업), 권한별 홈 경로 `getHomePath`(구현)                                                                                                                                         | 1-1, 3-3, 4-1, 5-x                          |
@@ -282,3 +283,9 @@ export const SomeView = () => (
 | `widgets` | 여러 기능과 도메인을 조합한 큰 UI 블록(예: 초대장 카드 + 공유 버튼 묶음)이 여러 화면에서 반복될 때 |
 
 레이어를 모두 추가하면 의존 방향은 `app → views → widgets → features → entities → shared`가 됩니다.
+
+### 생성 중 최종 미리보기
+
+- `views/create-preview`는 기존 `InvitationCard`와 `Envelope`를 조합하고 `features/create-event` draft를 표시 데이터로 변환합니다. `/create/preview?from=checklist`는 체크리스트 복귀, 그 외는 준비 옵션 복귀입니다. 리마인드 화면은 현재 placeholder입니다. 확인 후 이전 preview URL로 돌아와 기존 진입 정보를 유지하는 동작은 리마인드 화면 구현 시 연결할 예정입니다.
+- 업로드 전 대표 사진은 `useCreateEventPhoto`가 같은 탭의 Jotai 메모리에서만 유지합니다. 교체·삭제·draft 초기화 시 object URL을 해제하며, 파일·blob URL은 sessionStorage에 저장하지 않습니다. 새로고침·외부 로그인 뒤 사진 복원은 API-19 연동 후 원격 `photoKey`·`photoUrl`로 처리합니다.
+- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 현재 placeholder이며 결과 조회·정리 함수는 아직 연결되지 않아 저장한 목업 결과가 이탈 후에도 같은 탭에 남습니다. 공유 화면 구현 시 `readCreateEventResult`로 읽고 완료·이탈 시 `clearCreateEventResult`로 관리 코드를 포함한 결과를 삭제하도록 연결할 예정입니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.

@@ -5,7 +5,7 @@ export const INVITATION_CARD_STYLES = {
     withPhoto: {
       padding: 'px-[8.974cqw] pt-[11.538cqw]',
       photo: 'aspect-[234/138] rounded-[2.564cqw]',
-      photoGap: 'mt-[3.077cqw]',
+      photoGap: { withDetail: 'mt-[3.077cqw]', withoutDetail: 'mt-[9.487cqw]' },
       message: 'body-sb-16',
       highlight: '',
       detail: 'mt-[2.564cqw] caption-rg-12',
