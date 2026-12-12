@@ -104,7 +104,7 @@ export const useChecklistItemEditor = ({
       if (active.current && saved) setTarget(null);
     } catch (error) {
       if (active.current) {
-        const inputError = getChecklistItemSubmitError(error);
+        const inputError = getChecklistItemSubmitError(error, target?.mode);
         if (inputError) showInputError(inputError);
         else showToast('준비물을 저장하지 못했어요. 다시 시도해 주세요.');
       }

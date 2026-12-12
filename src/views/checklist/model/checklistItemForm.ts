@@ -1,6 +1,6 @@
 import { CHECKLIST_ITEM_LIMITS, type ChecklistItemRequest } from '@/entities/event';
 
-import { getChecklistErrorCode } from './checklistErrors';
+import { CHECKLIST_LIMIT_MESSAGE, getChecklistErrorCode } from './checklistErrors';
 
 export interface ChecklistItemFormValues {
   content: string;
@@ -48,11 +48,15 @@ export const createChecklistItemForm = (item?: ChecklistItemRequest): ChecklistI
 // API 오류의 필드 이름을 폼에 연결합니다. 확인되지 않은 필드는 임의로 특정 입력칸에 매핑하지 않습니다.
 export const getChecklistItemSubmitError = (
   error: unknown,
+  mode?: 'create' | 'edit',
 ): { field: ChecklistItemFormField | null; message: string } | null => {
   if (getChecklistErrorCode(error) !== 'VALIDATION_FAILED') return null;
   const errors =
     typeof error === 'object' && error !== null && 'errors' in error ? error.errors : null;
   if (Array.isArray(errors)) {
+    // 기능명세 7-3-1: 항목 추가의 상한 초과는 VALIDATION_FAILED + 빈 errors입니다.
+    if (mode === 'create' && errors.length === 0)
+      return { field: null, message: CHECKLIST_LIMIT_MESSAGE };
     const entry = errors.find(
       (entry: unknown): entry is { field: ChecklistItemFormField; message: string } => {
         if (typeof entry !== 'object' || entry === null) return false;
