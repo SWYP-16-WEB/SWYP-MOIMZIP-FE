@@ -85,7 +85,9 @@ export const CreateShareView = () => {
               <p role='status' className='my-auto py-[4rem] text-center body-md-14'>
                 초대장 미리보기를 표시할 수 없어요.
                 <br />
-                공유 링크와 관리 코드는 아래에서 확인해주세요.
+                {result.hostCode
+                  ? '공유 링크와 관리 코드는 아래에서 확인해주세요.'
+                  : '공유 링크는 아래에서 확인해주세요.'}
               </p>
             )}
           </section>
