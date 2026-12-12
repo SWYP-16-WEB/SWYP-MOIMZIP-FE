@@ -28,11 +28,16 @@ const CreateChecklistContent = ({ draft }: CreateChecklistContentProps) => {
       items={checklist.items.map((item) => ({
         key: item.id,
         content: item.content,
+        memo: item.memo,
+        purchaseUrl: item.purchaseUrl,
         isDone: item.isDone,
       }))}
       eventType={draft.eventType}
       loading={checklist.isLoading}
       error={checklist.isError}
+      onCreateItem={checklist.handleCreateItem}
+      onUpdateItem={checklist.handleUpdateItem}
+      onDeleteItem={checklist.handleDeleteItem}
       onToggle={checklist.handleToggle}
       onRetry={checklist.handleRetry}
       onBack={() => router.push(ROUTES.createOption)}

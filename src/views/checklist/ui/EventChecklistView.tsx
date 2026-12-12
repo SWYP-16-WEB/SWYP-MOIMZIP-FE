@@ -20,6 +20,8 @@ export const EventChecklistView = ({ eventId }: EventChecklistViewProps) => {
       items={checklist.items.map((item) => ({
         key: String(item.itemId),
         content: item.content,
+        memo: item.memo,
+        purchaseUrl: item.purchaseUrl,
         isDone: item.isDone,
       }))}
       // 이벤트 상세(API-09) 연결 전까지 피그마의 생일 유형 목업을 표시합니다.
@@ -30,6 +32,9 @@ export const EventChecklistView = ({ eventId }: EventChecklistViewProps) => {
       canRetry={checklist.canRetry}
       readOnly={checklist.isReadOnly}
       completeLabel='완료'
+      onCreateItem={checklist.handleCreateItem}
+      onUpdateItem={checklist.handleUpdateItem}
+      onDeleteItem={checklist.handleDeleteItem}
       onToggle={(key, isDone) => checklist.handleToggle(Number(key), isDone)}
       onRetry={checklist.handleRetry}
       onBack={() => router.push(ROUTES.event(eventId))}

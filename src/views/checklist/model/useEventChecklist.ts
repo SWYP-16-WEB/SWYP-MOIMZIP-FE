@@ -3,7 +3,7 @@
 import { checklistQueryKey, generateEventChecklist, getEventChecklist } from '@/entities/event';
 
 import { useChecklistLoad } from './useChecklistLoad';
-import { useChecklistToggle } from './useChecklistToggle';
+import { useEventChecklistActions } from './useEventChecklistActions';
 
 export const useEventChecklist = (eventId: string) => {
   const queryKey = checklistQueryKey(eventId);
@@ -17,7 +17,7 @@ export const useEventChecklist = (eventId: string) => {
         : (await generateEventChecklist(eventId)).items;
     },
   });
-  const toggle = useChecklistToggle(eventId);
+  const actions = useEventChecklistActions(eventId);
 
-  return { ...query, ...toggle, items: query.data ?? [] };
+  return { ...query, ...actions, items: query.data ?? [] };
 };

@@ -20,3 +20,8 @@ export type ChecklistItem = {
 };
 export type ChecklistResponse = { items: ChecklistItem[] };
 export type UpdateChecklistItemRequest = { isDone: boolean };
+
+export const MAX_CHECKLIST_ITEMS = 50;
+export const CHECKLIST_ITEM_LIMITS = { content: 22, memo: 22, purchaseUrl: 2000 } as const;
+// API-04 POST·PUT 본문입니다. PUT은 세 필드를 함께 보내며 빈 선택값은 null입니다.
+export type ChecklistItemRequest = Pick<ChecklistItem, 'content' | 'memo' | 'purchaseUrl'>;

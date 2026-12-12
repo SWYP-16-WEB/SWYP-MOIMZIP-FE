@@ -14,11 +14,13 @@ import {
 } from '@/shared/ui';
 
 import { CHECKLIST_ENDED_MESSAGE } from '../model/checklistErrors';
+import { type ChecklistItemActions, useChecklistItemEditor } from '../model/useChecklistItemEditor';
+import { ChecklistItemSheet } from './ChecklistItemSheet';
 import { ChecklistList, type ChecklistRow } from './ChecklistList';
 import { ChecklistStatus } from './ChecklistStatus';
 import { ChecklistSurface } from './ChecklistSurface';
 
-interface ChecklistScreenProps {
+interface ChecklistScreenProps extends ChecklistItemActions {
   items: ChecklistRow[];
   eventType: EventType;
   loading: boolean;
@@ -28,8 +30,6 @@ interface ChecklistScreenProps {
   readOnly?: boolean;
   completeLabel?: string;
   storageAvailable?: boolean;
-  onAdd?: () => void;
-  onEdit?: (key: string) => void;
   onToggle: (key: string, isDone: boolean) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -46,15 +46,24 @@ export const ChecklistScreen = ({
   readOnly = false,
   completeLabel = '전체 완료하기',
   storageAvailable = true,
-  onAdd,
-  onEdit,
+  onCreateItem,
+  onUpdateItem,
+  onDeleteItem,
   onToggle,
   onRetry,
   onBack,
   onComplete,
 }: ChecklistScreenProps) => {
+  const editor = useChecklistItemEditor({
+    items,
+    readOnly,
+    onCreateItem,
+    onUpdateItem,
+    onDeleteItem,
+  });
   const completedCount = items.filter((item) => item.isDone).length;
-  const showItems = !loading && !error && items.length > 0;
+  const showItems = items.length > 0;
+  const showLoading = loading && !showItems;
   const progress = items.length > 0 ? (completedCount / items.length) * 100 : 0;
 
   return (
@@ -62,7 +71,7 @@ export const ChecklistScreen = ({
       <Header left={<HeaderBackButton onClick={onBack} />} />
       <main className='flex h-[calc(100dvh-5rem)] min-h-[59rem] flex-col'>
         <PageTitle className='shrink-0'>
-          {loading
+          {showLoading
             ? '준비물을 추천하고 있어요'
             : `${items.length}개 항목 중 ${completedCount}개 완료`}
         </PageTitle>
@@ -83,7 +92,7 @@ export const ChecklistScreen = ({
         </p>
         <section
           aria-label='준비물 체크리스트'
-          aria-busy={loading}
+          aria-busy={showLoading}
           className='mt-[1.7rem] flex max-h-[35.8rem] min-h-[12rem] flex-1 flex-col rounded-[1rem] bg-brand-primary/10 px-[1.7rem] pt-[1.4rem]'
         >
           <div className='flex shrink-0 flex-wrap items-center justify-between gap-x-[0.8rem]'>
@@ -91,10 +100,15 @@ export const ChecklistScreen = ({
             <span className='caption-rg-12 text-text-white/50'>Ai 추천 항목 포함</span>
           </div>
           {showItems ? (
-            <ChecklistList items={items} disabled={readOnly} onToggle={onToggle} onEdit={onEdit} />
+            <ChecklistList
+              items={items}
+              disabled={readOnly}
+              onToggle={onToggle}
+              onEdit={editor.handleEdit}
+            />
           ) : (
             <ChecklistStatus
-              loading={loading}
+              loading={showLoading}
               error={error}
               errorMessage={errorMessage}
               canRetry={canRetry}
@@ -105,8 +119,8 @@ export const ChecklistScreen = ({
         <TextButton
           variant='lime'
           className='mt-[1.9rem] mb-[1.9rem] shrink-0 self-center'
-          aria-disabled={readOnly || !onAdd}
-          onClick={readOnly ? undefined : onAdd}
+          aria-disabled={readOnly}
+          onClick={editor.handleAdd}
         >
           항목 추가하기
         </TextButton>
@@ -119,6 +133,7 @@ export const ChecklistScreen = ({
           <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
         </Footer>
       </main>
+      <ChecklistItemSheet editor={editor} readOnly={readOnly} />
     </ChecklistSurface>
   );
 };

@@ -1,5 +1,8 @@
 export {
   checklistQueryKey,
+  createChecklistItem,
+  deleteChecklistItem,
+  editChecklistItem,
   generateChecklist,
   generateEventChecklist,
   getEventChecklist,
@@ -7,11 +10,13 @@ export {
 } from './api/checklist';
 export type {
   ChecklistItem,
+  ChecklistItemRequest,
   ChecklistResponse,
   GenerateChecklistRequest,
   GenerateChecklistResponse,
   UpdateChecklistItemRequest,
 } from './model/checklist';
+export { CHECKLIST_ITEM_LIMITS, MAX_CHECKLIST_ITEMS } from './model/checklist';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
 export type { EventType } from './model/eventType';
 export { EVENT_TYPES } from './model/eventType';

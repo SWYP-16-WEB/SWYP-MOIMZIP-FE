@@ -3,6 +3,8 @@ export const getChecklistErrorCode = (error: unknown): string | null =>
     ? error.code
     : null;
 
+export const CHECKLIST_LIMIT_MESSAGE = '준비물은 최대 50개까지 추가할 수 있어요.';
+
 export const CHECKLIST_ENDED_MESSAGE = '종료된 이벤트는 수정할 수 없어요.';
 
 // 기능명세서 7-1-2의 오류 문구입니다. 체크 성공 시에는 별도 토스트를 띄우지 않습니다.
