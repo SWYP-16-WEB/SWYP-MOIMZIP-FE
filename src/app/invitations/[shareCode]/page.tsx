@@ -1,9 +1,14 @@
-// 화면 구현 전 자리표시 페이지입니다. 구현할 때 views 슬라이스를 불러오도록 바꿉니다.
+import { getMockInvitation, InvitationView } from '@/views/invitation';
 
-export default function InvitationPage() {
-  return (
-    <main className='flex flex-1 items-center justify-center'>
-      <h1 className='head-b-28'>2-1 초대장 조회·응답</h1>
-    </main>
-  );
+export const instant = false;
+
+export default async function InvitationPage({
+  params,
+  searchParams,
+}: PageProps<'/invitations/[shareCode]'>) {
+  const { shareCode } = await params;
+  const { mock } = await searchParams;
+  // API-06 연동 전에는 `?mock=`으로 상태를 바꿔 봅니다. (views/invitation/model/mockInvitation.ts)
+  const result = getMockInvitation(typeof mock === 'string' ? mock : undefined);
+  return <InvitationView shareCode={shareCode} result={result} />;
 }

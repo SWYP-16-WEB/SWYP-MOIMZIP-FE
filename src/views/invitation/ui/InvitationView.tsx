@@ -1,0 +1,89 @@
+'use client';
+
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
+
+import { EVENT_TYPE_META, type GuestInvitation, InvitationCard } from '@/entities/event';
+import { getHomePath, useAuth } from '@/entities/user';
+import { HomeLogo } from '@/features/auth';
+import { Envelope, Footer, FooterButton, Header, PageTitle } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
+
+import type { InvitationResult } from '../model/mockInvitation';
+import { hasRsvpRecord, subscribeRsvpRecord } from '../model/rsvpRecord';
+import { InvitationErrorView } from './InvitationErrorView';
+import { RsvpForm } from './RsvpForm';
+
+interface InvitationViewProps {
+  shareCode: string;
+  result: InvitationResult;
+}
+
+const CLOSED_NOTICE =
+  '초대장 응답 기간이 종료되었어요.\n행사 정보는 계속 확인할 수 있지만, 새로운 참석 응답은 제출할 수 없어요.';
+const RESPONDED_NOTICE = '이미 응답을 완료한 초대장이에요.\n행사 정보는 계속 확인할 수 있어요.';
+
+const getInvitationTypeName = ({ eventType, customEventType }: GuestInvitation) =>
+  eventType === 'CUSTOM' && customEventType ? customEventType : EVENT_TYPE_META[eventType].label;
+
+// 2-1 초대장 조회·응답. 상태 우선순위: 오류·만료 → 응답 마감 → 이미 응답함 → 응답 가능
+export const InvitationView = ({ shareCode, result }: InvitationViewProps) => {
+  const router = useRouter();
+  const { status } = useAuth();
+  // 서버 렌더링 중에는 기록을 알 수 없어(null) 하단 영역을 그리지 않고, 브라우저에서 확인한 뒤 그립니다.
+  const hasResponded = useSyncExternalStore(
+    subscribeRsvpRecord,
+    () => hasRsvpRecord(shareCode),
+    () => null,
+  );
+
+  if (result.status === 'error') return <InvitationErrorView />;
+
+  const { invitation } = result;
+  const notice = invitation.rsvpOpen ? (hasResponded ? RESPONDED_NOTICE : null) : CLOSED_NOTICE;
+  const showsForm = invitation.rsvpOpen && hasResponded === false;
+
+  return (
+    <>
+      <Header center={<HomeLogo />} />
+      <main className='flex flex-1 flex-col'>
+        <PageTitle>{getInvitationTypeName(invitation)}에 초대합니다</PageTitle>
+        {/* 수정 이력은 카드 안이 아니라 제목 바로 아래(아이콘 위)에 표시합니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다. */}
+        <p className='h-[1.8rem] text-center caption-rg-12 text-text-white/50'>
+          {invitation.edited ? '수정됨' : null}
+        </p>
+        <Envelope
+          size='small'
+          className={cn(notice ? 'mt-[5.2rem]' : 'mt-[2.2rem]')}
+          icon={
+            <Image
+              src={EVENT_TYPE_META[invitation.eventType].image}
+              alt=''
+              sizes='110px'
+              className='size-full object-contain'
+            />
+          }
+        >
+          <InvitationCard invitation={{ ...invitation, edited: false }} size='small' />
+        </Envelope>
+
+        {showsForm ? <RsvpForm shareCode={shareCode} /> : null}
+        {notice ? (
+          <Footer>
+            <p className='text-center caption-rg-12 break-keep whitespace-pre-line text-text-white'>
+              {notice}
+            </p>
+            {/* 로그인 확인 전(loading)에는 목적지를 몰라 누를 수 없게 둡니다. */}
+            <FooterButton
+              disabled={status === 'loading'}
+              onClick={() => router.replace(getHomePath(status))}
+            >
+              완료
+            </FooterButton>
+          </Footer>
+        ) : null}
+      </main>
+    </>
+  );
+};
