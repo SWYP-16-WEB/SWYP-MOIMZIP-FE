@@ -271,13 +271,13 @@ export const SomeView = () => (
 
 백엔드는 서버 세션 + 세션 쿠키 방식을 사용합니다. 로그인 여부는 API-12(내 정보 조회) 응답으로만 판단하며, 프론트는 토큰을 저장하거나 인증 헤더를 붙이지 않습니다. 인증 흐름, 목업 사용법, 연동 체크리스트는 [서버 연동·인증 가이드](./server-integration.md)를 참고합니다.
 
-| 위치                      | 책임                                                                                               |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로   |
-| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)               |
-| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                    |
-| `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                     |
-| `shared/api`              | 공통 HTTP 클라이언트. 연동 시 `/api` + Vercel rewrites(확정), CSRF 헤더, 에러 정규화를 설정합니다. |
+| 위치                      | 책임                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로 |
+| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)             |
+| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                  |
+| `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                   |
+| `shared/api`              | 공통 HTTP 클라이언트. `/api` + rewrites, CSRF 헤더, `ApiError` 에러 정규화를 담당합니다.         |
 
 공용 `Header`·`HeaderLogo`는 인증 상태와 목적지를 직접 판단하지 않습니다. 로고를 누르면 **모든 화면에서** 권한별 홈(회원 5-1, 비회원 1-1)으로 이동하며(PM 확정), 이 동작은 `features/auth`의 `HomeLogo`가 `useAuth()`·`getHomePath()`로 처리합니다. 화면은 `<Header center={<HomeLogo />} />`처럼 넣고, 프로필 수정 모드에서는 `disabled`를 전달합니다. 로고는 `href`가 있는 링크라 새 탭 열기·주소 복사가 됩니다. 로그인 확인 전(loading)·확인 실패(error)에는 목적지를 몰라 누를 수 없는 로고 그림으로 그립니다.
 서버 API 연동 전에는 `useAuth()`가 목업 값을 돌려줍니다. 개발 환경에서 주소에 `?auth=member` / `?auth=guest`를 붙이거나 `NEXT_PUBLIC_MOCK_AUTH`로 상태를 바꿔 회원·비회원 화면을 모두 확인합니다.
