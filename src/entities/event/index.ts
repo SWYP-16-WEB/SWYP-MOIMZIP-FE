@@ -1,3 +1,17 @@
+export {
+  checklistQueryKey,
+  generateChecklist,
+  generateEventChecklist,
+  getEventChecklist,
+  updateChecklistItem,
+} from './api/checklist';
+export type {
+  ChecklistItem,
+  ChecklistResponse,
+  GenerateChecklistRequest,
+  GenerateChecklistResponse,
+  UpdateChecklistItemRequest,
+} from './model/checklist';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
 export type { EventType } from './model/eventType';
 export { EVENT_TYPES } from './model/eventType';

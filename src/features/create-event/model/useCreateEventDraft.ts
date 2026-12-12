@@ -21,5 +21,5 @@ export const useCreateEventDraft = () => {
     restoreDraft();
   }, [restoreDraft]);
 
-  return { ...state, updateDraft, clearDraft };
+  return { ...state, updateDraft, clearDraft, restoreDraft };
 };
