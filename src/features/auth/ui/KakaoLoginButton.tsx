@@ -10,7 +10,7 @@ interface KakaoLoginButtonProps extends ComponentPropsWithRef<'button'> {
 
 export const KakaoLoginButton = ({
   className,
-  children = '카카오 계정으로 로그인',
+  children = '카카오 로그인',
   ...props
 }: KakaoLoginButtonProps) => (
   <ButtonBase

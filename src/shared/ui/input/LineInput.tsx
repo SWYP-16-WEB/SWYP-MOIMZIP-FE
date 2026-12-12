@@ -16,7 +16,10 @@ export const LineInput = ({ action, className, ...props }: LineInputProps) => (
       className,
     )}
   >
-    <InputBase {...props} className='body-md-14 text-bg-primary placeholder:text-bg-primary/50' />
+    <InputBase
+      {...props}
+      className='caption-rg-12 text-bg-primary placeholder:text-bg-primary/50'
+    />
     {action ? <span className='inline-flex shrink-0'>{action}</span> : null}
   </div>
 );

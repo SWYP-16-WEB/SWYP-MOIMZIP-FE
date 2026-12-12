@@ -15,6 +15,7 @@
 | `project-rule`      | 새 작업 시작 시 브랜치·구조·컨벤션 파악    | 사용 가능 |
 | `app-page`          | App Router 페이지·route·화면 구현          | 사용 가능 |
 | `shared-components` | 도메인과 무관한 공용 UI 구현·재사용 판단   | 사용 가능 |
+| `api-integration`   | API 명세 기준 서버 연동·명세 대조 점검     | 사용 가능 |
 | `figma`             | Figma 디자인을 코드와 디자인 토큰으로 반영 | 사용 가능 |
 | `code-quality`      | 구현 마무리·리팩터링 시 코드 품질 점검     | 사용 가능 |
 | `git-commit`        | 변경사항 분리·커밋 메시지 작성             | 사용 가능 |
@@ -28,6 +29,7 @@ AGENTS.md
 ├── project-rule/SKILL.md
 ├── app-page/SKILL.md
 ├── shared-components/SKILL.md
+├── api-integration/SKILL.md
 ├── figma/SKILL.md
 ├── code-quality/SKILL.md
 ├── git-commit/SKILL.md
@@ -41,11 +43,12 @@ docs/agents/skills-index.md
 
 공통 작업·검증 절차는 [AGENTS.md](../../AGENTS.md#작업-절차)를 따릅니다.
 
-| 작업            | 스킬 흐름                                                                     |
-| --------------- | ----------------------------------------------------------------------------- |
-| 화면·route 구현 | `project-rule` → `app-page` (시안이 있으면 `figma`) → `code-quality`          |
-| 공용 UI 구현    | `project-rule` → `shared-components` (시안이 있으면 `figma`) → `code-quality` |
-| 커밋·PR         | 사용자 요청이 있을 때 `git-commit`, `git-pr`                                  |
+| 작업            | 스킬 흐름                                                                      |
+| --------------- | ------------------------------------------------------------------------------ |
+| 화면·route 구현 | `project-rule` → `app-page` (시안이 있으면 `figma`) → `code-quality`           |
+| 공용 UI 구현    | `project-rule` → `shared-components` (시안이 있으면 `figma`) → `code-quality`  |
+| 서버 API 연동   | `project-rule` → `api-integration` (화면도 만들면 `app-page`) → `code-quality` |
+| 커밋·PR         | 사용자 요청이 있을 때 `git-commit`, `git-pr`                                   |
 
 작은 수정에는 모든 스킬을 강제하지 않고 필요한 스킬만 사용합니다.
 

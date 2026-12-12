@@ -19,7 +19,7 @@ export const CategoryCard = ({
     {...props}
     aria-pressed={selected}
     className={cn(
-      'h-[11.5rem] w-[16.7rem] max-w-full flex-col justify-start gap-[0.4rem] overflow-hidden rounded-[1rem] pt-[1rem]',
+      'h-[11.5rem] w-[16.7rem] max-w-full flex-col justify-start gap-[0.4rem] overflow-hidden rounded-[1rem] pt-[1rem] transition-colors duration-200 ease-out motion-reduce:transition-none',
       selected ? 'bg-brand-primary text-bg-primary' : 'bg-brand-primary/10 text-text-white',
       className,
     )}

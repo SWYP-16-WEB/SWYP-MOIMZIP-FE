@@ -1,0 +1,96 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+import {
+  AttendanceBadge,
+  ATTENDANCES,
+  type EventRsvps,
+  getReminderAction,
+  REMINDER_ACTION_LABEL,
+  RsvpCard,
+  RsvpCountCard,
+} from '@/entities/response';
+import { Footer, FooterButton, PageIntro } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
+
+import { RsvpDashboardHeader } from './RsvpDashboardHeader';
+
+interface RsvpDashboardProps {
+  data: EventRsvps;
+  reminderHref: string;
+}
+
+export const RsvpDashboardLoading = () => (
+  <>
+    <RsvpDashboardHeader />
+    <main className='flex flex-1 flex-col' aria-busy='true'>
+      <p role='status' className='sr-only'>
+        참석 현황을 불러오는 중이에요.
+      </p>
+    </main>
+  </>
+);
+
+const EMPTY_MESSAGE = '아직 응답한 참석자가 없어요.\n초대장 링크를 공유해 보세요!';
+
+export const RsvpDashboard = ({ data, reminderHref }: RsvpDashboardProps) => {
+  const router = useRouter();
+  const { title, attendingCount, declinedCount, rsvps } = data;
+  const reminderAction = getReminderAction(data.reminderStatus, data.eventAt);
+  return (
+    <div className='flex h-dvh flex-col'>
+      <RsvpDashboardHeader />
+      <main className='relative flex min-h-0 flex-1 flex-col'>
+        <PageIntro title={`${title} 참석현황`} />
+
+        <section aria-label='응답 현황' className='mt-[4.1rem]'>
+          <dl className='grid grid-cols-2 gap-[1.6rem]'>
+            <RsvpCountCard label='참석' count={attendingCount} />
+            <RsvpCountCard label='불참석' count={declinedCount} />
+          </dl>
+        </section>
+
+        <section aria-label='응답자 명단' className='mt-[1.8rem] flex min-h-0 flex-1 flex-col'>
+          <ul aria-label='카드 색상 안내' className='flex gap-[0.6rem]'>
+            {ATTENDANCES.map((attendance) => (
+              <li key={attendance} className='flex'>
+                <AttendanceBadge attendance={attendance} />
+              </li>
+            ))}
+          </ul>
+
+          {rsvps.length === 0 ? (
+            <p className='flex flex-1 items-center justify-center py-[4rem] text-center body-md-14 break-keep whitespace-pre-line text-text-white/70'>
+              {EMPTY_MESSAGE}
+            </p>
+          ) : (
+            <div className='mt-[1.9rem] scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+              {/* 마지막 카드가 리마인드 버튼(하단 영역 8.7rem) 위로 2rem 떨어져 올라오도록 아래 여백을 둡니다. */}
+              <ul
+                className={cn(
+                  'flex flex-col gap-[1rem]',
+                  reminderAction ? 'pb-[10.7rem]' : 'pb-[3.5rem]',
+                )}
+              >
+                {rsvps.map((rsvp) => (
+                  <li key={rsvp.rsvpId}>
+                    <RsvpCard rsvp={rsvp} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        {reminderAction ? (
+          <Footer className='absolute inset-x-0 bottom-0 z-40'>
+            <FooterButton onClick={() => router.push(reminderHref)}>
+              {REMINDER_ACTION_LABEL[reminderAction]}
+            </FooterButton>
+          </Footer>
+        ) : null}
+      </main>
+    </div>
+  );
+};

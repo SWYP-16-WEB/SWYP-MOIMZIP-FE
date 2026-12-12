@@ -66,7 +66,7 @@ export const Dropdown = ({
         aria-label={ariaLabel}
         onKeyDown={handleListKeyDown}
         className={cn(
-          'absolute top-full left-0 z-10 mt-[0.6rem] flex w-full origin-top flex-col gap-[0.6rem] rounded-[1rem] bg-brand-primary px-[0.45rem] py-[0.5rem]',
+          'absolute top-full left-0 z-10 mt-[0.6rem] flex w-full origin-top flex-col gap-[0.3rem] rounded-[1rem] bg-brand-primary px-[0.45rem] py-[0.5rem]',
           'duration-200 ease-out motion-reduce:transition-none',
           // 열 때는 바로 보이게 해서 항목에 포커스를 줄 수 있게 하고, 닫을 때는 애니메이션이 끝난 뒤 숨긴다.
           open
@@ -81,7 +81,7 @@ export const Dropdown = ({
               aria-pressed={option.value === value}
               onClick={() => handleSelect(option.value)}
               className={cn(
-                'h-[1.5rem] w-full rounded-[4.9rem] caption-rg-10 text-bg-primary focus-visible:outline-offset-0',
+                'h-[1.8rem] w-full rounded-[4.9rem] caption-rg-12 text-bg-primary focus-visible:outline-offset-0',
                 option.value === value && 'bg-brand-secondary',
               )}
             >

@@ -28,14 +28,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* 스크롤은 앱 열 안에서만 일어나므로 문서 스크롤바는 숨긴다. */
-  html,
-  body {
+  /*
+   * 모바일 앱처럼 보이도록 모든 스크롤 영역의 스크롤바를 숨긴다. (스크롤 동작은 유지)
+   * 문서·앱 열·봉투 내지·바텀시트 본문 등 스크롤 영역마다 클래스를 붙이지 않도록 전역으로 처리한다.
+   */
+  * {
     scrollbar-width: none;
   }
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
+  *::-webkit-scrollbar {
     display: none;
   }
 

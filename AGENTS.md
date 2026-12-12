@@ -13,6 +13,7 @@
 ## Repository
 
 - Stack: Next.js 16.4.6 (App Router), React 19.3.0, TypeScript 5.9.3, Tailwind CSS 4.3.3
+- 클라이언트 공용 상태 관리: Jotai (토스트)
 - 서버 상태 관리: TanStack Query
 - 서버 API 통신: Axios
 - 서버 연동 도구는 별도 작업 브랜치에서 세팅했습니다. 작업 브랜치의 `package.json`과 기존 연동 코드에 반영되었는지 확인한 뒤 사용합니다.
@@ -29,6 +30,7 @@
 | 코딩·스타일링 컨벤션  | [dev-convention.md](docs/conventions/dev-convention.md)          |
 | 프로젝트 구조·의존성  | [fsd.md](docs/architecture/fsd.md)                               |
 | 서버 연동·인증        | [server-integration.md](docs/architecture/server-integration.md) |
+| API 엔드포인트 명세   | [api-specification.md](docs/architecture/api-specification.md)   |
 | 화면 맵·라우트        | [routes.md](docs/architecture/routes.md)                         |
 | 포맷팅·Lint·Git hook  | [tooling.md](docs/conventions/tooling.md)                        |
 | 디자인 토큰·사용 예시 | [design-tokens.md](docs/design/design-tokens.md)                 |
@@ -46,6 +48,7 @@
 | 새 작업·구조·컨벤션 확인 | `.agents/skills/project-rule/SKILL.md`      | 구조 문서, Docs Map, 관련 코드         |
 | 페이지·route·화면 구현   | `.agents/skills/app-page/SKILL.md`          | 구조·코딩 컨벤션, 설치된 Next.js 문서  |
 | 공용 UI 구현             | `.agents/skills/shared-components/SKILL.md` | 구조·코딩 컨벤션, 기존 공용 UI         |
+| 서버 API 연동·명세 대조  | `.agents/skills/api-integration/SKILL.md`   | API 명세서, 서버 연동·인증 가이드      |
 | Figma 디자인 구현        | `.agents/skills/figma/SKILL.md`             | 디자인 토큰 문서·CSS, 구조·코딩 컨벤션 |
 | 코드 품질 점검           | `.agents/skills/code-quality/SKILL.md`      | 코딩 컨벤션, tooling                   |
 | 커밋                     | `.agents/skills/git-commit/SKILL.md`        | commit                                 |

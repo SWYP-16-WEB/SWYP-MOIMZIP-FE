@@ -59,10 +59,13 @@ Tailwind 클래스는 **속성 접두사 + `--color-` 뒤의 토큰 이름**으�
 | title2 - sb 20    | `title-sb-20`   | `2rem`    | 600  | 150% |
 | title2 - bold 20  | `title-b-20`    | `2rem`    | 700  | 150% |
 | body1 - sb 16     | `body-sb-16`    | `1.6rem`  | 600  | 150% |
+| body2 - med 16    | `body-md-16`    | `1.6rem`  | 500  | 150% |
 | body2 - med 14    | `body-md-14`    | `1.4rem`  | 500  | 150% |
 | caption1 - reg 12 | `caption-rg-12` | `1.2rem`  | 400  | 150% |
 | caption2 - sb 12  | `caption-sb-12` | `1.2rem`  | 600  | 150% |
 | caption3 - reg 10 | `caption-rg-10` | `1rem`    | 400  | 150% |
+| caption4 - sb 10  | `caption-sb-10` | `1rem`    | 600  | 150% |
+| caption - med 8   | `caption-md-8`  | `0.8rem`  | 500  | 150% |
 | caption - med 7   | `caption-md-7`  | `0.7rem`  | 500  | 150% |
 
 Caption2의 보조 설명에는 regular로 적혀 있지만 실제 연결된 스타일은 SemiBold 600이므로 실제 스타일 값을 따릅니다.
@@ -82,6 +85,16 @@ Caption2의 보조 설명에는 regular로 적혀 있지만 실제 연결된 스
   초대장 만들기
 </button>
 ```
+
+## 화면 레이아웃 기준 (Figma 프레임 해석)
+
+Figma 화면 프레임(390×844)은 2026-12 최종 시안부터 상단 아이폰 상태 표시줄 없이 웹 화면 그대로 그립니다.
+
+- **Figma의 세로 위치(y)는 웹 위치와 같습니다.** 빼거나 더할 값이 없습니다. 예) 헤더 0~50, 화면 제목 50~100, 그 아래 첫 요소 y 113 → 웹 113
+- **`Header`(Figma `Header_Logo`)는 화면 맨 위에서 시작하는 5rem 높이 한 줄입니다.** 앱 열 전체 너비를 쓰고, 3등분한 칸의 왼쪽·가운데·오른쪽에 왼쪽 아이콘(뒤로가기)·로고·오른쪽 아이콘(사용자)을 둡니다. 스크롤해도 위에 고정됩니다.
+- **화면 제목(Figma `Input_Line/Header_1`)은 Header 안이 아니라 바로 아래 `PageTitle`로 둡니다.** 한 줄이면 5rem 높이 가운데, 길면 아래로 늘어납니다.
+- 좌우 2rem 여백과 가운데 앱 열(`max-w-app`)은 루트 레이아웃에서 처리하므로 화면마다 다시 넣지 않습니다.
+- **하단 여백은 루트 레이아웃에 없습니다.** 하단 버튼이 있는 화면은 Figma처럼 버튼 아래 3.5rem을 화면 맨 아래에 두는 하단 영역 `Footer`가 둡니다.
 
 ## 클래스 병합
 
