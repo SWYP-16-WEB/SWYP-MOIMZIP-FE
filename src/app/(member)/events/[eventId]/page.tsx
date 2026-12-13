@@ -1,10 +1,15 @@
-// 화면 구현 전 자리표시 페이지입니다. 구현할 때 views 슬라이스를 불러오도록 바꿉니다.
+import { Suspense } from 'react';
+
+import { EventDetailView } from '@/views/event-detail';
+
 export const instant = false;
 
-export default function EventPage() {
+// 목업 상태 전환 쿼리(?mock=)를 읽으므로 Suspense로 감쌉니다. 완료된 이벤트(1-3) 분기는 해당 화면을 구현할 때 추가합니다.
+export default async function EventPage({ params }: PageProps<'/events/[eventId]'>) {
+  const { eventId } = await params;
   return (
-    <main className='flex flex-1 items-center justify-center'>
-      <h1 className='head-b-28'>6-1 / 1-3 이벤트 상세</h1>
-    </main>
+    <Suspense>
+      <EventDetailView eventId={eventId} />
+    </Suspense>
   );
 }
