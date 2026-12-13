@@ -44,7 +44,7 @@ export const EventDateField = ({
 
   useEffect(() => {
     if (!open) return;
-    // 내지 안에서 캘린더 전체를 올려 하단 고정 버튼과 봉투 앞면에 가리지 않게 합니다.
+    // 내지 안에서 캘린더 전체를 올려 봉투 앞면에 가리지 않게 합니다. (가려지는 높이는 Envelope의 scroll-padding이 뺍니다)
     calendarRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
 
@@ -99,7 +99,7 @@ export const EventDateField = ({
           <div
             ref={calendarRef}
             id={`${id}-calendar`}
-            className='absolute inset-x-0 top-full z-30 mt-[0.2rem] scroll-mb-[17rem]'
+            className='absolute inset-x-0 top-full z-30 mt-[0.2rem]'
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return;
               event.stopPropagation();
