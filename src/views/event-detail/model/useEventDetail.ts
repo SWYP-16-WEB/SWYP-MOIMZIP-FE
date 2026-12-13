@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
 
+import { useShareInvitation } from '@/features/share-invitation';
 import { ROUTES } from '@/shared/config/routes';
 
 import { getMockEventDetail } from './mockEventDetail';
@@ -21,6 +22,11 @@ export const useEventDetail = (eventId: string) => {
   const shareUrl = origin
     ? new URL(ROUTES.invitation(encodeURIComponent(event.shareCode)), origin).href
     : '';
+  const {
+    isPending: isSharePending,
+    handleCopyLink,
+    handleShare,
+  } = useShareInvitation({ url: shareUrl, title: event.title });
 
   const handleBack = () => router.push(ROUTES.myEvents);
   const handleEdit = () => router.push(ROUTES.eventEdit(eventId));
@@ -31,6 +37,10 @@ export const useEventDetail = (eventId: string) => {
   return {
     event,
     shareUrl,
+    // 링크를 만들기 전(서버 렌더링)이나 복사·공유가 진행 중일 때는 두 버튼을 막습니다.
+    shareDisabled: !shareUrl || isSharePending,
+    handleCopyLink,
+    handleShare,
     handleBack,
     handleEdit,
     handleRsvps,

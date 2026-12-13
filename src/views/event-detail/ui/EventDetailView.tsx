@@ -21,13 +21,20 @@ interface EventDetailViewProps {
   eventId: string;
 }
 
-// 링크 복사·공유는 PR #98의 features/share-invitation이 머지되면 연결합니다. 그 전까지 두 버튼은 비활성입니다.
-const handleCopyPending = () => {};
-
 // 6-1 나의 초대장 (진행 중인 이벤트 상세). 연동 시 API-09 응답으로 바꿉니다. (지금은 목업)
 export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
-  const { event, shareUrl, handleBack, handleEdit, handleRsvps, handleChecklist, handleComplete } =
-    useEventDetail(eventId);
+  const {
+    event,
+    shareUrl,
+    shareDisabled,
+    handleCopyLink,
+    handleShare,
+    handleBack,
+    handleEdit,
+    handleRsvps,
+    handleChecklist,
+    handleComplete,
+  } = useEventDetail(eventId);
   const eventTypeMeta = EVENT_TYPE_META[event.eventType];
 
   return (
@@ -72,12 +79,14 @@ export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
           className='shrink-0'
           value={shareUrl}
           label='초대장 링크'
-          onCopy={handleCopyPending}
-          disabled
+          onCopy={handleCopyLink}
+          disabled={shareDisabled}
         />
         <Footer className='mt-[3rem]'>
           <FooterButtonGroup aria-label='초대장 공유 및 완료'>
-            <FooterGroupButton disabled>공유하기</FooterGroupButton>
+            <FooterGroupButton disabled={shareDisabled} onClick={handleShare}>
+              공유하기
+            </FooterGroupButton>
             <FooterGroupButton onClick={handleComplete}>완료</FooterGroupButton>
           </FooterButtonGroup>
         </Footer>
