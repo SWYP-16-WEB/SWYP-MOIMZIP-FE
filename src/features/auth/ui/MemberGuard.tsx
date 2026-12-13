@@ -4,7 +4,7 @@ import { useAtomValue } from 'jotai';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 
-import { useAuth } from '@/entities/user';
+import { clearLoginEntryPoint, useAuth } from '@/entities/user';
 import { ROUTES } from '@/shared/config/routes';
 
 import { signedOutAtom } from '../model/signedOut';
@@ -26,6 +26,8 @@ export const MemberGuard = ({ children }: MemberGuardProps) => {
       return;
     }
 
+    // 가드를 거친 로그인은 기능명세서의 진입 위치(1-1·4-2·3-3)가 아니므로, 남아 있던 값을 지워 콜백이 5-1로 보내게 합니다.
+    clearLoginEntryPoint();
     router.replace(signedOut ? ROUTES.landing : ROUTES.login);
   }, [status, router, signedOut]);
 

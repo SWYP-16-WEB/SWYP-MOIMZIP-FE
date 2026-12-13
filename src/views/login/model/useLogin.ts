@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useAuth } from '@/entities/user';
+import { clearLoginEntryPoint, useAuth } from '@/entities/user';
 import { startKakaoLogin } from '@/features/auth';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
@@ -30,7 +30,11 @@ export const useLogin = () => {
   return {
     // 로그인 여부 확인 전(loading)과 회원(이동 중)에는 로그인 버튼을 누르지 않도록 화면을 그리지 않습니다.
     isHidden: status === 'loading' || status === 'member',
-    handleBack: () => router.back(),
+    // 로그인하지 않고 돌아가면 진입 위치를 지워, 나중에 다른 경로로 로그인할 때 남은 값으로 이동하지 않게 합니다.
+    handleBack: () => {
+      clearLoginEntryPoint();
+      router.back();
+    },
     handleLogin: startKakaoLogin,
   };
 };

@@ -243,7 +243,7 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 | 스크롤         | 화면 높이를 고정하고 응답자 목록만 스크롤합니다. 헤더·제목·집계 카드·색상 안내 칩은 그 자리에 있고, 리마인드 버튼은 목록 아래쪽 위에 겹칩니다.                       |
 | 리마인드 버튼  | `getReminderAction`: 행사 전 + `NONE` [참석자에게 리마인드 알림 보내기], 행사 전 + `PENDING` [리마인드 알림 수정하기], `SENT` 또는 행사 시작 후 숨김. 화면 아래 고정 |
 | 리마인드 이동  | 회원 `/events/[eventId]/reminder`, 라이트 호스트 `/host/reminder`                                                                                                    |
-| 유저 아이콘    | 회원 5-3(`/mypage`), 비회원 1-5(`/login`). 비회원의 `login_entry_point`(`dashboard_4_2`) 저장은 로그인 연동 때 추가합니다.                                           |
+| 유저 아이콘    | 회원 5-3(`/mypage`), 비회원 1-5(`/login`). 비회원은 `login_entry_point`(`dashboard_4_2`)를 저장한 뒤 이동합니다.                                                     |
 | 관리 코드 없음 | `/host/rsvps`에 코드 없이 들어오면 1-1로                                                                                                                             |
 
 - 연동 때 `entities/response/api`에 API-08·10 요청 함수·query key·훅을 만들어 각 view에 연결하고, 로딩·에러 상태와 에러 코드별 처리(410 `EVENT_EXPIRED`, 401 `HOST_CODE_INVALID`, 404 `EVENT_NOT_FOUND`, 403 `FORBIDDEN`, 429)를 위 [에러 코드별 화면 처리](#에러-코드별-화면-처리)와 기능명세 기준으로 붙입니다. 2-3이 409 `REMINDER_*`를 받으면 4-2를 다시 조회할 수 있도록 query key를 함께 export합니다.
@@ -273,12 +273,13 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 
 로그인은 요청이 아니라 **브라우저 이동**입니다.
 
-1. 로그인 버튼을 누르면 진입 위치(`login_entry_point`: 1-1·4-2·3-3)를 sessionStorage에 저장하고 `window.location.href = '/api/v1/auth/login/kakao'`로 이동합니다. 4-2는 유저 아이콘을 누를 때 `dashboard_4_2`를 저장한 뒤 1-5로 이동합니다(기능명세). 1-5가 이 값을 덮어쓰지 않도록 로그인 연동 때 함께 구현합니다.
+1. 1-5로 가기 직전에 진입 위치(`login_entry_point`)를 sessionStorage에 저장합니다. 1-1 유저 아이콘은 `landing_1_1`, 4-2 유저 아이콘은 `dashboard_4_2`, 3-3 [준비까지 한 번에]는 `prep_3_3`입니다(기능명세서·GA4 명세). 1-5의 [카카오 로그인]은 이 값을 덮어쓰지 않고 `window.location.href = '/api/v1/auth/login/kakao'`로 이동합니다. 저장·조회·삭제는 `entities/user`의 `loginEntryPoint`가 담당합니다.
 2. 서버가 카카오 로그인으로 보내고, 카카오가 서버 콜백으로 돌려보냅니다. (프론트는 관여하지 않음)
 3. 성공하면 프론트의 `/login/callback`으로 돌아옵니다. 콜백에서 me 캐시를 무효화해 API-12로 다시 확인하고, GA4 `complete_login`을 보낸 뒤 `login_entry_point`를 지웁니다. 그다음 이동합니다.
-   - 3-3에서 [준비까지 한 번에]를 고른 초안이 sessionStorage에 있으면 7-1로
-   - [초대장만]을 고른 초안(3-4에서 세션이 풀린 회원 등)이 있으면 → [미정](#미정-사항)
-   - 없으면 회원 홈(5-1)으로
+   - 진입 위치가 `prep_3_3`이고 초안을 복원할 수 있으면 7-1로. 초안을 읽지 못하면 이동하지 않고 다시 불러오기를 안내합니다.
+   - 그 외(`landing_1_1`·`dashboard_4_2`·진입 정보 없음)는 회원 홈(5-1)으로
+   - 다시 확인한 결과가 비회원이면 `/login?error=KAKAO_AUTH_FAILED`로 보내 실패 토스트를 띄웁니다.
+   - GA4 `complete_login` 전송은 Phase 2에서 추가합니다.
 4. **실패·취소하면 별도 실패 화면 없이 `/login?error=KAKAO_AUTH_FAILED`로 돌아옵니다. (확정)** 1-5 화면이 `error` 쿼리를 보고 「로그인에 실패했어요. 다시 시도해 주세요.」 토스트를 띄웁니다.
 
 - 처음 로그인하면 서버가 가입까지 처리하며 `isNewUser` 같은 값은 주지 않습니다. 그래서 GA4 `is_new_user`는 MVP에서 보내지 않습니다.
@@ -292,7 +293,7 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - [ ] Vercel 프로젝트 환경변수에 `BACKEND_URL` 추가
 - [ ] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
 - [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 요청 함수는 아직 목업)
-- [ ] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
+- [x] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기
 - [ ] API-08·10 요청 함수·query 훅을 `entities/response/api`에 만들어 4-2 view에 연결하고 `mockRsvps.ts` 삭제
 - [ ] 409 `REMINDER_*`·`EVENT_ENDED`, 410 `EVENT_EXPIRED` 처리 ([행사 시각에 따라 바뀌는 것](#행사-시각에-따라-바뀌는-것))
@@ -325,7 +326,7 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 | 대표 사진 저장                   | API-01이 아직 `photoKey`를 받지 않아 새 이벤트의 사진은 업로드만 되고 저장되지 않습니다. 초대장 수정(API-05)은 `photoKey`를 받으며, 보내지 않으면 사진이 지워지므로 API-09가 준 값을 그대로 다시 보냅니다.                                                                                                      |
 | 비회원 CSRF 토큰 발급            | 쿠키가 없는 첫 방문자가 `XSRF-TOKEN`을 받는 응답(첫 페이지 응답·403 응답)이 명세에 없습니다. dev 서버에서는 401·403 응답에도 `Set-Cookie: XSRF-TOKEN`(Path=/, Domain 없음)이 와서, 쿠키 없는 첫 POST가 403 후 1회 재시도로 성공하는 것을 확인했습니다(2026-12-13, API-21). 명세에 적힐 때까지 BE 확인 중입니다. |
 | API-21 로그아웃 미로그인 응답    | 명세의 권한(회원 → 401)과 본문(로그인하지 않아도 204)이 충돌합니다. BE 확인 중이며, 정해지기 전에는 로그아웃 응답이 401이어도 로그아웃된 것으로 보고 me 캐시를 비웁니다.                                                                                                                                        |
-| [초대장만] 초안의 로그인 후 이동 | 3-4에서 세션이 풀려 다시 로그인한 회원을 3-4(`/create/preview`)로 돌려보낼지, 7-1(`/create/checklist`) 복원 흐름에 태울지 정해지지 않았습니다. PM은 둘 다 허용했고, 콜백을 구현할 때 하나로 정해 이 문서에 적습니다.                                                                                            |
+| [초대장만] 초안의 로그인 후 이동 | 3-4에서 세션이 풀려 다시 로그인한 회원을 3-4(`/create/preview`)로 돌려보낼지, 7-1(`/create/checklist`) 복원 흐름에 태울지 정해지지 않았습니다. PM은 둘 다 허용했습니다. 기능명세서는 진입 위치(1-1·4-2·3-3)로만 이동을 정하므로, 지금은 진입 정보가 없어 5-1로 이동하고 초안은 sessionStorage에 남습니다.       |
 | 참석현황 응답 ID (`rsvpId`)      | 4-2 명단 key로 쓰려고 API-08·10 `rsvps[]`에 `rsvpId` 추가를 BE에 요청했습니다(2026-12-09). 화면 타입·목데이터는 `number`로 먼저 반영했고, 회신에 따라 이름·타입을 맞춥니다.                                                                                                                                     |
 | API 명세서 v2                    | BE가 회의 결과를 반영한 v2를 올릴 예정입니다. 올라오면 `api-specification.md`와 대조해 갱신합니다.                                                                                                                                                                                                              |
 
