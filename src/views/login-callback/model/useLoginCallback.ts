@@ -1,0 +1,59 @@
+'use client';
+
+import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+
+import { clearLoginEntryPoint, meQueryKey, useAuth } from '@/entities/user';
+import { getCreateEventLoginReturnPath, useCreateEventDraft } from '@/features/create-event';
+import { ROUTES } from '@/shared/config/routes';
+
+// 카카오 로그인 성공 후 돌아오는 화면입니다. (server-integration.md#카카오-로그인-흐름)
+// 회원을 확인하면 진입 위치를 지우고 3-3 진입은 7-1, 그 외(1-1·4-2·진입 정보 없음)는 5-1로 이동합니다.
+export const useLoginCallback = () => {
+  const { status } = useAuth();
+  const { isRestored, storageAvailable, restoreDraft } = useCreateEventDraft();
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [isChecked, setIsChecked] = useState(false);
+
+  // 서버가 방금 세션을 만들었으므로 로그인 전에 받아 둔 비회원 응답을 쓰지 않고 API-12로 다시 확인합니다.
+  // 새로 열린 페이지라 useAuth가 이미 조회 중이면 그 요청을 취소하지 않고 결과를 기다립니다. (API-12 중복 호출 방지)
+  const refreshMe = useCallback(
+    () =>
+      queryClient
+        .invalidateQueries({ queryKey: meQueryKey }, { cancelRefetch: false })
+        .finally(() => setIsChecked(true)),
+    [queryClient],
+  );
+
+  useEffect(() => {
+    void refreshMe();
+  }, [refreshMe]);
+
+  // 저장소를 읽지 못하면 5-1로 보내지 않고 다시 불러오게 합니다. 진입 위치도 함께 읽지 못하므로 3-3 여부와 상관없이 안내합니다.
+  const hasStorageError = isRestored && !storageAvailable;
+
+  useEffect(() => {
+    if (!isChecked) return;
+    // 로그인 실패는 서버가 /login?error=...로 보내므로, 여기서 비회원이면 세션이 만들어지지 않은 경우입니다.
+    if (status === 'guest') {
+      router.replace(`${ROUTES.login}?error=KAKAO_AUTH_FAILED`);
+      return;
+    }
+    if (status !== 'member' || !isRestored || hasStorageError) return;
+    const path = getCreateEventLoginReturnPath() ?? ROUTES.memberHome;
+    // GA4 complete_login(entry_point)은 Phase 2에서 진입 위치를 지우기 전 이 자리에서 보냅니다.
+    // 진입 위치를 지우지 못하면 이동하지 않습니다. 남은 값으로 다음 로그인이 잘못된 곳에 가지 않도록 하기 위해서입니다.
+    if (!clearLoginEntryPoint()) return;
+    router.replace(path);
+  }, [hasStorageError, isChecked, isRestored, router, status]);
+
+  return {
+    isError: isChecked && status === 'error',
+    hasStorageError,
+    handleRetryAuth: () => void refreshMe(),
+    handleRestoreDraft: restoreDraft,
+    handleBackToOption: () => router.replace(ROUTES.createOption),
+  };
+};
