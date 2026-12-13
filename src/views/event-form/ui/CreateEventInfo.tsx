@@ -8,6 +8,7 @@ import {
   clearCreateEventLoginEntry,
   type CreateEventDraft,
   useCreateEventDraft,
+  useCreateEventPhoto,
 } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
@@ -31,6 +32,7 @@ export const CreateEventInfo = () => {
   const auth = useAuth();
   const { draft, isRestored, storageAvailable, updateDraft } = useCreateEventDraft();
   const { showToast } = useToast();
+  const { photo, selectPhoto } = useCreateEventPhoto();
 
   useEffect(() => {
     clearCreateEventLoginEntry();
@@ -96,9 +98,16 @@ export const CreateEventInfo = () => {
         }}
         photoAction={
           <EventPhotoAction
-            savedPhotoUrl={draft.photoUrl}
+            hasPhoto={Boolean(photo || draft.photoUrl)}
+            onSelect={(file) => {
+              updateDraft({ photoKey: null, photoUrl: null });
+              selectPhoto(file);
+            }}
             disabled={!isRestored}
-            onRemove={() => updateDraft({ photoKey: null, photoUrl: null })}
+            onRemove={() => {
+              selectPhoto(null);
+              updateDraft({ photoKey: null, photoUrl: null });
+            }}
           />
         }
       />

@@ -57,3 +57,14 @@ export const formatEventDate = (eventAt: string) => {
 
 // 예) 참가비 20,000원
 export const formatFee = (fee: number) => `참가비 ${fee.toLocaleString('ko-KR')}원`;
+
+const POSSESSIVE_SEPARATOR = '의 ';
+
+// 1-3 과거형 카드의 제목 강조 범위입니다. 시안(「현석의 홈파티」)처럼 첫 「의 」 앞까지만 강조합니다.
+// 「의 」가 없거나 맨 앞에 있으면 강조할 이름을 정할 수 없어 제목 전체를 강조합니다. (예: 연말 파티)
+export const splitPastTitle = (title: string) => {
+  const index = title.indexOf(POSSESSIVE_SEPARATOR);
+  return index > 0
+    ? { highlight: title.slice(0, index), rest: title.slice(index) }
+    : { highlight: title, rest: '' };
+};

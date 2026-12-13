@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type ChangeEvent, useRef, useState } from 'react';
 
 import type { Attendance } from '@/entities/response';
+import { trackEvent } from '@/shared/analytics';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -50,6 +51,11 @@ export const useRsvpForm = (shareCode: string) => {
       // 연동 시 요청 본문: { name: name.trim(), attendance, email: email.trim() || null }
       await submitMockRsvp();
       saveRsvpRecord(shareCode);
+      // 저장 성공 후에만 보냅니다. 이메일은 값 대신 입력 여부만 보냅니다.
+      trackEvent('submit_rsvp', {
+        rsvp_status: attendance === 'ATTENDING' ? 'attend' : 'decline',
+        has_email: email.trim() !== '',
+      });
       router.push(ROUTES.invitationDone(shareCode));
     } catch {
       isSubmittingRef.current = false;

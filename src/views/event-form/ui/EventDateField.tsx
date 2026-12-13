@@ -19,6 +19,7 @@ interface EventDateFieldProps {
   required?: boolean;
   open: boolean;
   error?: string;
+  invalid?: boolean;
   onToggle: () => void;
   onChange: (date: string | null) => void;
 }
@@ -34,6 +35,7 @@ export const EventDateField = ({
   required,
   open,
   error,
+  invalid,
   onToggle,
   onChange,
 }: EventDateFieldProps) => {
@@ -42,12 +44,13 @@ export const EventDateField = ({
 
   useEffect(() => {
     if (!open) return;
-    // 내지 안에서 캘린더 전체를 올려 하단 고정 버튼과 봉투 앞면에 가리지 않게 합니다.
+    // 내지 안에서 캘린더 전체를 올려 봉투 앞면에 가리지 않게 합니다. (가려지는 높이는 Envelope의 scroll-padding이 뺍니다)
     calendarRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
 
   const handleSelect = (date: string | null) => {
-    onChange(date);
+    // 선택 항목은 같은 날짜를 다시 누르면 해제할 수 있습니다.
+    onChange(!required && date === value ? null : date);
     inputRef.current?.focus({ preventScroll: true });
   };
 
@@ -66,10 +69,15 @@ export const EventDateField = ({
           aria-expanded={open}
           aria-controls={`${id}-calendar`}
           aria-haspopup='grid'
-          invalid={Boolean(error)}
+          invalid={invalid ?? Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           onClick={onToggle}
           onKeyDown={(event) => {
+            if (!required && (event.key === 'Backspace' || event.key === 'Delete')) {
+              event.preventDefault();
+              onChange(null);
+              return;
+            }
             if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
               event.preventDefault();
               onToggle();
@@ -79,6 +87,7 @@ export const EventDateField = ({
             <IconButton
               aria-label={`${label} 캘린더 ${open ? '닫기' : '열기'}`}
               selected={Boolean(value) || open}
+              className='bg-brand-secondary text-text-white'
               disabled={disabled}
               onClick={onToggle}
               icon={<CalendarIcon className='size-[2rem]' focusable='false' />}
@@ -90,7 +99,7 @@ export const EventDateField = ({
           <div
             ref={calendarRef}
             id={`${id}-calendar`}
-            className='absolute inset-x-0 top-full z-30 mt-[0.2rem] scroll-mb-[17rem]'
+            className='absolute inset-x-0 top-full z-30 mt-[0.2rem]'
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return;
               event.stopPropagation();

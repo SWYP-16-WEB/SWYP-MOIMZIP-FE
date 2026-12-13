@@ -1,5 +1,7 @@
+'use client';
+
 import Image from 'next/image';
-import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
+import type { ComponentPropsWithRef, CSSProperties, FocusEvent, ReactNode } from 'react';
 
 import envelopeBack from '@/shared/assets/envelop-back.svg';
 import envelopeFront from '@/shared/assets/envelop-front.svg';
@@ -23,6 +25,9 @@ type EnvelopeSize = 'large' | 'small';
  * - scrollablePaper: 스크롤할 때 내지가 무대 높이를 채우는 방식
  *   데스크톱처럼 화면이 시안보다 길면 내지가 위로 늘어나, 아이콘이 제목 아래에 붙고 봉투는 화면 아래에 남는다.
  * - coveredSpace: 내지 하단부터 봉투 앞면 상단까지의 높이. 스크롤할 때 마지막 내용이 앞면 위로 올라오도록 내지 끝에 둔다.
+ * - coveredScrollPadding: coveredSpace와 같은 높이를 스크롤 여백(scroll-padding)으로 둔다.
+ *   입력칸에 포커스하거나 scrollIntoView로 옮길 때 봉투 앞면 뒤가 아니라 앞면 위로 올라오게 한다.
+ *   (카카오톡 인앱 브라우저처럼 상·하단 바 때문에 화면이 짧으면 내지가 줄어 아래 입력칸이 앞면에 가려진다)
  */
 const ENVELOPE_SIZE_STYLES: Record<
   EnvelopeSize,
@@ -34,6 +39,7 @@ const ENVELOPE_SIZE_STYLES: Record<
     shrinkableStage: string;
     scrollablePaper: string;
     coveredSpace: string;
+    coveredScrollPadding: string;
   }
 > = {
   large: {
@@ -45,6 +51,7 @@ const ENVELOPE_SIZE_STYLES: Record<
     shrinkableStage: 'min-h-[78.026cqw] flex-1 basis-0 contain-size',
     scrollablePaper: 'grow',
     coveredSpace: 'h-[38.172cqw]',
+    coveredScrollPadding: 'scroll-pb-[38.172cqw]',
   },
   small: {
     envelope: 'bottom-[3.934cqw] w-[68.359cqw] -rotate-[7.21deg]',
@@ -55,6 +62,7 @@ const ENVELOPE_SIZE_STYLES: Record<
     shrinkableStage: 'shrink-0',
     scrollablePaper: '',
     coveredSpace: 'h-[21.709cqw]',
+    coveredScrollPadding: 'scroll-pb-[21.709cqw]',
   },
 };
 
@@ -84,6 +92,15 @@ const FRONT_BLUR_MASK_STYLE: CSSProperties = {
   maskSize: '100% 100%',
   maskRepeat: 'no-repeat',
   maskComposite: 'add',
+};
+
+/*
+ * 브라우저는 포커스한 입력칸이 스크롤 영역 안에 보이기만 하면 스크롤하지 않아, 봉투 앞면 뒤에 있는 입력칸은 그대로 가려진다.
+ * scroll-padding을 반영하는 scrollIntoView로 앞면 위까지 올린다. (이미 앞면 위에 있으면 움직이지 않는다)
+ */
+const revealFocusedField = (event: FocusEvent<HTMLDivElement>) => {
+  if (event.target === event.currentTarget) return;
+  event.target.scrollIntoView({ block: 'nearest' });
 };
 
 interface EnvelopeProps extends ComponentPropsWithRef<'div'> {
@@ -146,9 +163,10 @@ export const Envelope = ({
             'relative z-10 flex flex-col bg-brand-light text-bg-primary',
             scrollable ? 'overflow-y-auto overscroll-contain' : 'overflow-hidden',
             sizeStyles.paper,
-            scrollable ? sizeStyles.scrollablePaper : null,
+            scrollable ? cn(sizeStyles.scrollablePaper, sizeStyles.coveredScrollPadding) : null,
             paperClassName,
           )}
+          onFocus={scrollable ? revealFocusedField : undefined}
         >
           {children}
           {scrollable ? (

@@ -55,6 +55,7 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   (value.photoUrl === null || hasRemotePhotoUrl(value.photoUrl)) &&
   Array.isArray(value.checklistItems) &&
   value.checklistItems.every(hasChecklistItem) &&
+  (value.checklistInitialized === undefined || typeof value.checklistInitialized === 'boolean') &&
   (value.reminder === null || hasReminder(value.reminder));
 
 // 기존 ID를 우선 보존하고 충돌한 항목만 안정적인 새 키를 부여합니다.
@@ -90,6 +91,7 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   // OS 선택기의 임시 blob/data URL은 로그인 왕복 후 복원할 수 없습니다.
   photoUrl: hasRemotePhotoUrl(draft.photoUrl) ? draft.photoUrl : null,
   checklistItems: copyChecklistItems(draft.checklistItems),
+  checklistInitialized: draft.checklistInitialized ?? draft.checklistItems.length > 0,
   reminder: draft.reminder
     ? {
         reminderAt: draft.reminder.reminderAt,
@@ -113,6 +115,14 @@ export const mergeDraft = (
     merged.eventTime = time;
     merged.eventAt = getEventAt(date, time);
   }
+  // 행사 일시를 바꾸면 이전 일시를 기준으로 저장한 리마인드 예약을 비웁니다.
+  // 같은 갱신에서 새 예약을 명시한 경우에는 그 값을 보존합니다.
+  const eventAtChanged =
+    merged.eventAt !== draft.eventAt &&
+    (merged.eventAt === null ||
+      draft.eventAt === null ||
+      Date.parse(merged.eventAt) !== Date.parse(draft.eventAt));
+  if (eventAtChanged && patch.reminder === undefined) merged.reminder = null;
   return copyDraft(merged);
 };
 

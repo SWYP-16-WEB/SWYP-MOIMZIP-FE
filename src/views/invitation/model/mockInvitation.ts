@@ -4,7 +4,10 @@ import birthdayImage from '@/shared/assets/images/event-types/birthday.png';
 // API-06 연동 전 퍼블리싱용 목업입니다. 연동 시 이 파일을 지우고 초대장 조회 요청으로 바꿉니다.
 // `?mock=` 값을 쉼표로 이어 상태를 바꿔 봅니다. (예: /invitations/abc?mock=photo,edited,closed)
 
-export type InvitationResult = { status: 'ok'; invitation: GuestInvitation } | { status: 'error' };
+// 오류는 없는 초대장(404)과 보관 기한이 지난 초대장(410)을 나눕니다. 화면은 같고 GA4 view_status만 다릅니다.
+export type InvitationResult =
+  | { status: 'ok'; invitation: GuestInvitation }
+  | { status: 'error'; reason: 'not_found' | 'expired' };
 
 const MOCK_INVITATION: GuestInvitation = {
   eventType: 'BIRTHDAY',
@@ -22,7 +25,8 @@ const MOCK_INVITATION: GuestInvitation = {
 
 export const getMockInvitation = (mock: string | undefined): InvitationResult => {
   const flags = new Set(mock?.split(',') ?? []);
-  if (flags.has('notfound') || flags.has('expired')) return { status: 'error' };
+  if (flags.has('expired')) return { status: 'error', reason: 'expired' };
+  if (flags.has('notfound')) return { status: 'error', reason: 'not_found' };
 
   return {
     status: 'ok',

@@ -12,6 +12,7 @@ import { cn } from '@/shared/utils/cn';
 
 import type { InvitationResult } from '../model/mockInvitation';
 import { hasRsvpRecord, subscribeRsvpRecord } from '../model/rsvpRecord';
+import { useTrackInvitationView } from '../model/useTrackInvitationView';
 import { InvitationErrorView } from './InvitationErrorView';
 import { RsvpForm } from './RsvpForm';
 
@@ -37,6 +38,7 @@ export const InvitationView = ({ shareCode, result }: InvitationViewProps) => {
     () => hasRsvpRecord(shareCode),
     () => null,
   );
+  useTrackInvitationView(result, hasResponded);
 
   if (result.status === 'error') return <InvitationErrorView />;
 

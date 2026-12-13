@@ -1,27 +1,37 @@
 'use client';
 
-import { CameraIcon } from '@/shared/assets';
-import { BottomSheet, IconButton, TextButton } from '@/shared/ui';
+import { useId, useRef } from 'react';
+
+import { CameraIcon, PlusIcon, SmallXIcon } from '@/shared/assets';
+import { ActionMenu, IconButton } from '@/shared/ui';
 
 import { useEventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
-  savedPhotoUrl: string | null;
+  hasPhoto: boolean;
+  onSelect: (file: File) => void;
   disabled: boolean;
   onRemove: () => void;
 }
 
-export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPhotoActionProps) => {
+export const EventPhotoAction = ({
+  hasPhoto,
+  disabled,
+  onSelect,
+  onRemove,
+}: EventPhotoActionProps) => {
   const {
     inputRef,
-    photoUrl,
     menuOpen,
     closeMenu,
     openPicker,
     handlePhotoClick,
     handleSelect,
     handleRemove,
-  } = useEventPhoto(savedPhotoUrl, onRemove);
+  } = useEventPhoto(hasPhoto, onSelect, onRemove);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
   return (
     <>
       <input
@@ -36,23 +46,42 @@ export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPho
           event.currentTarget.value = '';
         }}
       />
-      <IconButton
-        aria-label={photoUrl ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
-        selected={Boolean(photoUrl)}
-        disabled={disabled}
-        onClick={handlePhotoClick}
-        icon={<CameraIcon className='size-[2rem]' focusable='false' />}
-      />
-      <BottomSheet open={menuOpen} onClose={closeMenu} title='대표 사진 관리'>
-        <div className='flex flex-col items-center gap-[1.6rem]'>
-          <TextButton type='button' onClick={openPicker}>
-            다른 사진으로 변경
-          </TextButton>
-          <TextButton type='button' onClick={handleRemove}>
-            첨부 사진 삭제
-          </TextButton>
-        </div>
-      </BottomSheet>
+      <span className='relative inline-flex'>
+        <IconButton
+          ref={triggerRef}
+          aria-label={hasPhoto ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
+          aria-haspopup={hasPhoto ? 'menu' : undefined}
+          aria-expanded={hasPhoto ? menuOpen : undefined}
+          aria-controls={menuOpen ? menuId : undefined}
+          selected={hasPhoto}
+          disabled={disabled}
+          onClick={handlePhotoClick}
+          icon={<CameraIcon className='size-[2rem]' focusable='false' />}
+        />
+        {/* 시안에서 메뉴는 제목 입력칸 바로 아래, 입력칸 오른쪽 끝에 맞춰 붙습니다. (LineInput 오른쪽 여백 1.1rem + 테두리 0.15rem, 아래 여백 0.15rem + 테두리 0.15rem) */}
+        <ActionMenu
+          id={menuId}
+          open={menuOpen}
+          onClose={closeMenu}
+          anchorRef={triggerRef}
+          aria-label='대표 사진 관리'
+          className='top-[calc(100%+0.3rem)] -right-[1.25rem]'
+          items={[
+            {
+              id: 'change',
+              label: '다른 사진으로 변경',
+              icon: <PlusIcon className='size-[2rem]' focusable='false' />,
+              onSelect: openPicker,
+            },
+            {
+              id: 'remove',
+              label: '첨부 사진 삭제',
+              icon: <SmallXIcon className='size-[2rem]' focusable='false' />,
+              onSelect: handleRemove,
+            },
+          ]}
+        />
+      </span>
     </>
   );
 };
