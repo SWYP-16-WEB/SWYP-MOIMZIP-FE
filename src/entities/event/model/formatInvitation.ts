@@ -40,5 +40,20 @@ export const formatEventAt = (eventAt: string) => {
   return `${parts.year}년 ${parts.month}월 ${parts.day}일 ${Number(parts.hour)}시${minute ? ` ${minute}분` : ''}`;
 };
 
+const eventDateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+// 예) 2027.01.01 (한국 시간 기준, 목록 카드용)
+export const formatEventDate = (eventAt: string) => {
+  const parts = Object.fromEntries(
+    eventDateFormatter.formatToParts(new Date(eventAt)).map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}.${parts.month}.${parts.day}`;
+};
+
 // 예) 참가비 20,000원
 export const formatFee = (fee: number) => `참가비 ${fee.toLocaleString('ko-KR')}원`;
