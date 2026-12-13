@@ -291,7 +291,7 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - [x] 응답 인터셉터: `CSRF_TOKEN_INVALID` 1회 재시도, 에러를 `ApiError`(`{ status, code, message, errors }`)로 정규화. CSRF 헤더는 값을 바꾸는 요청마다 쿠키에서 읽어 설정
 - [ ] Vercel 프로젝트 환경변수에 `BACKEND_URL` 추가
 - [ ] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
-- [ ] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)`
+- [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 요청 함수는 아직 목업)
 - [ ] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기
 - [ ] API-08·10 요청 함수·query 훅을 `entities/response/api`에 만들어 4-2 view에 연결하고 `mockRsvps.ts` 삭제
