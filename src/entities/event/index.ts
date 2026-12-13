@@ -1,4 +1,5 @@
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
+export type { EventDetail } from './model/eventDetail';
 export type { EventSummary } from './model/eventSummary';
 export { EVENT_STATUS_META } from './model/eventSummary';
 export type { EventType } from './model/eventType';
