@@ -8,7 +8,7 @@ export interface GaEventParams {
   click_create_event: { user_type: UserType };
   // 3-3 준비 옵션 선택 후 [다음] 클릭
   select_prep_option: { option_type: 'with_ai' | 'invite_only'; user_type: UserType };
-  // 1-5 로그인 성공 후 /login/callback 복귀
+  // 1-5 로그인 성공 후 /login/callback 복귀. 값은 entities/user의 LoginEntryPoint와 같습니다.
   complete_login: { entry_point: 'landing_1_1' | 'dashboard_4_2' | 'prep_3_3' };
   // 3-4 API-01 저장 성공(201) 후
   complete_event_creation: {

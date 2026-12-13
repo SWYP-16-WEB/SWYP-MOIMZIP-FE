@@ -275,11 +275,10 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 
 1. 1-5로 가기 직전에 진입 위치(`login_entry_point`)를 sessionStorage에 저장합니다. 1-1 유저 아이콘은 `landing_1_1`, 4-2 유저 아이콘은 `dashboard_4_2`, 3-3 [준비까지 한 번에]는 `prep_3_3`입니다(기능명세서·GA4 명세). 1-5의 [카카오 로그인]은 이 값을 덮어쓰지 않고 `window.location.href = '/api/v1/auth/login/kakao'`로 이동합니다. 저장·조회·삭제는 `entities/user`의 `loginEntryPoint`가 담당합니다.
 2. 서버가 카카오 로그인으로 보내고, 카카오가 서버 콜백으로 돌려보냅니다. (프론트는 관여하지 않음)
-3. 성공하면 프론트의 `/login/callback`으로 돌아옵니다. 콜백에서 me 캐시를 무효화해 API-12로 다시 확인하고, GA4 `complete_login`을 보낸 뒤 `login_entry_point`를 지웁니다. 그다음 이동합니다.
+3. 성공하면 프론트의 `/login/callback`으로 돌아옵니다. 콜백에서 me 캐시를 무효화해 API-12로 다시 확인하고, `login_entry_point`를 읽어 지운 뒤 GA4 `complete_login`을 보내고 이동합니다. (진입 위치가 없는 로그인은 보내지 않음)
    - 진입 위치가 `prep_3_3`이고 초안을 복원할 수 있으면 7-1로. 초안을 읽지 못하면 이동하지 않고 다시 불러오기를 안내합니다.
    - 그 외(`landing_1_1`·`dashboard_4_2`·진입 정보 없음)는 회원 홈(5-1)으로
    - 다시 확인한 결과가 비회원이면 `/login?error=KAKAO_AUTH_FAILED`로 보내 실패 토스트를 띄웁니다.
-   - GA4 `complete_login` 전송은 Phase 2에서 추가합니다.
 4. **실패·취소하면 별도 실패 화면 없이 `/login?error=KAKAO_AUTH_FAILED`로 돌아옵니다. (확정)** 1-5 화면이 `error` 쿼리를 보고 「로그인에 실패했어요. 다시 시도해 주세요.」 토스트를 띄웁니다.
 
 - 처음 로그인하면 서버가 가입까지 처리하며 `isNewUser` 같은 값은 주지 않습니다. 그래서 GA4 `is_new_user`는 MVP에서 보내지 않습니다.
@@ -327,13 +326,13 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
   - GA4 관리자에서 「개발자 트래픽」 데이터 필터를 활성화해야 debug_mode 데이터가 일반 보고서에서 빠집니다. (PM 설정)
 - 페이지 이동 page_view는 GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」으로 수집합니다. (기본 켜짐)
 
-| 이벤트                         | 연결 위치                                                                            | 상태                       |
-| ------------------------------ | ------------------------------------------------------------------------------------ | -------------------------- |
-| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                           | 연결                       |
-| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음 | 연결 (API-06 연동 전 목업) |
-| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                       | 연결 (API-07 연동 전 목업) |
-| `complete_login`               | `/login/callback`                                                                    | 콜백 머지 후 연결          |
-| 그 외(`select_prep_option` 등) | 타입만 정의                                                                          | 미연결                     |
+| 이벤트                         | 연결 위치                                                                                     | 상태                       |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------- |
+| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                    | 연결                       |
+| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음          | 연결 (API-06 연동 전 목업) |
+| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                                | 연결 (API-07 연동 전 목업) |
+| `complete_login`               | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음 | 연결                       |
+| 그 외(`select_prep_option` 등) | 타입만 정의                                                                                   | 미연결                     |
 
 ## 미정 사항
 
