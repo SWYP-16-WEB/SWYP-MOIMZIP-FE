@@ -313,6 +313,25 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 - `complete_event_creation`, `submit_rsvp`는 버튼 클릭이 아니라 **API 저장 성공 후**에 보냅니다.
 - 생성 단계가 URL로 나뉘어 있어(`/create/type` 등) 단계별 이탈률은 기본 page_view로 수집됩니다.
 
+### 구현 위치와 환경
+
+- 이벤트명·매개변수 타입과 전송 함수는 `shared/analytics`에 있습니다. 화면은 `trackEvent('이벤트명', { ... })`만 호출하며, 명세표에 없는 이벤트명·값은 타입 오류가 납니다.
+- 스크립트는 루트 레이아웃(`app/layout.tsx`)에서 불러옵니다. 초기화 코드(`gtag('config')`)는 화면의 이벤트 전송보다 먼저 실행되도록 `beforeInteractive`로 넣습니다.
+- 측정 ID 환경변수 `NEXT_PUBLIC_GA_MEASUREMENT_ID`는 Vercel **Production에만** 넣습니다. 비어 있으면 스크립트를 불러오지 않고 이벤트도 보내지 않습니다.
+- `debug_mode`
+  - Vercel Production 배포: 꺼짐. 주소에 `?ga_debug=1`을 붙이면 탭을 닫을 때까지(sessionStorage) 켜지고, `?ga_debug=0`으로 끕니다.
+  - Production이 아닌 배포(preview)·로컬: 측정 ID를 넣었다면 항상 켜짐. 배포 환경은 `next.config.ts`가 `VERCEL_ENV`를 `NEXT_PUBLIC_VERCEL_ENV`로 넘겨 판단합니다.
+  - GA4 관리자에서 「개발자 트래픽」 데이터 필터를 활성화해야 debug_mode 데이터가 일반 보고서에서 빠집니다. (PM 설정)
+- 페이지 이동 page_view는 GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」으로 수집합니다. (기본 켜짐)
+
+| 이벤트                         | 연결 위치                                                                            | 상태                       |
+| ------------------------------ | ------------------------------------------------------------------------------------ | -------------------------- |
+| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                           | 연결                       |
+| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음 | 연결 (API-06 연동 전 목업) |
+| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                       | 연결 (API-07 연동 전 목업) |
+| `complete_login`               | `/login/callback`                                                                    | 콜백 머지 후 연결          |
+| 그 외(`select_prep_option` 등) | 타입만 정의                                                                          | 미연결                     |
+
 ## 미정 사항
 
 | 항목                             | 영향                                                                                                                                                                                                                                                                                                            |
