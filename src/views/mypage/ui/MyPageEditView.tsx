@@ -11,6 +11,8 @@ import {
   HeaderLogo,
   InfoFieldInput,
   PageTitle,
+  Popup,
+  PopupButton,
 } from '@/shared/ui';
 
 import {
@@ -34,8 +36,18 @@ interface ProfileEditFormProps {
 
 const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
   const formId = useId();
-  const { values, invalidField, isPending, canSubmit, handleChange, handleSubmit, handleBack } =
-    useProfileEdit(user);
+  const {
+    values,
+    invalidField,
+    isPending,
+    canSubmit,
+    isLeaveConfirmOpen,
+    handleChange,
+    handleSubmit,
+    handleBack,
+    handleLeaveConfirm,
+    handleLeaveCancel,
+  } = useProfileEdit(user);
 
   return (
     <>
@@ -91,6 +103,18 @@ const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
           </FooterButton>
         </Footer>
       </main>
+      <Popup
+        open={isLeaveConfirmOpen}
+        onClose={handleLeaveCancel}
+        title='수정을 그만둘까요?'
+        description='지금 나가면 변경한 내용이 저장되지 않아요.'
+        actions={
+          <>
+            <PopupButton onClick={handleLeaveCancel}>계속 수정</PopupButton>
+            <PopupButton onClick={handleLeaveConfirm}>나가기</PopupButton>
+          </>
+        }
+      />
     </>
   );
 };

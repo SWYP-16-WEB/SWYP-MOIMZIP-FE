@@ -48,6 +48,16 @@ export const getProfileFormError = (
   return null;
 };
 
+// 저장했을 때 실제로 바뀌는 값이 있는지 봅니다. 앞뒤 공백만 바꾼 것은 바뀐 것으로 보지 않습니다.
+export const hasProfileChanges = (user: User, values: ProfileFormValues) => {
+  const request = createUpdateMeRequest(values);
+  return (
+    request.nickname !== user.nickname ||
+    request.email !== user.email ||
+    request.settlementInfo !== user.settlementInfo
+  );
+};
+
 // 이메일·정산정보를 비우면 null로 보내 서버에서 지웁니다.
 export const createUpdateMeRequest = (values: ProfileFormValues): UpdateMeRequest => ({
   nickname: values.nickname.trim(),
