@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { EventCard } from '@/entities/event';
+import { trackEvent } from '@/shared/analytics';
 import { NextIcon } from '@/shared/assets';
 import invitationImage from '@/shared/assets/images/invitation.svg';
 import { ROUTES } from '@/shared/config/routes';
@@ -42,7 +43,10 @@ export const MemberHomeView = () => {
         />
         <PrimaryButton
           size='small'
-          onClick={() => router.push(ROUTES.createType)}
+          onClick={() => {
+            trackEvent('click_create_event', { user_type: 'member' });
+            router.push(ROUTES.createType);
+          }}
           className='rounded-[2.4rem] px-[1.3rem] py-[1.1rem]'
         >
           새 이벤트 만들기

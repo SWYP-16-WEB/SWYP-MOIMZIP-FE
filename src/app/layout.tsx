@@ -2,7 +2,9 @@ import '@/styles/globals.css';
 
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 
+import { GA_MEASUREMENT_ID, GA_SCRIPT_URL, GTAG_INIT_SCRIPT } from '@/shared/analytics';
 import { ToastViewport } from '@/shared/ui';
 
 import { JotaiProvider } from './providers/JotaiProvider';
@@ -84,6 +86,18 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </QueryProvider>
           <ToastViewport />
         </JotaiProvider>
+        {/*
+          GA4: 측정 ID가 있는 배포(운영)에서만 불러옵니다. 초기화 코드는 화면의 이벤트 전송보다 먼저 실행되도록 beforeInteractive로 넣습니다.
+          페이지 이동은 App Router가 주소(history)를 바꿀 때 GA4 향상된 측정이 page_view로 수집합니다.
+        */}
+        {GA_MEASUREMENT_ID ? (
+          <>
+            <Script id='gtag-init' strategy='beforeInteractive'>
+              {GTAG_INIT_SCRIPT}
+            </Script>
+            <Script src={GA_SCRIPT_URL} strategy='afterInteractive' />
+          </>
+        ) : null}
       </body>
     </html>
   );
