@@ -261,6 +261,10 @@ export const SomeView = () => (
 
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
 
+- `Popup`은 `shared/ui/popup`의 화면 가운데 확인 팝업입니다. `open`·`onClose`로 제어하고 `title`·`description`(선택)·하단 버튼(`actions`)을 받습니다. 버튼은 같은 폴더의 `PopupButton`(2등분)을 넣고, 되돌릴 수 없는 동작은 `tone='danger'`로 표시합니다. 모달 열기·배경 클릭 닫기·스크롤 잠금은 `bottom-sheet` 폴더의 훅(`useModalDialog`·`useBackdropDismiss`·`useScrollLock`)을 같이 씁니다. 로그아웃·탈퇴처럼 문구와 요청이 정해진 팝업은 사용하는 화면·기능 슬라이스에서 조합합니다.
+
+- `ActionMenu`는 `shared/ui/action-menu`의 버튼 아래 동작 메뉴입니다. `open`·`onClose`·메뉴를 연 버튼(`anchorRef`)·항목(`items`: 문구·아이콘·`onSelect`)을 받습니다. 위치는 호출부가 `relative` 부모 안에서 `className`으로 정합니다. 열고 닫을 때 0.2초 동안 투명도·크기·위치가 바뀌고(동작 줄이기 설정 시 생략), 항목을 고르면 알아서 닫힙니다. 바깥 클릭·Tab·ESC로도 닫히고, 항목은 위아래 방향키로 옮깁니다(Tab으로는 들어가지 않음). 항목 선택·Tab·ESC로 닫으면 연 버튼으로 포커스를 돌려줍니다. (3-2 대표 사진 변경·삭제)
+
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 
 - `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
