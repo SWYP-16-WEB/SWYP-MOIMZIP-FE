@@ -11,7 +11,7 @@ const CONTENTS = [
   '과자, 젤리 등 간식',
 ];
 
-// 개발 환경에서만 ?checklist=empty|initial|error|recover|rate-limit|loading|save-error|ended|missing-item로 분기를 확인합니다.
+// 개발 환경에서만 ?checklist=empty|initial|error|recover|rate-limit|loading|save-error|ended|missing-item|validation-error로 분기를 확인합니다.
 export const getChecklistMockScenario = () =>
   process.env.NODE_ENV === 'development' && typeof window !== 'undefined'
     ? (new URLSearchParams(window.location.search).get('checklist') ?? 'ready')
@@ -29,7 +29,12 @@ export const createMockChecklistItems = (): ChecklistItem[] =>
 export class ChecklistMockError extends Error {
   constructor(
     public readonly code:
-      'AI_GENERATION_FAILED' | 'TOO_MANY_ATTEMPTS' | 'CHECKLIST_ITEM_NOT_FOUND' | 'EVENT_ENDED',
+      | 'AI_GENERATION_FAILED'
+      | 'TOO_MANY_ATTEMPTS'
+      | 'CHECKLIST_ITEM_NOT_FOUND'
+      | 'EVENT_ENDED'
+      | 'VALIDATION_FAILED',
+    public readonly errors: { field: string; message: string }[] = [],
   ) {
     super(code);
   }
@@ -50,3 +55,9 @@ export const waitForChecklistMock = async (key: string, generating: boolean) => 
 
 // 실제 서버 저장 대신 탭 내 메모리에 보관합니다. 이벤트별로 분리하며 API 응답에는 목업 제어값을 섞지 않습니다.
 export const checklistMockStore = new Map<string, ChecklistItem[]>();
+
+export const getMockChecklistItems = (eventId: string): ChecklistItem[] =>
+  checklistMockStore.get(eventId) ??
+  (['initial', 'empty', 'error', 'recover', 'rate-limit'].includes(getChecklistMockScenario())
+    ? []
+    : createMockChecklistItems());

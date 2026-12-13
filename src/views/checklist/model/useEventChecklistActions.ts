@@ -5,13 +5,18 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import {
   type ChecklistItem,
+  type ChecklistItemRequest,
   checklistQueryKey,
+  createChecklistItem,
+  deleteChecklistItem,
+  editChecklistItem,
   getEventChecklist,
   updateChecklistItem,
 } from '@/entities/event';
 import { useToast } from '@/shared/ui';
 
 import { createChecklistController } from './checklistController';
+import { getChecklistErrorCode } from './checklistErrors';
 
 // 같은 이벤트 화면이 재진입·중복 마운트되어도 저장 큐와 종료 상태를 공유합니다.
 // 배열 queryKey는 렌더마다 새 객체이므로, queryCache.build가 재사용하는 Query 인스턴스를 키로 씁니다.
@@ -25,9 +30,7 @@ const getController = (queryClient: QueryClient, eventId: string) => {
   const controller = createChecklistController({
     getItems: () => queryClient.getQueryData<ChecklistItem[]>(queryKey) ?? [],
     updateItems: (update) =>
-      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
-        items ? update(items) : items,
-      ),
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) => update(items ?? [])),
     saveItem: (itemId, isDone) => updateChecklistItem(eventId, itemId, { isDone }),
     loadItems: async () => (await getEventChecklist(eventId)).items,
   });
@@ -36,7 +39,7 @@ const getController = (queryClient: QueryClient, eventId: string) => {
 };
 const getServerReadOnly = () => false;
 
-export const useChecklistToggle = (eventId: string) => {
+export const useEventChecklistActions = (eventId: string) => {
   const queryClient = useQueryClient();
   const controller = useMemo(() => getController(queryClient, eventId), [queryClient, eventId]);
   const { showToast } = useToast();
@@ -52,5 +55,40 @@ export const useChecklistToggle = (eventId: string) => {
     void controller.toggle(itemId, isDone);
   };
 
-  return { handleToggle, isReadOnly };
+  const runItemAction = async (action: () => Promise<void>, itemId?: number) => {
+    try {
+      if (itemId !== undefined) await controller.waitForItem(itemId);
+      if (controller.getReadOnly()) return false;
+      await action();
+      return true;
+    } catch (error) {
+      // 입력 오류는 폼이 해당 필드에 연결합니다. 다른 오류 안내는 컨트롤러가 담당합니다.
+      if (getChecklistErrorCode(error) === 'VALIDATION_FAILED') throw error;
+      await controller.handleWriteError(error, itemId);
+      return false;
+    }
+  };
+  // 쓰기가 성공한 뒤에만 조회를 취소합니다. 실패했을 때 진행 중인 초기 조회는 유지합니다.
+  const cancelPreviousRead = () =>
+    queryClient.cancelQueries({ queryKey: checklistQueryKey(eventId), exact: true });
+  const handleCreateItem = (fields: ChecklistItemRequest) =>
+    runItemAction(async () => {
+      const item = await createChecklistItem(eventId, fields);
+      await cancelPreviousRead();
+      controller.upsertItem(item);
+    });
+  const handleUpdateItem = (key: string, fields: ChecklistItemRequest) =>
+    runItemAction(async () => {
+      const item = await editChecklistItem(eventId, Number(key), fields);
+      await cancelPreviousRead();
+      controller.upsertItem(item);
+    }, Number(key));
+  const handleDeleteItem = (key: string) =>
+    runItemAction(async () => {
+      await deleteChecklistItem(eventId, Number(key));
+      await cancelPreviousRead();
+      controller.removeItem(Number(key));
+    }, Number(key));
+
+  return { handleToggle, isReadOnly, handleCreateItem, handleUpdateItem, handleDeleteItem };
 };

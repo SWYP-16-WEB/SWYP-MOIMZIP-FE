@@ -1,6 +1,6 @@
 import type { ChecklistItem } from '@/entities/event';
 
-import { getChecklistErrorCode, getChecklistErrorMessage } from './checklistErrors';
+import { getChecklistErrorCode, getChecklistNotice } from './checklistErrors';
 
 type PendingToggle = { confirmed: ChecklistItem; desired: boolean; task?: Promise<void> };
 
@@ -27,7 +27,9 @@ export const createChecklistController = ({
   let refreshSequence = 0;
   let readOnly = false;
 
-  const notifyError = (message: string) => errorListeners.forEach((listener) => listener(message));
+  const notifyError = (message: string | null) => {
+    if (message) errorListeners.forEach((listener) => listener(message));
+  };
   const replaceItem = (updated: ChecklistItem) => {
     revisions.set(updated.itemId, ++revision);
     updateItems((items) => items.map((item) => (item.itemId === updated.itemId ? updated : item)));
@@ -51,11 +53,52 @@ export const createChecklistController = ({
               : latest && (revisions.get(item.itemId) ?? 0) > startedAt
                 ? latest
                 : item;
-          }),
+          })
+          // 조회를 시작한 뒤 새로 저장된 항목도 오래된 목록 때문에 사라지지 않게 합니다.
+          .concat(
+            current.filter(
+              (item) =>
+                !deleted.has(item.itemId) &&
+                (revisions.get(item.itemId) ?? 0) > startedAt &&
+                !items.some((loaded) => loaded.itemId === item.itemId),
+            ),
+          ),
       );
-    } catch {
-      notifyError('준비물 목록을 불러오지 못했어요. 다시 시도해 주세요.');
+    } catch (error) {
+      notifyError(getChecklistNotice(error));
     }
+  };
+
+  const upsertItem = (updated: ChecklistItem) => {
+    revisions.set(updated.itemId, ++revision);
+    deleted.delete(updated.itemId);
+    updateItems((items) =>
+      items.some((item) => item.itemId === updated.itemId)
+        ? items.map((item) => (item.itemId === updated.itemId ? updated : item))
+        : [...items, updated],
+    );
+  };
+  const removeItem = (itemId: number) => {
+    pending.delete(itemId);
+    deleted.add(itemId);
+    revisions.set(itemId, ++revision);
+    updateItems((items) => items.filter((item) => item.itemId !== itemId));
+  };
+  const handleWriteError = async (error: unknown, itemId?: number) => {
+    const code = getChecklistErrorCode(error);
+    if (code === 'EVENT_ENDED' && !readOnly) {
+      readOnly = true;
+      pending.forEach((queued) => replaceItem(queued.confirmed));
+      stateListeners.forEach((listener) => listener());
+    }
+    notifyError(getChecklistNotice(error));
+    if (code === 'CHECKLIST_ITEM_NOT_FOUND' && itemId !== undefined) {
+      removeItem(itemId);
+      await refreshItems();
+    }
+  };
+  const waitForItem = async (itemId: number) => {
+    await pending.get(itemId)?.task;
   };
 
   const saveNext = async (itemId: number, entry: PendingToggle): Promise<void> => {
@@ -66,21 +109,8 @@ export const createChecklistController = ({
       replaceItem({ ...updated, isDone: readOnly ? updated.isDone : entry.desired });
     } catch (error) {
       const code = getChecklistErrorCode(error);
-      if (code === 'EVENT_ENDED' && !readOnly) {
-        readOnly = true;
-        pending.forEach((queued) => replaceItem(queued.confirmed));
-        stateListeners.forEach((listener) => listener());
-      }
-      notifyError(getChecklistErrorMessage(error));
-      if (code === 'CHECKLIST_ITEM_NOT_FOUND') {
-        pending.delete(itemId);
-        deleted.add(itemId);
-        revisions.set(itemId, ++revision);
-        updateItems((items) => items.filter((item) => item.itemId !== itemId));
-        // 조회만 실행합니다. 빈 목록을 AI 재생성으로 연결하지 않습니다.
-        await refreshItems();
-        return;
-      }
+      await handleWriteError(error, itemId);
+      if (code === 'CHECKLIST_ITEM_NOT_FOUND') return;
       if (entry.desired === requested || readOnly) {
         replaceItem(entry.confirmed);
         pending.delete(itemId);
@@ -126,5 +156,14 @@ export const createChecklistController = ({
   };
   const getReadOnly = () => readOnly;
 
-  return { toggle, subscribe, subscribeErrors, getReadOnly };
+  return {
+    toggle,
+    subscribe,
+    subscribeErrors,
+    getReadOnly,
+    upsertItem,
+    removeItem,
+    handleWriteError,
+    waitForItem,
+  };
 };

@@ -1,10 +1,8 @@
 import { Checkbox } from '@/shared/ui';
 
-export interface ChecklistRow {
-  key: string;
-  content: string;
-  isDone: boolean;
-}
+import type { ChecklistEditorItem } from '../model/useChecklistItemEditor';
+
+export type ChecklistRow = ChecklistEditorItem;
 
 interface ChecklistListProps {
   items: ChecklistRow[];
