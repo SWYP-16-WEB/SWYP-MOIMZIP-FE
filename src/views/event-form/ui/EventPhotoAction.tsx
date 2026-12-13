@@ -6,22 +6,27 @@ import { BottomSheet, IconButton, TextButton } from '@/shared/ui';
 import { useEventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
-  savedPhotoUrl: string | null;
+  hasPhoto: boolean;
+  onSelect: (file: File) => void;
   disabled: boolean;
   onRemove: () => void;
 }
 
-export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPhotoActionProps) => {
+export const EventPhotoAction = ({
+  hasPhoto,
+  disabled,
+  onSelect,
+  onRemove,
+}: EventPhotoActionProps) => {
   const {
     inputRef,
-    photoUrl,
     menuOpen,
     closeMenu,
     openPicker,
     handlePhotoClick,
     handleSelect,
     handleRemove,
-  } = useEventPhoto(savedPhotoUrl, onRemove);
+  } = useEventPhoto(hasPhoto, onSelect, onRemove);
   return (
     <>
       <input
@@ -37,8 +42,8 @@ export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPho
         }}
       />
       <IconButton
-        aria-label={photoUrl ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
-        selected={Boolean(photoUrl)}
+        aria-label={hasPhoto ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
+        selected={hasPhoto}
         disabled={disabled}
         onClick={handlePhotoClick}
         icon={<CameraIcon className='size-[2rem]' focusable='false' />}
