@@ -87,6 +87,7 @@ export const EventDateField = ({
             <IconButton
               aria-label={`${label} 캘린더 ${open ? '닫기' : '열기'}`}
               selected={Boolean(value) || open}
+              className='bg-brand-secondary text-text-white'
               disabled={disabled}
               onClick={onToggle}
               icon={<CalendarIcon className='size-[2rem]' focusable='false' />}

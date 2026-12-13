@@ -41,7 +41,8 @@ export const useEventPhoto = (
       setMenuOpen(false);
       inputRef.current?.click();
     },
-    handlePhotoClick: () => (hasPhoto ? setMenuOpen(true) : inputRef.current?.click()),
+    handlePhotoClick: () =>
+      hasPhoto ? setMenuOpen((current) => !current) : inputRef.current?.click(),
     handleSelect,
     handleRemove,
   };
