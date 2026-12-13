@@ -8,22 +8,27 @@ import { ActionMenu, IconButton } from '@/shared/ui';
 import { useEventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
-  savedPhotoUrl: string | null;
+  hasPhoto: boolean;
+  onSelect: (file: File) => void;
   disabled: boolean;
   onRemove: () => void;
 }
 
-export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPhotoActionProps) => {
+export const EventPhotoAction = ({
+  hasPhoto,
+  disabled,
+  onSelect,
+  onRemove,
+}: EventPhotoActionProps) => {
   const {
     inputRef,
-    photoUrl,
     menuOpen,
     closeMenu,
     openPicker,
     handlePhotoClick,
     handleSelect,
     handleRemove,
-  } = useEventPhoto(savedPhotoUrl, onRemove);
+  } = useEventPhoto(hasPhoto, onSelect, onRemove);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
@@ -44,11 +49,11 @@ export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPho
       <span className='relative inline-flex'>
         <IconButton
           ref={triggerRef}
-          aria-label={photoUrl ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
-          aria-haspopup={photoUrl ? 'menu' : undefined}
-          aria-expanded={photoUrl ? menuOpen : undefined}
+          aria-label={hasPhoto ? '첨부 사진 변경 또는 삭제' : '대표 사진 첨부'}
+          aria-haspopup={hasPhoto ? 'menu' : undefined}
+          aria-expanded={hasPhoto ? menuOpen : undefined}
           aria-controls={menuOpen ? menuId : undefined}
-          selected={Boolean(photoUrl)}
+          selected={hasPhoto}
           disabled={disabled}
           onClick={handlePhotoClick}
           icon={<CameraIcon className='size-[2rem]' focusable='false' />}

@@ -24,6 +24,7 @@ import { EventFormField } from './EventFormField';
 interface EventFormProps {
   mode: 'create' | 'edit';
   values: EventFormValues;
+  originalValues?: EventFormValues;
   eventType: EventType | null;
   disabled?: boolean;
   photoAction: ReactNode;
@@ -35,6 +36,7 @@ interface EventFormProps {
 export const EventForm = ({
   mode,
   values,
+  originalValues,
   eventType,
   disabled = false,
   photoAction,
@@ -47,7 +49,11 @@ export const EventForm = ({
   const [touched, setTouched] = useState<Partial<Record<keyof EventFormValues, boolean>>>({});
   const { now, refreshNow } = useEventFormClock();
   const today = now ? getToday(now) : '';
-  const errors = getEventFormErrors(values, now ?? new Date(0));
+  const errors = getEventFormErrors(
+    values,
+    now ?? new Date(0),
+    mode === 'edit' ? originalValues : undefined,
+  );
   const canSubmit = !disabled && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
@@ -55,11 +61,14 @@ export const EventForm = ({
     touched[field] || ((field === 'date' || field === 'rsvpDeadline') && values[field])
       ? errors[field]
       : undefined;
+  // 수정 모드에는 명세에 없는 인라인 문구를 새로 노출하지 않습니다.
+  const fieldMessage = (field: keyof EventFormValues) =>
+    mode === 'create' ? fieldError(field) : undefined;
   const inputProps = (field: keyof EventFormValues) => ({
     id: fieldId(field),
     disabled,
     invalid: Boolean(fieldError(field)),
-    'aria-describedby': fieldError(field) ? `${fieldId(field)}-error` : undefined,
+    'aria-describedby': fieldMessage(field) ? `${fieldId(field)}-error` : undefined,
     onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
   });
 
@@ -94,7 +103,11 @@ export const EventForm = ({
               )}
               onSubmit={(event) => {
                 event.preventDefault();
-                const currentErrors = getEventFormErrors(values, refreshNow());
+                const currentErrors = getEventFormErrors(
+                  values,
+                  refreshNow(),
+                  mode === 'edit' ? originalValues : undefined,
+                );
                 if (Object.values(currentErrors).some(Boolean)) {
                   setTouched(
                     Object.fromEntries(Object.keys(currentErrors).map((field) => [field, true])),
@@ -108,7 +121,7 @@ export const EventForm = ({
                 id={fieldId('title')}
                 label='제목'
                 required
-                error={fieldError('title')}
+                error={fieldMessage('title')}
               >
                 <LineInput
                   {...inputProps('title')}
@@ -130,7 +143,8 @@ export const EventForm = ({
                 minDate={today}
                 disabled={disabled || !now}
                 open={calendar === 'date'}
-                error={fieldError('date')}
+                invalid={Boolean(fieldError('date'))}
+                error={fieldMessage('date')}
                 onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
                 onChange={(date) => {
                   onChange({
@@ -142,12 +156,16 @@ export const EventForm = ({
                   setCalendar(null);
                 }}
               />
-              <EventFormField id={fieldId('time')} label='시간' required error={fieldError('time')}>
+              <EventFormField
+                id={fieldId('time')}
+                label='시간'
+                required
+                error={fieldMessage('time')}
+              >
                 <LineInput
                   {...inputProps('time')}
                   required
                   value={values.time}
-                  maxLength={16}
                   placeholder='예) 18시 30분'
                   inputMode='text'
                   autoComplete='off'
@@ -159,7 +177,7 @@ export const EventForm = ({
                 id={fieldId('place')}
                 label='장소'
                 required
-                error={fieldError('place')}
+                error={fieldMessage('place')}
               >
                 <LineInput
                   {...inputProps('place')}
@@ -171,7 +189,7 @@ export const EventForm = ({
                   onChange={(event) => onChange({ place: event.target.value })}
                 />
               </EventFormField>
-              <EventFormField id={fieldId('fee')} label='참가비' error={fieldError('fee')}>
+              <EventFormField id={fieldId('fee')} label='참가비' error={fieldMessage('fee')}>
                 <LineInput
                   {...inputProps('fee')}
                   value={values.fee}
@@ -187,7 +205,7 @@ export const EventForm = ({
               <EventFormField
                 id={fieldId('settlementInfo')}
                 label='정산 정보'
-                error={fieldError('settlementInfo')}
+                error={fieldMessage('settlementInfo')}
               >
                 <LineInput
                   {...inputProps('settlementInfo')}
@@ -207,7 +225,8 @@ export const EventForm = ({
                 maxDate={values.date ?? undefined}
                 disabled={disabled || !now || Boolean(errors.date)}
                 open={calendar === 'rsvpDeadline'}
-                error={fieldError('rsvpDeadline')}
+                invalid={Boolean(fieldError('rsvpDeadline'))}
+                error={fieldMessage('rsvpDeadline')}
                 onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
                 onChange={(rsvpDeadline) => {
                   onChange({ rsvpDeadline });
