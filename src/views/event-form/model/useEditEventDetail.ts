@@ -11,14 +11,14 @@ import { useToast } from '@/shared/ui';
 import { getEditEventFailure } from './editEventForm';
 import { useEventFormClock } from './useEventFormClock';
 
-export const useEditEventDetail = (eventId: string, variant: string) => {
+export const useEditEventDetail = (eventId: string) => {
   const router = useRouter();
   const { showToast } = useToast();
   const handled = useRef(false);
   const { now } = useEventFormClock();
   const query = useQuery({
-    queryKey: eventDetailQueryKey(eventId, variant),
-    queryFn: () => getEventDetail(eventId, variant),
+    queryKey: eventDetailQueryKey(eventId),
+    queryFn: () => getEventDetail(eventId),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -33,5 +33,11 @@ export const useEditEventDetail = (eventId: string, variant: string) => {
     if (message) showToast(message);
     router.replace(destination === 'event' ? ROUTES.event(eventId) : ROUTES.memberHome);
   }, [destination, eventId, message, router, showToast]);
-  return { ...query, leaving: Boolean(destination) };
+  return {
+    data: query.data,
+    isError: query.isError,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+    leaving: Boolean(destination),
+  };
 };

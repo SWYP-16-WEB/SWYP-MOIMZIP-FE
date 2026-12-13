@@ -17,6 +17,9 @@ export type UpdateEventRequest = Pick<
   'title' | 'eventAt' | 'place' | 'rsvpDeadline' | 'settlementInfo' | 'fee' | 'photoKey'
 >;
 
+export const getKstDate = (now = new Date()) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
+
 // 행사 시작 후에도 당일에는 수정할 수 있고 KST 다음 날부터 종료됩니다.
 export const hasEventEnded = (eventAt: string, now = new Date()) =>
-  eventAt.slice(0, 10) < new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
+  eventAt.slice(0, 10) < getKstDate(now);

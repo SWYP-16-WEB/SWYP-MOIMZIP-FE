@@ -2,7 +2,7 @@ const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
 export const getPhotoError = ({ name, type, size }: Pick<File, 'name' | 'type' | 'size'>) => {
-  return !/\.(jpe?g|png|webp)$/i.test(name) ||
+  return /\.(heic|heif)$/i.test(name) ||
     !PHOTO_TYPES.has(type) ||
     size === 0 ||
     size > MAX_PHOTO_SIZE

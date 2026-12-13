@@ -2,13 +2,14 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import {
   type EventDetail,
   eventDetailQueryKey,
   updateEvent,
   type UpdateEventRequest,
+  uploadEventPhoto,
 } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
@@ -16,7 +17,7 @@ import { useToast } from '@/shared/ui';
 import { getEditEventFailure, getEditFormValues, getUpdateEventRequest } from './editEventForm';
 import { type EventFormValues, getEventFormErrors } from './eventForm';
 
-export const useEditEvent = (event: EventDetail, variant: string) => {
+export const useEditEvent = (event: EventDetail) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -25,60 +26,71 @@ export const useEditEvent = (event: EventDetail, variant: string) => {
   const originalValues = getEditFormValues(original);
   const [values, setValues] = useState(originalValues);
   const [photo, setPhoto] = useState<File | 'keep' | 'remove'>('keep');
-  const submitting = useRef(false);
-  const active = useRef(false);
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, []);
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const eventId = String(original.eventId);
-  const handleBack = () => router.replace(ROUTES.event(eventId));
+  const hasChanges =
+    photo !== 'keep' ||
+    Object.keys(originalValues).some(
+      (key) =>
+        values[key as keyof EventFormValues] !== originalValues[key as keyof EventFormValues],
+    );
+  const hasPhoto = photo === 'keep' ? Boolean(original.photoUrl) : photo !== 'remove';
+  const leave = () => router.replace(ROUTES.event(eventId));
+  const handleBack = () => (hasChanges ? setLeaveOpen(true) : leave());
+  const handleCancelLeave = () => setLeaveOpen(false);
+  const handleConfirmLeave = () => {
+    setLeaveOpen(false);
+    leave();
+  };
+  const handleChange = (patch: Partial<EventFormValues>) =>
+    setValues((current) => ({ ...current, ...patch }));
+  const handleSelectPhoto = (file: File) => setPhoto(file);
+  const handleRemovePhoto = () => setPhoto('remove');
   // 조회가 다시 실행되어도 저장되지 않도록 API-05는 별도 mutation으로 실행합니다.
   const mutation = useMutation({
-    mutationKey: [...eventDetailQueryKey(eventId, variant), 'update'],
+    mutationKey: [...eventDetailQueryKey(eventId), 'update'],
     mutationFn: ({ request, file }: { request: UpdateEventRequest; file: File | null }) =>
-      updateEvent(eventId, request, file, variant),
+      file
+        ? uploadEventPhoto(file).then(({ photoKey }) =>
+            updateEvent(eventId, { ...request, photoKey }),
+          )
+        : updateEvent(eventId, request),
     retry: false,
     onSuccess: (updated) => {
       // 상세 응답은 즉시 갱신하고 목록 등 다른 이벤트 캐시는 다음 조회 때 갱신합니다.
       void queryClient.invalidateQueries({ queryKey: ['events'], refetchType: 'none' });
-      queryClient.setQueryData(eventDetailQueryKey(eventId, variant), updated);
-      if (!active.current) return;
-      router.replace(ROUTES.event(eventId));
-      if (Date.parse(original.eventAt) !== Date.parse(updated.eventAt)) {
-        showToast(
-          '행사 일정이 변경되었어요. 기존 리마인드 예약이 있었다면 초기화되었으니 다시 확인해 주세요.',
-        );
-      }
-    },
-    onError: (error) => {
-      if (!active.current) return;
-      const failure = getEditEventFailure(error);
-      if (failure) {
-        if (failure.message) showToast(failure.message);
-        router.replace(failure.destination === 'event' ? ROUTES.event(eventId) : ROUTES.memberHome);
-      }
-      // 명세에 확정 문구가 없는 오류에는 입력을 보존하고 [다음]으로 재시도합니다.
+      queryClient.setQueryData(eventDetailQueryKey(eventId), updated);
     },
   });
-  const handleSubmit = async () => {
+  const handleSaveSuccess = (updated: EventDetail) => {
+    leave();
+    if (Date.parse(original.eventAt) !== Date.parse(updated.eventAt)) {
+      showToast(
+        '행사 일정이 변경되었어요. 기존 리마인드 예약이 있었다면 초기화되었으니 다시 확인해 주세요.',
+      );
+    }
+  };
+  const handleSaveError = (error: unknown) => {
+    const failure = getEditEventFailure(error);
+    if (failure) {
+      if (failure.message) showToast(failure.message);
+      router.replace(failure.destination === 'event' ? ROUTES.event(eventId) : ROUTES.memberHome);
+      return;
+    }
+    showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  };
+  const handleSubmit = () => {
     if (
-      submitting.current ||
+      mutation.isPending ||
       Object.values(getEventFormErrors(values, new Date(), originalValues)).some(Boolean)
     )
       return;
     const request = getUpdateEventRequest(values, original, photo === 'remove');
     if (!request) return;
-    submitting.current = true;
-    try {
-      await mutation.mutateAsync({ request, file: typeof photo === 'string' ? null : photo });
-    } catch {
-      // 오류별 이동·안내는 mutation의 onError가 담당합니다.
-    } finally {
-      submitting.current = false;
-    }
+    mutation.mutate(
+      { request, file: typeof photo === 'string' ? null : photo },
+      { onSuccess: handleSaveSuccess, onError: handleSaveError },
+    );
   };
   return {
     values,
@@ -86,10 +98,12 @@ export const useEditEvent = (event: EventDetail, variant: string) => {
     saving: mutation.isPending,
     handleBack,
     handleSubmit,
-    handleChange: (patch: Partial<EventFormValues>) =>
-      setValues((current) => ({ ...current, ...patch })),
-    hasPhoto: photo === 'keep' ? Boolean(original.photoUrl) : photo !== 'remove',
-    handleSelectPhoto: (file: File) => setPhoto(file),
-    handleRemovePhoto: () => setPhoto('remove'),
+    handleChange,
+    hasPhoto,
+    handleSelectPhoto,
+    handleRemovePhoto,
+    leaveOpen,
+    handleCancelLeave,
+    handleConfirmLeave,
   };
 };

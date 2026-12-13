@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import type { EventDetail } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
-import { Header, HeaderBackButton, IconButton, PageTitle } from '@/shared/ui';
+import { Header, HeaderBackButton, IconButton, PageTitle, Popup, PopupButton } from '@/shared/ui';
 
 import { useEditEvent } from '../model/useEditEvent';
 import { useEditEventDetail } from '../model/useEditEventDetail';
@@ -13,30 +13,47 @@ import { EventPhotoAction } from './EventPhotoAction';
 
 interface EditEventFormProps {
   event: EventDetail;
-  variant: string;
 }
 
-const EditEventForm = ({ event, variant }: EditEventFormProps) => {
-  const form = useEditEvent(event, variant);
+const EditEventForm = ({ event }: EditEventFormProps) => {
+  const form = useEditEvent(event);
   return (
-    <EventForm
-      mode='edit'
-      values={form.values}
-      originalValues={form.originalValues}
-      eventType={event.eventType}
-      disabled={form.saving}
-      onChange={form.handleChange}
-      onBack={form.handleBack}
-      onSubmit={form.handleSubmit}
-      photoAction={
-        <EventPhotoAction
-          hasPhoto={form.hasPhoto}
-          disabled={form.saving}
-          onSelect={form.handleSelectPhoto}
-          onRemove={form.handleRemovePhoto}
-        />
-      }
-    />
+    <>
+      <EventForm
+        mode='edit'
+        values={form.values}
+        originalValues={form.originalValues}
+        eventType={event.eventType}
+        disabled={form.saving}
+        onChange={form.handleChange}
+        onBack={form.handleBack}
+        onSubmit={form.handleSubmit}
+        photoAction={
+          <EventPhotoAction
+            hasPhoto={form.hasPhoto}
+            disabled={form.saving}
+            onSelect={form.handleSelectPhoto}
+            onRemove={form.handleRemovePhoto}
+          />
+        }
+      />
+      <Popup
+        open={form.leaveOpen}
+        onClose={form.handleCancelLeave}
+        title='수정을 그만둘까요?'
+        description='지금 나가면 변경한 내용이 저장되지 않아요.'
+        actions={
+          <>
+            <PopupButton type='button' onClick={form.handleCancelLeave}>
+              계속 수정
+            </PopupButton>
+            <PopupButton type='button' onClick={form.handleConfirmLeave}>
+              나가기
+            </PopupButton>
+          </>
+        }
+      />
+    </>
   );
 };
 
@@ -46,16 +63,14 @@ interface EditEventInfoProps {
 
 export const EditEventInfo = ({ eventId }: EditEventInfoProps) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const variant = process.env.NODE_ENV === 'development' ? (searchParams.get('edit') ?? '') : '';
-  const query = useEditEventDetail(eventId, variant);
-  if (query.data && !query.leaving)
-    return <EditEventForm key={`${eventId}:${variant}`} event={query.data} variant={variant} />;
+  const query = useEditEventDetail(eventId);
+  if (query.data && !query.leaving) return <EditEventForm key={eventId} event={query.data} />;
   return (
     <>
       <Header left={<HeaderBackButton onClick={() => router.replace(ROUTES.event(eventId))} />} />
       <main className='flex flex-1 flex-col' aria-busy={query.isFetching}>
         <PageTitle>초대장 수정하기</PageTitle>
+        {/* TODO: 기획·디자인 확정 후 로딩 안내와 조회 실패 문구·텍스트 재시도 버튼을 API 연동 시 적용합니다. */}
         <div className='flex flex-1 items-center justify-center'>
           {query.isError && !query.leaving ? (
             <IconButton
