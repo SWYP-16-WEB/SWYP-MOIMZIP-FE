@@ -10,8 +10,9 @@ export const useBottomSheet = (
   open: boolean,
   onClose: () => void,
   initialFocusRef?: RefObject<HTMLElement | null>,
+  dismissible = true,
 ) => {
-  const { dialogRef, active } = useModalDialog({ open, onClose, initialFocusRef });
+  const { dialogRef, active } = useModalDialog({ open, onClose, initialFocusRef, dismissible });
   useScrollLock(active);
   useVisualViewportVars(dialogRef, active);
   return dialogRef;

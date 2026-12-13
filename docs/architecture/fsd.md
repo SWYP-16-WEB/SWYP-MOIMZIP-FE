@@ -71,6 +71,7 @@ entities/event/
 | 레이어     | 슬라이스(예정)     | 담당                                                                                                                                                                                                                                        | 사용 화면                                   |
 | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `views`    | `create-event`     | 유형 선택(`EventTypeView`)·준비 옵션(`CreateOptionView`) 화면과 내부 카드                                                                                                                                                                   | 3-1, 3-3                                    |
+| `views`    | `checklist`        | 생성·기존 이벤트의 체크리스트 화면과 항목 편집 시트. 생성 중에는 draft, 생성 후에는 이벤트 API·목록 캐시를 갱신                                                                                                                             | 7-1 ~ 7-3                                   |
 | `views`    | `event-form`       | 생성·수정 공용 기본 정보 폼(`EventForm`), 생성 draft 연결(`CreateEventInfo`), 날짜·사진 입력 UI                                                                                                                                             | 3-2                                         |
 | `views`    | `reminder`         | 리마인드 공용 폼·일시 검증. 생성 중 draft 저장, 생성 후 회원·라이트 호스트 API 형태의 목업 저장                                                                                                                                             | 2-3                                         |
 | `views`    | `landing`          | 1-1 메인 랜딩 화면과 비회원 관리 코드 입력 폼(`HostCodeForm`)                                                                                                                                                                               | 1-1                                         |
@@ -78,13 +79,15 @@ entities/event/
 | `views`    | `login-callback`   | 로그인 콜백 화면. 회원 확인 후 3-3 진입점의 draft 복원·체크리스트 복귀 연결 (인증 요청은 후속 작업)                                                                                                                                         | 1-5                                         |
 | `views`    | `invitation-done`  | 2-2 응답 완료 화면 (`ResultMessage` + 체크 애니메이션, [완료]는 권한별 홈)                                                                                                                                                                  | 2-2                                         |
 | `views`    | `rsvp-dashboard`   | 4-2 참석자 대시보드. 회원(`EventRsvpsView`, API-08)·라이트 호스트(`HostRsvpsView`, API-10) 두 route가 같은 화면 UI(`RsvpDashboard`)를 씁니다. 연동 시 각 view에 데이터 훅을 연결합니다.                                                     | 4-2                                         |
+| `views`    | `create-share`     | 4-1 링크 공유. 생성 결과·초안과 공용 봉투·카드를 조합하고 관리 코드 노출·결과 정리·권한별 완료 이동을 담당                                                                                                                                  | 4-1                                         |
 | `views`    | `create-preview`   | 3-4 초대장 최종 미리보기, 리마인드 진입, 목업 완성 결과 저장·공유 화면 이동                                                                                                                                                                 | 3-4                                         |
+| `views`    | `event-detail`     | 6-1 나의 초대장(진행 중인 이벤트 상세). 공용 작은 봉투·카드·링크 칸 조합, 수정·참석 현황·체크리스트·완료 이동. 링크 복사·공유는 `features/share-invitation` 사용, API-09 연동 전에는 목업(`?mock=nophoto`)                                  | 6-1                                         |
 | `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`)                             | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
 | `entities` | `response`         | 참석 응답 타입(API-08·10 응답 기준, 현재 목데이터 `MOCK_EVENT_RSVPS`), 참석 상태 표시값(`ATTENDANCE_META`), 리마인드 버튼 분기(`getReminderAction`), 참석 상태 뱃지(`AttendanceBadge`), 응답자 카드(`RsvpCard`), 집계 카드(`RsvpCountCard`) | 2-1, 4-2                                    |
 | `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12, 현재 목업), 권한별 홈 경로 `getHomePath`(구현)                                                                                                                                         | 1-1, 3-3, 4-1, 5-x                          |
 | `features` | `auth`             | 카카오 로그인(버튼 `KakaoLoginButton`, 브라우저 이동 `startKakaoLogin` 구현), 회원 전용 가드 `MemberGuard`(구현), 로그아웃, 로그인 결과 처리                                                                                                | 1-5, 3-3, 5-3                               |
 | `features` | `create-event`     | 생성 플로우 임시 데이터 (유형 → 기본 정보 → 체크리스트 → 미리보기 → 리마인드)                                                                                                                                                               | 3-1 ~ 3-4, 7-1, 2-3                         |
-| `features` | `share-invitation` | 공유 URL 복사, 카카오톡 공유                                                                                                                                                                                                                | 4-1, 6-1                                    |
+| `features` | `share-invitation` | 공개 초대장 링크·관리 코드 복사, 브라우저 공유와 미지원 시 링크 복사, 중복 실행 방지·결과 토스트. 카카오 SDK·GA4는 후속 연동                                                                                                                | 4-1, 6-1                                    |
 
 - 진행 중인 이벤트 상세(1-4)와 초대장 수정(6-1)은 디자인 시안에서 하나의 화면으로 통합되었습니다. 접속자 권한(주최자/참여자)에 따라 하단 버튼을 분기하는 `views` 슬라이스 하나로 구현합니다. 완료된 이벤트(1-3)는 별도 슬라이스로 둡니다.
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
@@ -236,6 +239,10 @@ export const SomeView = () => (
 
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
 
+- `Popup`은 `shared/ui/popup`의 화면 가운데 확인 팝업입니다. `open`·`onClose`로 제어하고 `title`·`description`(선택)·하단 버튼(`actions`)을 받습니다. 버튼은 같은 폴더의 `PopupButton`(2등분)을 넣고, 되돌릴 수 없는 동작은 `tone='danger'`로 표시합니다. 모달 열기·배경 클릭 닫기·스크롤 잠금은 `bottom-sheet` 폴더의 훅(`useModalDialog`·`useBackdropDismiss`·`useScrollLock`)을 같이 씁니다. 로그아웃·탈퇴처럼 문구와 요청이 정해진 팝업은 사용하는 화면·기능 슬라이스에서 조합합니다.
+
+- `ActionMenu`는 `shared/ui/action-menu`의 버튼 아래 동작 메뉴입니다. `open`·`onClose`·메뉴를 연 버튼(`anchorRef`)·항목(`items`: 문구·아이콘·`onSelect`)을 받습니다. 위치는 호출부가 `relative` 부모 안에서 `className`으로 정합니다. 열고 닫을 때 0.2초 동안 투명도·크기·위치가 바뀌고(동작 줄이기 설정 시 생략), 항목을 고르면 알아서 닫힙니다. 바깥 클릭·Tab·ESC로도 닫히고, 항목은 위아래 방향키로 옮깁니다(Tab으로는 들어가지 않음). 항목 선택·Tab·ESC로 닫으면 연 버튼으로 포커스를 돌려줍니다. (3-2 대표 사진 변경·삭제)
+
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 
 - `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
@@ -269,8 +276,19 @@ export const SomeView = () => (
 
 레이어를 모두 추가하면 의존 방향은 `app → views → widgets → features → entities → shared`가 됩니다.
 
+### 생성 후 링크 공유 (4-1)
+
+- `/create/share`의 화면은 `views/create-share`에 둡니다. 헤더·로고 없이 공용 `PageTitle`, 작은 `Envelope`·`InvitationCard`, `CopyField`, 하단 버튼을 조합합니다. 비회원 관리 코드 영역은 이 화면 전용 조합 UI입니다.
+- 생성 결과의 `eventId`·`shareCode`·`hostCode`와 sessionStorage 저장·조회·삭제·구독은 `features/create-event`가 소유합니다. `useCreateEventResult`가 대기·정상·결과 없음·손상·저장소 접근 실패를 구분하며 화면은 JSON을 직접 변환하지 않습니다. 저장소 접근 실패는 재시도할 수 있습니다. 선행 PR #102와 결과 필드·스토리지 키를 맞추며, 실제 생성 API는 호출하지 않습니다. `shareCode`는 명세에 없는 20자 제한을 두지 않고 URL 경로 안전성만 검사합니다. 공유 URL에는 `shareCode`만 사용합니다. 관리 코드 표시 여부는 생성 응답의 `hostCode` 유무로 판단합니다.
+- 저장소 읽기에 실패하면 마지막 정상 생성 결과와 정리 대상을 화면 메모리에 유지합니다. 이때 링크·관리 코드 복사를 유지하고 다시 불러오기·초대장 확인 화면 복귀를 제공합니다. 삭제·손상·결과 교체를 실제로 읽거나 목업 모드로 전환하면 보관값을 갱신합니다. 관리 코드가 없는 결과에는 공유 링크만 안내합니다.
+- [완료]에서 정리가 실패하면 현재 화면과 코드를 유지하고 재시도를 안내합니다. 다른 화면으로 이미 이탈한 뒤의 정리 실패는 공용 토스트로 알립니다. 이 경우 저장소의 결과는 남으므로 공유 화면 재진입 후 정리를 다시 시도할 수 있습니다. 이탈 이후의 정리는 이동을 차단하지 않습니다.
+- 새로고침은 생성 결과를 유지합니다. [완료] 또는 앱 안의 화면 이탈 시 해당 생성 결과만 정리하며 다른 저장값은 보존합니다. Strict Mode의 효과 재실행이나 목업 모드 전환은 이탈로 취급하지 않습니다. 이탈 정리는 화면이 읽은 결과와 현재 저장값이 같을 때만 수행해 이후 생성 결과를 지우지 않습니다. [완료]는 기존 `useAuth()`가 확인한 회원은 5-1, 비회원은 1-1로 보냅니다. 인증 확인 실패를 비회원으로 처리하지 않습니다.
+- 일반 진입에 생성 결과가 없으면 임의의 결과를 만들지 않고 초대장 확인 화면으로 돌아가는 안내를 제공합니다. 결과는 있지만 초안이 없으면 미리보기 대신 안내를 표시하고, 한 번만 받은 관리 코드와 공유 링크는 복사할 수 있게 유지합니다. 사진은 초안의 원격 `photoUrl`을 사용합니다. #102의 임시 사진 상태 연결은 해당 PR 병합 후 진행합니다.
+- 개발 환경에서 `/create/share?preview=1&auth=guest` 또는 `auth=member`로 명시적 목업을 확인합니다. `photo=1`을 더하면 Figma 사진 시안이 표시됩니다. 이 미리보기에서는 생성 결과 스토어 조회·구독·정리를 비활성화하며 저장된 실제 생성 결과를 표시하거나 삭제하지 않습니다. 배포 환경에서는 미리보기 쿼리가 동작하지 않습니다.
+- 복사·공유는 `features/share-invitation`에서 처리합니다. 공통 `shared/utils/copyText`는 Clipboard API 실패·미지원 시 선택 영역 복사를 시도하고, 실패를 성공 토스트로 알리지 않습니다. 브라우저 공유 취소는 실패로 알리지 않으며, 화면을 떠난 뒤 끝난 공유·복사 작업은 늦은 토스트나 상태 갱신을 만들지 않습니다. Phase 1에서는 브라우저 공유와 미지원 시 링크 복사를 제공하며 카카오 SDK, GA4 `share_invitation`·`copy_host_code`는 연동 단계에서 연결합니다.
+
 ### 생성 중 최종 미리보기
 
 - `views/create-preview`는 기존 `InvitationCard`와 `Envelope`를 조합하고 `features/create-event` draft를 표시 데이터로 변환합니다. `/create/preview?from=checklist`는 체크리스트 복귀, 그 외는 준비 옵션 복귀입니다. 리마인드 화면은 생성 draft를 갱신한 뒤 이전 preview URL로 돌아오며 `from=checklist` 진입 정보를 유지합니다.
 - 업로드 전 대표 사진은 `useCreateEventPhoto`가 같은 탭의 Jotai 메모리에서만 유지합니다. 교체·삭제·draft 초기화 시 object URL을 해제하며, 파일·blob URL은 sessionStorage에 저장하지 않습니다. 새로고침·외부 로그인 뒤 사진 복원은 API-19 연동 후 원격 `photoKey`·`photoUrl`로 처리합니다.
-- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 현재 placeholder이며 결과 조회·정리 함수는 아직 연결되지 않아 저장한 목업 결과가 이탈 후에도 같은 탭에 남습니다. 공유 화면 구현 시 `readCreateEventResult`로 읽고 완료·이탈 시 `clearCreateEventResult`로 관리 코드를 포함한 결과를 삭제하도록 연결할 예정입니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.
+- Phase 1의 완성 동작은 API-01 형태의 목업 결과를 `moimzip:create-event-result`에 보관하고 공유 화면으로 이동합니다. 공유 화면은 `useCreateEventResult`로 결과를 읽고 완료·이탈 시 해당 결과만 정리합니다. 실제 저장이 아니므로 이 단계에서는 draft를 유지하며, 실제 API 저장 성공 후 초기화하는 처리는 연동 단계에서 추가합니다.
