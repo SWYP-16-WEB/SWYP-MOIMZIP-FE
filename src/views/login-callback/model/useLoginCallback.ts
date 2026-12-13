@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { clearLoginEntryPoint, meQueryKey, readLoginEntryPoint, useAuth } from '@/entities/user';
 import { getCreateEventLoginReturnPath, useCreateEventDraft } from '@/features/create-event';
+import { trackEvent } from '@/shared/analytics';
 import { ROUTES } from '@/shared/config/routes';
 
 // 카카오 로그인 성공 후 돌아오는 화면입니다. (server-integration.md#카카오-로그인-흐름)
@@ -54,9 +55,12 @@ export const useLoginCallback = () => {
     }
     if (status !== 'member' || !isRestored || hasStorageError) return;
     const path = getCreateEventLoginReturnPath() ?? ROUTES.memberHome;
-    // GA4 complete_login(entry_point)은 Phase 2에서 진입 위치를 지우기 전 이 자리에서 보냅니다.
+    const entryPoint = readLoginEntryPoint();
     // 진입 위치를 지우지 못하면 이동하지 않습니다. 남은 값으로 다음 로그인이 잘못된 곳에 가지 않도록 하기 위해서입니다.
     if (!clearLoginEntryPoint()) return;
+    // GA4 complete_login: 지운 뒤에 보내 effect가 다시 실행돼도 한 번만 보냅니다.
+    // 진입 위치가 없는 로그인(회원 전용 화면 가드 등)은 명세표의 entry_point 값이 없어 보내지 않습니다.
+    if (entryPoint) trackEvent('complete_login', { entry_point: entryPoint });
     router.replace(path);
   }, [hasStorageError, isChecked, isRestored, router, status]);
 
