@@ -5,16 +5,23 @@ import { checklistQueryKey, generateEventChecklist, getEventChecklist } from '@/
 import { useChecklistLoad } from './useChecklistLoad';
 import { useChecklistToggle } from './useChecklistToggle';
 
+// 퍼블리싱 목업의 생성 이력입니다. Query GC 뒤에도 성공한 빈 결과를 다시 생성하지 않습니다.
+// 실제 연동에서는 서버의 생성 이력 정책에 맞춰 조회와 생성 mutation을 분리합니다.
+const initializedEvents = new Set<string>();
+
 export const useEventChecklist = (eventId: string) => {
   const queryKey = checklistQueryKey(eventId);
   const query = useChecklistLoad({
     queryKey,
     queryFn: async () => {
       const response = await getEventChecklist(eventId);
-      // 조회가 비었을 때만 한 번 생성합니다. 생성 결과가 빈 배열이어도 다시 생성하지 않습니다.
-      return response.items.length > 0
-        ? response.items
-        : (await generateEventChecklist(eventId)).items;
+      if (response.items.length > 0 || initializedEvents.has(eventId)) {
+        initializedEvents.add(eventId);
+        return response.items;
+      }
+      const generated = await generateEventChecklist(eventId);
+      initializedEvents.add(eventId);
+      return generated.items;
     },
   });
   const toggle = useChecklistToggle(eventId);
