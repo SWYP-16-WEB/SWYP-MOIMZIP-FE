@@ -1,10 +1,9 @@
-// 화면 구현 전 자리표시 페이지입니다. 구현할 때 views 슬라이스를 불러오도록 바꿉니다.
-export const instant = false;
+import { EventReminderView } from '@/views/reminder';
 
-export default function EventReminderPage() {
-  return (
-    <main className='flex flex-1 items-center justify-center'>
-      <h1 className='head-b-28'>2-3 리마인드 (생성 후)</h1>
-    </main>
-  );
+export const instant = false;
+export default async function EventReminderPage({
+  params,
+}: PageProps<'/events/[eventId]/reminder'>) {
+  const { eventId } = await params;
+  return <EventReminderView eventId={eventId} />;
 }
