@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 
-import { useAuth } from '@/entities/user';
+import { saveLoginEntryPoint, useAuth } from '@/entities/user';
 import { HomeLogo } from '@/features/auth';
 import { ROUTES } from '@/shared/config/routes';
 import { Header, HeaderMyPageButton } from '@/shared/ui';
@@ -17,6 +17,7 @@ export const RsvpDashboardHeader = () => {
       router.push(ROUTES.myPage);
       return;
     }
+    saveLoginEntryPoint('dashboard_4_2');
     router.push(ROUTES.login);
   };
 
