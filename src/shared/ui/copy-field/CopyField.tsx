@@ -10,6 +10,11 @@ interface CopyFieldProps {
   disabled?: boolean;
 }
 
+/**
+ * 값과 복사 버튼이 있는 칸 (Figma: CopyField)
+ * - 화면 표시만 담당하고, 실제 복사 동작은 onCopy로 받는다. (공유 URL 복사는 features/share-invitation 역할)
+ * - 높이는 복사 버튼(2.6rem)과 위아래 패딩(1.3rem)으로 5.2rem을 만든다.
+ */
 export const CopyField = ({
   value,
   label,
