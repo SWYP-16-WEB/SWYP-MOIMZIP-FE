@@ -34,7 +34,12 @@ export const Popup = ({
   initialFocusRef,
   className,
 }: PopupProps) => {
-  const { dialogRef, active } = useModalDialog({ open, onClose, initialFocusRef });
+  const { dialogRef, active } = useModalDialog({
+    open,
+    onClose,
+    initialFocusRef,
+    dismissible,
+  });
   const backdropHandlers = useBackdropDismiss({ enabled: dismissible, onDismiss: onClose });
   const titleId = useId();
   const descriptionId = useId();
