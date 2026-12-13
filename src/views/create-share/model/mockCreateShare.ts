@@ -1,7 +1,7 @@
 import type { Invitation } from '@/entities/event';
 import type { CreateEventResult } from '@/features/create-event';
 
-import mockInvitationPhoto from '../assets/mock-invitation-photo.png';
+import mockInvitationPhoto from '../assets/mock-invitation-photo.jpg';
 
 // 개발 환경의 명시적 미리보기에서만 사용하며, 실제 생성 결과가 없는 일반 진입을 대체하지 않습니다.
 export const getMockShareInvitation = (hasPhoto: boolean): Invitation => ({
