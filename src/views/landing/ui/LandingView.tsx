@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { useAuth } from '@/entities/user';
 import { HomeLogo } from '@/features/auth';
+import { trackEvent } from '@/shared/analytics';
 import invitationImage from '@/shared/assets/images/invitation.svg';
 import { ROUTES } from '@/shared/config/routes';
 import {
@@ -63,7 +64,10 @@ export const LandingView = () => {
           />
           <PrimaryButton
             size='small'
-            onClick={() => router.push(ROUTES.createType)}
+            onClick={() => {
+              trackEvent('click_create_event', { user_type: 'light' });
+              router.push(ROUTES.createType);
+            }}
             className='rounded-[2.4rem] px-[1.3rem] py-[1.1rem]'
           >
             새 이벤트 만들기
