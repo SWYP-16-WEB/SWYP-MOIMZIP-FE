@@ -4,6 +4,10 @@ const BACKEND_URL = process.env.BACKEND_URL?.trim().replace(/\/+$/, '');
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // GA4 debug_mode 판단용 배포 환경(production·preview, 로컬은 빈 값)을 브라우저 코드에 넣습니다. (shared/analytics/gtag.ts)
+  env: {
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '',
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
