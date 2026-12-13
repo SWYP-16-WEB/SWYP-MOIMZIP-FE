@@ -131,7 +131,8 @@ export const useChecklistItemEditor = ({
 
   return {
     formRef,
-    target,
+    target:
+      target?.mode === 'edit' && !items.some((item) => item.key === target.key) ? null : target,
     values,
     invalidField,
     isPending,

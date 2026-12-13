@@ -108,8 +108,18 @@ export const useCreateChecklist = (
     return true;
   };
 
+  const isInitialized = draft.checklistInitialized === true || draft.checklistItems.length > 0;
+  const handleRetry = () => {
+    if (!isInitialized) query.handleRetry();
+  };
+
   return {
     ...query,
+    isLoading: !isInitialized && query.isLoading,
+    isError: !isInitialized && query.isError,
+    canRetry: !isInitialized && query.canRetry,
+    errorMessage: isInitialized ? '' : query.errorMessage,
+    handleRetry,
     items: draft.checklistItems,
     handleToggle,
     handleCreateItem,

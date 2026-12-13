@@ -18,7 +18,9 @@ import { useToast } from '@/shared/ui';
 import { createChecklistController } from './checklistController';
 import { getChecklistErrorCode } from './checklistErrors';
 
-// Query가 제거되면 컨트롤러도 수거됩니다. 화면 재진입 시에는 진행 중인 항목별 큐를 공유합니다.
+// 같은 이벤트 화면이 재진입·중복 마운트되어도 저장 큐와 종료 상태를 공유합니다.
+// 배열 queryKey는 렌더마다 새 객체이므로, queryCache.build가 재사용하는 Query 인스턴스를 키로 씁니다.
+// WeakMap은 Query GC 뒤 컨트롤러를 함께 수거하며, 같은 eventId의 새 Query에 이전 상태를 물려주지 않습니다.
 const controllers = new WeakMap<object, ReturnType<typeof createChecklistController>>();
 const getController = (queryClient: QueryClient, eventId: string) => {
   const queryKey = checklistQueryKey(eventId);

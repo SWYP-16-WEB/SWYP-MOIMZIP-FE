@@ -33,6 +33,7 @@ export const useChecklistLoad = <T>({
       }
     },
     retry: false,
+    retryOnMount: false,
     staleTime: Infinity,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
