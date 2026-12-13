@@ -32,7 +32,7 @@ export const useEventDetail = (eventId: string) => {
   const handleEdit = () => router.push(ROUTES.eventEdit(eventId));
   const handleRsvps = () => router.push(ROUTES.eventRsvps(eventId));
   const handleChecklist = () => router.push(ROUTES.eventChecklist(eventId));
-  const handleComplete = () => router.push(ROUTES.memberHome);
+  const handleComplete = () => router.push(ROUTES.myEvents);
 
   return {
     event,
