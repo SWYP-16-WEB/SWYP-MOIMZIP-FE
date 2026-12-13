@@ -18,6 +18,7 @@ export type {
 } from './model/checklist';
 export { CHECKLIST_ITEM_LIMITS, MAX_CHECKLIST_ITEMS } from './model/checklist';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
+export type { EventDetail } from './model/eventDetail';
 export type { EventSummary } from './model/eventSummary';
 export { EVENT_STATUS_META } from './model/eventSummary';
 export type { EventType } from './model/eventType';
