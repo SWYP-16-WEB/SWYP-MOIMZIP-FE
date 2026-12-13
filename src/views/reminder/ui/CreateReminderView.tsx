@@ -4,9 +4,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
 import type { EventReminder } from '@/entities/event';
-import { useCreateEventDraft } from '@/features/create-event';
+import { getCreateEventReturnPath, useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
+import { useReminderForm } from '../model/useReminderForm';
 import { ReminderForm } from './ReminderForm';
 import { ReminderLayout } from './ReminderLayout';
 
@@ -14,10 +15,7 @@ export const CreateReminderView = () => {
   const { draft, isRestored, updateDraft } = useCreateEventDraft();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const backHref =
-    searchParams.get('from') === 'checklist'
-      ? `${ROUTES.createPreview}?from=checklist`
-      : ROUTES.createPreview;
+  const backHref = getCreateEventReturnPath(ROUTES.createPreview, searchParams.get('from'));
   const eventAt = draft.eventAt;
   const ready =
     isRestored &&
@@ -39,11 +37,32 @@ export const CreateReminderView = () => {
     ? { ...draft.reminder, reminderAt: draft.reminder.reminderAt }
     : null;
   return (
-    <ReminderForm
+    <CreateReminderEditor
       eventAt={eventAt}
       initialReminder={initialReminder}
       onSave={handleSave}
       onBack={handleBack}
     />
+  );
+};
+
+interface CreateReminderEditorProps {
+  eventAt: string;
+  initialReminder: EventReminder | null;
+  onSave: (value: EventReminder) => void;
+  onBack: () => void;
+}
+
+const CreateReminderEditor = ({
+  eventAt,
+  initialReminder,
+  onSave,
+  onBack,
+}: CreateReminderEditorProps) => {
+  const form = useReminderForm({ eventAt, initialReminder, onSave });
+  return (
+    <ReminderLayout onBack={onBack} busy={form.isPending}>
+      <ReminderForm form={form} />
+    </ReminderLayout>
   );
 };

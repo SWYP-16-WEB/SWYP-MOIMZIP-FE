@@ -4,7 +4,7 @@ export {
   reminderQueryKey,
   saveEventReminder,
   saveHostReminder,
-} from './api/reminderMock';
+} from './api/reminder';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
 export type { EventSummary } from './model/eventSummary';
 export { EVENT_STATUS_META } from './model/eventSummary';

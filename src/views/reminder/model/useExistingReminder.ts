@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import {
   type EventReminder,
@@ -12,17 +12,15 @@ import {
   saveEventReminder,
   saveHostReminder,
 } from '@/entities/event';
+import { ApiError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 
 export type ReminderTarget =
   { kind: 'member'; eventId: string } | { kind: 'host'; hostCode: string };
 const hasReminderConflict = (error: unknown) =>
-  typeof error === 'object' &&
-  error !== null &&
-  'code' in error &&
-  ['REMINDER_CLOSED', 'REMINDER_ALREADY_SENT', 'REMINDER_DISPATCH_STARTED'].includes(
-    String(error.code),
-  );
+  error instanceof ApiError &&
+  error.code !== null &&
+  ['REMINDER_CLOSED', 'REMINDER_ALREADY_SENT', 'REMINDER_DISPATCH_STARTED'].includes(error.code);
 
 export const useExistingReminder = (target: ReminderTarget, eventAt: string) => {
   const router = useRouter();
@@ -35,7 +33,7 @@ export const useExistingReminder = (target: ReminderTarget, eventAt: string) => 
   }, []);
   const queryClient = useQueryClient();
   // 관리 코드는 캐시 키·URL에 넣지 않습니다. 라이트 호스트 화면은 진입마다 새 scope로 조회합니다.
-  const [hostScope] = useState(() => crypto.randomUUID());
+  const hostScope = useId();
   const queryKey =
     target.kind === 'member' ? reminderQueryKey(target.eventId) : ['host', 'reminder', hostScope];
   const backHref = target.kind === 'member' ? ROUTES.eventRsvps(target.eventId) : ROUTES.hostRsvps;
@@ -83,7 +81,7 @@ export const useExistingReminder = (target: ReminderTarget, eventAt: string) => 
     },
     onError: (error) => {
       if (hasReminderConflict(error)) {
-        void queryClient.invalidateQueries({ queryKey });
+        void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
         if (active.current) {
           router.replace(backHref);
           router.refresh();
@@ -91,5 +89,13 @@ export const useExistingReminder = (target: ReminderTarget, eventAt: string) => 
       }
     },
   });
-  return { ...query, handleBack, handleSave: mutation.mutateAsync };
+  return {
+    data: query.data,
+    isPending: query.isPending,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    refetch: query.refetch,
+    handleBack,
+    handleSave: mutation.mutateAsync,
+  };
 };

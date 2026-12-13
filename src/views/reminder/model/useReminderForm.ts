@@ -1,13 +1,16 @@
 'use client';
 
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import type { EventReminder } from '@/entities/event';
+import { useMinuteClock } from '@/shared/hooks/useMinuteClock';
 import { useToast } from '@/shared/ui';
 
 import {
   createReminderForm,
   getReminderSubmission,
+  hasReminderDay,
+  REMINDER_DAYS,
   REMINDER_MESSAGES,
   type ReminderFormValues,
 } from './reminderForm';
@@ -17,41 +20,35 @@ interface UseReminderFormOptions {
   initialReminder: EventReminder | null;
   onSave: (reminder: EventReminder) => void | Promise<void>;
 }
+
 export const useReminderForm = ({ eventAt, initialReminder, onSave }: UseReminderFormOptions) => {
   const [values, setValues] = useState(() => createReminderForm(eventAt, initialReminder));
-  const [now, setNow] = useState<number | null>(null);
+  const { now } = useMinuteClock();
   const [isPending, setIsPending] = useState(false);
+  const [hasSaveError, setHasSaveError] = useState(false);
   const pending = useRef(false);
   const active = useRef(false);
   const { showToast } = useToast();
   useEffect(() => {
     active.current = true;
-    let timer: number;
-    const update = () => {
-      window.clearTimeout(timer);
-      const time = Date.now();
-      setNow(time);
-      timer = window.setTimeout(update, 60_000 - (time % 60_000));
-    };
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') update();
-    };
-    update();
-    window.addEventListener('focus', update);
-    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       active.current = false;
-      window.clearTimeout(timer);
-      window.removeEventListener('focus', update);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
   const handleChange = (patch: Partial<ReminderFormValues>) => {
-    if (!pending.current) setValues((previous) => ({ ...previous, ...patch }));
+    if (pending.current) return;
+    setValues((previous) => ({ ...previous, ...patch }));
+    setHasSaveError(false);
+  };
+  const handleTitleChange = (title: string) =>
+    handleChange({ title: title.replace(/[\r\n]/g, '') });
+  const handleTitleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
   };
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending.current) return;
+    setHasSaveError(false);
     const submission = getReminderSubmission(values, eventAt, Date.now());
     if (submission.error) {
       showToast(REMINDER_MESSAGES[submission.error]);
@@ -62,11 +59,24 @@ export const useReminderForm = ({ eventAt, initialReminder, onSave }: UseReminde
     try {
       await onSave(submission.reminder);
     } catch {
-      /* 명세에 없는 실패 문구는 추가하지 않고 입력값과 재시도 동작을 유지합니다. */
+      if (active.current) setHasSaveError(true);
     } finally {
       pending.current = false;
       if (active.current) setIsPending(false);
     }
   };
-  return { values, now, isPending, handleChange, handleSubmit };
+  const dayOptions = REMINDER_DAYS.map((days) => ({
+    days,
+    disabled: isPending || now === null || !hasReminderDay(eventAt, days, now.getTime()),
+  }));
+  return {
+    values,
+    dayOptions,
+    isPending,
+    hasSaveError,
+    handleChange,
+    handleTitleChange,
+    handleTitleKeyDown,
+    handleSubmit,
+  };
 };

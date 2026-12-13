@@ -1,3 +1,5 @@
+import { ApiError } from '@/shared/api/apiError';
+
 import type { EventReminder } from '../model/reminder';
 
 type ReminderMockCode = 'REMINDER_CLOSED' | 'REMINDER_ALREADY_SENT' | 'REMINDER_DISPATCH_STARTED';
@@ -10,13 +12,19 @@ const getScenario = () =>
     : null;
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 350));
 const throwConflict = (code: ReminderMockCode): never => {
-  throw Object.assign(new Error(code), { code });
+  throw new ApiError({ status: 409, code, message: code, errors: [] });
 };
 const readReminder = async (key: string): Promise<EventReminder | null> => {
   await wait();
   const scenario = getScenario();
   if (scenario === 'closed') throwConflict('REMINDER_CLOSED');
-  if (scenario === 'load-error') throw new Error('Reminder mock read failed');
+  if (scenario === 'load-error')
+    throw new ApiError({
+      status: null,
+      code: null,
+      message: 'Reminder mock read failed',
+      errors: [],
+    });
   const saved = savedReminders.get(key);
   if (saved) return { ...saved };
   if (scenario !== 'existing' && scenario !== 'sent' && scenario !== 'dispatching') return null;
@@ -34,7 +42,13 @@ const writeReminder = async (key: string, reminder: EventReminder): Promise<Even
   if (scenario === 'closed') throwConflict('REMINDER_CLOSED');
   if (scenario === 'sent') throwConflict('REMINDER_ALREADY_SENT');
   if (scenario === 'dispatching') throwConflict('REMINDER_DISPATCH_STARTED');
-  if (scenario === 'save-error') throw new Error('Reminder mock write failed');
+  if (scenario === 'save-error')
+    throw new ApiError({
+      status: null,
+      code: null,
+      message: 'Reminder mock write failed',
+      errors: [],
+    });
   const saved = {
     reminderAt: reminder.reminderAt,
     title: reminder.title,

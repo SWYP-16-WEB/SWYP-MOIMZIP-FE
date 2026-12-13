@@ -1,17 +1,22 @@
 import type { EventReminder } from '@/entities/event';
 
-const DAY = 86_400_000;
-const KST_OFFSET = 9 * 3_600_000;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const KST_OFFSET = 9 * HOUR;
 export const REMINDER_DAYS = [7, 3, 1, 0] as const;
+
 export const REMINDER_HOURS = Array.from({ length: 12 }, (_, index) => ({
   value: String(index + 1),
   label: `${index + 1}시`,
 }));
 export const REMINDER_LIMITS = { title: 28, message: 81 } as const;
+
 export const REMINDER_MESSAGES = {
   required: '발송 일시와 보낼 문구를 모두 입력해 주세요.',
   time: '현재 시각 이후, 행사 시작 전으로만 설정할 수 있어요.',
 } as const;
+
 export interface ReminderFormValues {
   days: number | null;
   meridiem: 'AM' | 'PM' | null;
@@ -20,6 +25,7 @@ export interface ReminderFormValues {
   title: string;
   message: string;
 }
+
 const getDayStart = (time: number) => Math.floor((time + KST_OFFSET) / DAY) * DAY - KST_OFFSET;
 const getReminderDay = (eventAt: string, days: number) =>
   getDayStart(Date.parse(eventAt)) - days * DAY;
@@ -45,6 +51,7 @@ export const createReminderForm = (
     message: reminder?.message ?? '',
   };
 };
+
 export const getReminderSubmission = (
   values: ReminderFormValues,
   eventAt: string,
@@ -53,21 +60,21 @@ export const getReminderSubmission = (
   | { reminder: EventReminder; error?: never }
   | { reminder?: never; error: keyof typeof REMINDER_MESSAGES } => {
   const { days, meridiem, hour, minute, title, message } = values;
-  if (
-    days === null ||
-    !REMINDER_DAYS.some((day) => day === days) ||
-    !meridiem ||
-    !hour ||
-    !REMINDER_HOURS.some((option) => option.value === hour) ||
-    !/^[0-5]0$/.test(minute) ||
-    !title.trim() ||
-    !message.trim() ||
-    title.length > REMINDER_LIMITS.title ||
-    message.length > REMINDER_LIMITS.message
-  )
-    return { error: 'required' };
+  const hasDateTime =
+    days !== null &&
+    REMINDER_DAYS.some((day) => day === days) &&
+    (meridiem === 'AM' || meridiem === 'PM') &&
+    hour !== null &&
+    REMINDER_HOURS.some((option) => option.value === hour) &&
+    /^[0-5]0$/.test(minute);
+  const hasMessage =
+    Boolean(title.trim()) &&
+    Boolean(message.trim()) &&
+    title.length <= REMINDER_LIMITS.title &&
+    message.length <= REMINDER_LIMITS.message;
+  if (!hasDateTime || !hasMessage) return { error: 'required' };
   const hours = (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0);
-  const timestamp = getReminderDay(eventAt, days) + hours * 3_600_000 + Number(minute) * 60_000;
+  const timestamp = getReminderDay(eventAt, days) + hours * HOUR + Number(minute) * MINUTE;
   if (!Number.isFinite(timestamp) || timestamp <= now || timestamp >= Date.parse(eventAt))
     return { error: 'time' };
   const date = new Date(timestamp + KST_OFFSET).toISOString().slice(0, 19);

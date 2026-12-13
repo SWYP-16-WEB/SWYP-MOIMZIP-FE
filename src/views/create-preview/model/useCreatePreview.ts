@@ -6,6 +6,7 @@ import { useEffect, useTransition } from 'react';
 
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
+  getCreateEventReturnPath,
   saveCreateEventResult,
   useCreateEventDraft,
   useCreateEventPhoto,
@@ -61,11 +62,7 @@ export const useCreatePreview = () => {
     handleComplete,
     handleBack: () => router.push(getPreviewBackPath(searchParams.get('from'))),
     handleReminder: () =>
-      router.push(
-        searchParams.get('from') === 'checklist'
-          ? `${ROUTES.createReminder}?from=checklist`
-          : ROUTES.createReminder,
-      ),
+      router.push(getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from'))),
     handleRetryAuth: () => queryClient.refetchQueries({ queryKey: meQueryKey }),
   };
 };
