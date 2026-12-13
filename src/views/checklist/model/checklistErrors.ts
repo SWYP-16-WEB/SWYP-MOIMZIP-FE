@@ -9,7 +9,6 @@ export const CHECKLIST_ENDED_MESSAGE = '종료된 이벤트는 수정할 수 없
 const CHECKLIST_ERROR_MESSAGES = {
   EVENT_ENDED: CHECKLIST_ENDED_MESSAGE,
   CHECKLIST_ITEM_NOT_FOUND: '이미 삭제된 항목이에요.',
-  TOO_MANY_ATTEMPTS: 'AI 추천 요청이 많아요. 잠시 후 다시 시도해 주세요.',
 } as const;
 
 export const getChecklistNotice = (error: unknown): string | null => {
@@ -18,5 +17,3 @@ export const getChecklistNotice = (error: unknown): string | null => {
     ? CHECKLIST_ERROR_MESSAGES[code as keyof typeof CHECKLIST_ERROR_MESSAGES]
     : null;
 };
-export const getChecklistErrorMessage = (error: unknown) =>
-  getChecklistNotice(error) ?? '완료 상태를 저장하지 못했어요. 다시 시도해 주세요.';

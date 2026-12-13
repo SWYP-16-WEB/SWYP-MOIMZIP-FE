@@ -14,7 +14,7 @@ import { useToast } from '@/shared/ui';
 import { getChecklistErrorCode, getChecklistNotice } from './checklistErrors';
 import { ChecklistLoadError } from './checklistLoadError';
 import { useChecklistLoad } from './useChecklistLoad';
-import { useChecklistToggle } from './useChecklistToggle';
+import { useEventChecklistActions } from './useEventChecklistActions';
 
 // 목업의 생성 이력은 Query GC 뒤에도 유지합니다. 성공한 빈 목록도 최종 결과입니다.
 const initializedEvents = new Set<string>();
@@ -98,7 +98,7 @@ export const useEventChecklist = (eventId: string) => {
     if (query.isError) query.handleRetry();
     else if (canGenerate && !queryClient.isMutating({ mutationKey, exact: true })) mutate(eventId);
   };
-  const actions = useChecklistToggle(eventId);
+  const actions = useEventChecklistActions(eventId);
 
   return {
     ...actions,

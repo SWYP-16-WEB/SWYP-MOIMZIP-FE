@@ -71,7 +71,7 @@ entities/event/
 | 레이어     | 슬라이스(예정)     | 담당                                                                                                                                                                                                                                        | 사용 화면                                   |
 | ---------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `views`    | `create-event`     | 유형 선택(`EventTypeView`)·준비 옵션(`CreateOptionView`) 화면과 내부 카드                                                                                                                                                                   | 3-1, 3-3                                    |
-| `views`    | `checklist`        | 7-1 생성·기존 이벤트의 공용 화면, 체크리스트 목록·상태 UI, draft 저장과 완료 상태 변경. 항목 편집 시트는 7-2·7-3에서 연결                                                                                                                   | 7-1                                         |
+| `views`    | `checklist`        | 생성·기존 이벤트의 체크리스트 화면과 항목 편집 시트. 생성 중에는 draft, 생성 후에는 이벤트 API·목록 캐시를 갱신                                                                                                                             | 7-1 ~ 7-3                                   |
 | `views`    | `event-form`       | 생성·수정 공용 기본 정보 폼(`EventForm`), 생성 draft 연결(`CreateEventInfo`), 날짜·사진 입력 UI                                                                                                                                             | 3-2                                         |
 | `views`    | `landing`          | 1-1 메인 랜딩 화면과 비회원 관리 코드 입력 폼(`HostCodeForm`)                                                                                                                                                                               | 1-1                                         |
 | `views`    | `login`            | 1-5 카카오 로그인 화면. `?error` 실패 토스트, 회원이면 5-1로 이동, [개인정보 처리 안내] 새 탭 링크                                                                                                                                          | 1-5                                         |
@@ -96,8 +96,6 @@ entities/event/
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 예외로 회원 탭 화면(5-1, 5-2)은 `app/(member)/(tabs)/layout.tsx`가 `views/member-tabs`의 `MemberTabsLayout`으로 헤더와 하단 탭바(`MEMBER_NAV_ITEMS`, `shared/config/navigation.tsx`)를 함께 그립니다. 탭을 오갈 때 헤더·탭바가 다시 그려지지 않아야 탭바 선택 배경이 미끄러지듯 움직이기 때문입니다. 탭 전환 시 각 화면의 제목(`PageIntro`)은 그대로 두고, 그 아래 영역만 `fade-in`으로 나타납니다.
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
-
-- 체크리스트(7-1)는 생성 draft와 기존 이벤트의 공용 화면을 사용합니다. 조회와 생성 mutation을 분리하고 완료 체크는 목록 캐시에 즉시 반영합니다. 항목 편집 시트는 7-2·7-3에서 연결합니다.
 
 3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 공통 `useAuth()`의 목업으로 회원 여부를 확인하고 초안 복원 후 체크리스트로 복귀합니다. 실제 인증 요청·세션 재확인은 API 연동 단계의 후속 작업입니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도·옵션 화면 복귀를 제공합니다.
 
@@ -263,6 +261,10 @@ export const SomeView = () => (
 - `Toast`는 `shared/ui/toast`에 두며 문구는 호출부에서 전달합니다. Jotai 상태와 자동 닫힘은 공용 UI에서 관리하고, `app/layout.tsx`에서 `JotaiProvider` 안에 전역 표시 영역을 연결합니다. 표시·닫힘에 0.3초 페이드를 적용하며, 표시 시점의 포커스가 있는 모달에 연결하고, 닫힘·제거 시 남은 모달이나 본문으로 옮깁니다. 접근성 안내는 시각 표시와 분리해 빈 영역을 먼저 렌더링합니다.
 
 - `BottomSheet`는 `shared/ui/bottom-sheet`의 공용 모달입니다. `open`·`onClose`로 제어하고 본문(`children`)·하단 버튼(`footer`)을 조합하며, 상태와 API 요청은 상위 화면에서 관리합니다. 높이는 기본적으로 내용에 맞추고 `size='large'`로 기존 높이를 선택합니다. `title`은 접근 가능한 이름이며, 초기 포커스는 `initialFocusRef`로 전달한 요소에 모달이 열린 뒤 적용합니다.
+
+- `Popup`은 `shared/ui/popup`의 화면 가운데 확인 팝업입니다. `open`·`onClose`로 제어하고 `title`·`description`(선택)·하단 버튼(`actions`)을 받습니다. 버튼은 같은 폴더의 `PopupButton`(2등분)을 넣고, 되돌릴 수 없는 동작은 `tone='danger'`로 표시합니다. 모달 열기·배경 클릭 닫기·스크롤 잠금은 `bottom-sheet` 폴더의 훅(`useModalDialog`·`useBackdropDismiss`·`useScrollLock`)을 같이 씁니다. 로그아웃·탈퇴처럼 문구와 요청이 정해진 팝업은 사용하는 화면·기능 슬라이스에서 조합합니다.
+
+- `ActionMenu`는 `shared/ui/action-menu`의 버튼 아래 동작 메뉴입니다. `open`·`onClose`·메뉴를 연 버튼(`anchorRef`)·항목(`items`: 문구·아이콘·`onSelect`)을 받습니다. 위치는 호출부가 `relative` 부모 안에서 `className`으로 정합니다. 열고 닫을 때 0.2초 동안 투명도·크기·위치가 바뀌고(동작 줄이기 설정 시 생략), 항목을 고르면 알아서 닫힙니다. 바깥 클릭·Tab·ESC로도 닫히고, 항목은 위아래 방향키로 옮깁니다(Tab으로는 들어가지 않음). 항목 선택·Tab·ESC로 닫으면 연 버튼으로 포커스를 돌려줍니다. (3-2 대표 사진 변경·삭제)
 
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 
