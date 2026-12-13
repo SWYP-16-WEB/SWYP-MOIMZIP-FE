@@ -14,6 +14,12 @@ export const MOCK_USER: User = {
   settlementInfo: '회비는 당일 현금으로',
 };
 
+// 로그아웃·탈퇴 목업이 같은 탭을 비회원으로 바꿀 때 씁니다.
+export const setMockAuthMode = (mode: MockAuthMode) => {
+  if (process.env.NODE_ENV !== 'development') return;
+  window.sessionStorage.setItem(MOCK_AUTH_STORAGE_KEY, mode);
+};
+
 const hasMockAuthMode = (value: string | null | undefined): value is MockAuthMode =>
   value === 'member' || value === 'guest';
 
