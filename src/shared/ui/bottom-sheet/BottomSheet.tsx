@@ -54,7 +54,7 @@ export const BottomSheet = ({
   contentClassName,
   ...props
 }: BottomSheetProps) => {
-  const dialogRef = useBottomSheet(open, onClose, initialFocusRef);
+  const dialogRef = useBottomSheet(open, onClose, initialFocusRef, dismissible);
   const dragHandlers = useSheetDrag({ dialogRef, open, enabled: dismissible, onDismiss: onClose });
   const titleId = useId();
   const descriptionId = useId();

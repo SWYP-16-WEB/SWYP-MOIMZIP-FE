@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
 import { HomeLogo } from '@/features/auth';
-import { PlusIcon, SearchIcon } from '@/shared/assets';
+import { PlusIcon, SearchIcon, SmallXIcon } from '@/shared/assets';
 import defaultProfileImage from '@/shared/assets/images/default-profile.png';
 import {
+  ActionMenu,
   BottomSheet,
   Checkbox,
   CopyField,
@@ -32,6 +33,8 @@ import {
   ListCard,
   MINUTE_OPTIONS,
   PageTitle,
+  Popup,
+  PopupButton,
   PrimaryButton,
   SelectionIndicator,
   TextButton,
@@ -40,6 +43,7 @@ import {
 
 // 디자인 QA용 임시 화면: 지금까지 구현한 공용 컴포넌트를 한곳에서 확인합니다.
 type SheetName = 'basic' | 'form' | 'long' | 'locked' | 'nested';
+type PopupName = 'confirm' | 'danger';
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className='flex flex-col gap-[1.2rem] border-t border-text-white/10 pt-[2.4rem]'>
@@ -63,6 +67,10 @@ export default function QaComponentsPage() {
   const [place, setPlace] = useState('');
   const [memo, setMemo] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
+  const [openPopup, setOpenPopup] = useState<PopupName | null>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuMessage, setMenuMessage] = useState('');
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const close = () => setOpenSheet(null);
 
@@ -221,6 +229,46 @@ export default function QaComponentsPage() {
         <p className='body-md-14 text-text-white/60'>입력한 닉네임: {nickname || '없음'}</p>
       </Section>
 
+      <Section title='Popup'>
+        <PrimaryButton onClick={() => setOpenPopup('confirm')}>1. 제목만</PrimaryButton>
+        <PrimaryButton onClick={() => setOpenPopup('danger')}>2. 설명 + 위험 버튼</PrimaryButton>
+      </Section>
+
+      <Section title='ActionMenu'>
+        <div className='relative self-end'>
+          <IconButton
+            ref={menuTriggerRef}
+            aria-label='메뉴 열기'
+            aria-haspopup='menu'
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen((current) => !current)}
+            icon={<PlusIcon className='size-[2rem]' focusable='false' />}
+          />
+          <ActionMenu
+            open={isMenuOpen}
+            onClose={() => setIsMenuOpen(false)}
+            anchorRef={menuTriggerRef}
+            aria-label='QA 메뉴'
+            className='top-[calc(100%+0.6rem)] right-0'
+            items={[
+              {
+                id: 'change',
+                label: '다른 사진으로 변경',
+                icon: <PlusIcon className='size-[2rem]' focusable='false' />,
+                onSelect: () => setMenuMessage('다른 사진으로 변경'),
+              },
+              {
+                id: 'remove',
+                label: '첨부 사진 삭제',
+                icon: <SmallXIcon className='size-[2rem]' focusable='false' />,
+                onSelect: () => setMenuMessage('첨부 사진 삭제'),
+              },
+            ]}
+          />
+        </div>
+        <p className='body-md-14 text-text-white/60'>선택한 메뉴: {menuMessage || '없음'}</p>
+      </Section>
+
       <Section title='Footer'>
         <p className='body-md-14 text-text-white/60'>
           화면 하단 영역이에요. 버튼 1개·버튼 2개·탭 내비게이션(FooterNav, 화면 아래 고정된 QA 탭)을
@@ -236,6 +284,33 @@ export default function QaComponentsPage() {
           </FooterButtonGroup>
         </Footer>
       </Section>
+
+      <Popup
+        open={openPopup === 'confirm'}
+        onClose={() => setOpenPopup(null)}
+        title='로그아웃 할까요?'
+        actions={
+          <>
+            <PopupButton onClick={() => setOpenPopup(null)}>취소</PopupButton>
+            <PopupButton onClick={() => setOpenPopup(null)}>로그아웃</PopupButton>
+          </>
+        }
+      />
+
+      <Popup
+        open={openPopup === 'danger'}
+        onClose={() => setOpenPopup(null)}
+        title='정말 탈퇴할까요?'
+        description='탈퇴 시 계정 정보, 주최한 이벤트·대표 사진, AI 체크리스트, 연결된 참석 응답이 즉시 영구 삭제되며 진행 중인 초대장 링크도 즉시 만료됩니다.'
+        actions={
+          <>
+            <PopupButton onClick={() => setOpenPopup(null)}>취소</PopupButton>
+            <PopupButton tone='danger' onClick={() => setOpenPopup(null)}>
+              탈퇴하기
+            </PopupButton>
+          </>
+        }
+      />
 
       <BottomSheet
         open={openSheet === 'basic'}

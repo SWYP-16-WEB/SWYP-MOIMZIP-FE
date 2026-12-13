@@ -38,17 +38,24 @@ interface ModalDialogOptions {
   open: boolean;
   onClose: () => void;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  /** false면 브라우저가 강제로 닫아도(취소할 수 없는 ESC 등) onClose를 부르지 않고 다시 엽니다. */
+  dismissible?: boolean;
 }
 
-export const useModalDialog = ({ open, onClose, initialFocusRef }: ModalDialogOptions) => {
+export const useModalDialog = ({
+  open,
+  onClose,
+  initialFocusRef,
+  dismissible = true,
+}: ModalDialogOptions) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const latestOptions = useRef({ open, onClose, initialFocusRef });
+  const latestOptions = useRef({ open, onClose, initialFocusRef, dismissible });
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // 콜백이나 ref 교체만으로 모달을 다시 열지 않습니다.
   useLayoutEffect(() => {
-    latestOptions.current = { open, onClose, initialFocusRef };
-  }, [open, onClose, initialFocusRef]);
+    latestOptions.current = { open, onClose, initialFocusRef, dismissible };
+  }, [open, onClose, initialFocusRef, dismissible]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -66,7 +73,7 @@ export const useModalDialog = ({ open, onClose, initialFocusRef }: ModalDialogOp
     const handleClose = () => {
       // 이전 close 이벤트가 다시 열린 모달에 늦게 도착한 경우는 무시합니다.
       if (dialog.open) return;
-      latestOptions.current.onClose();
+      if (latestOptions.current.dismissible) latestOptions.current.onClose();
       // 확인을 기다리는 호출부가 open을 유지하면 모달 상태도 복구합니다.
       // 다음 프레임 전에 open=false가 반영되면 cleanup에서 재개방을 취소합니다.
       cancelOpen = scheduleDialogOpen(dialog, openDialog);
