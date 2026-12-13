@@ -6,6 +6,7 @@ import { useEffect, useTransition } from 'react';
 
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
+  getCreateEventReturnPath,
   saveCreateEventResult,
   useCreateEventDraft,
   useCreateEventPhoto,
@@ -40,6 +41,8 @@ export const useCreatePreview = () => {
 
   const handleComplete = () => {
     if (!canComplete || isNavigating) return;
+    // 실제 생성 연동에서는 draft.reminder를 API-01 본문에 포함해 초대장과 함께 저장합니다.
+    // 여기서는 API-14를 호출하지 않으며, 현재는 생성 결과도 목업입니다.
     const result = getMockCreateEventResult(status === 'member');
     if (!saveCreateEventResult(result)) {
       showToast('완성 정보를 보관하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
@@ -58,7 +61,8 @@ export const useCreatePreview = () => {
     canComplete: canComplete && !isNavigating,
     handleComplete,
     handleBack: () => router.push(getPreviewBackPath(searchParams.get('from'))),
-    handleReminder: () => router.push(ROUTES.createReminder),
+    handleReminder: () =>
+      router.push(getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from'))),
     handleRetryAuth: () => queryClient.refetchQueries({ queryKey: meQueryKey }),
   };
 };
