@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, MouseEventHandler } from 'react';
 
 import { BackIcon, LogoIcon, UserIcon } from '@/shared/assets';
 
@@ -41,9 +41,11 @@ interface HeaderLogoProps {
   href?: string;
   // 프로필 수정 중처럼 이동을 막아야 할 때. 누를 수 없는 버튼으로 그려 스크린리더가 비활성 상태를 알 수 있게 합니다.
   disabled?: boolean;
+  // 링크를 누를 때의 추가 동작. 이미 홈에 있을 때 맨 위로 올리는 처리 등에 씁니다.
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 
-export const HeaderLogo = ({ href, disabled = false }: HeaderLogoProps) => {
+export const HeaderLogo = ({ href, disabled = false, onClick }: HeaderLogoProps) => {
   const logo = (
     <LogoIcon
       role='img'
@@ -64,7 +66,12 @@ export const HeaderLogo = ({ href, disabled = false }: HeaderLogoProps) => {
   if (!href) return logo;
 
   return (
-    <Link href={href} aria-label='홈으로 이동' className={BUTTON_FOCUS_CLASS_NAME}>
+    <Link
+      href={href}
+      aria-label='홈으로 이동'
+      onClick={onClick}
+      className={BUTTON_FOCUS_CLASS_NAME}
+    >
       <span aria-hidden='true'>{logo}</span>
     </Link>
   );
