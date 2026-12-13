@@ -44,7 +44,7 @@ export const useEventPhoto = (savedPhotoUrl: string | null, onRemove: () => void
       inputRef.current?.click();
     },
     handlePhotoClick: () =>
-      photo || savedPhotoUrl ? setMenuOpen(true) : inputRef.current?.click(),
+      photo || savedPhotoUrl ? setMenuOpen((current) => !current) : inputRef.current?.click(),
     handleSelect,
     handleRemove,
   };
