@@ -255,19 +255,13 @@ export default function QaComponentsPage() {
                 id: 'change',
                 label: '다른 사진으로 변경',
                 icon: <PlusIcon className='size-[2rem]' focusable='false' />,
-                onSelect: () => {
-                  setMenuMessage('다른 사진으로 변경');
-                  setIsMenuOpen(false);
-                },
+                onSelect: () => setMenuMessage('다른 사진으로 변경'),
               },
               {
                 id: 'remove',
                 label: '첨부 사진 삭제',
                 icon: <SmallXIcon className='size-[2rem]' focusable='false' />,
-                onSelect: () => {
-                  setMenuMessage('첨부 사진 삭제');
-                  setIsMenuOpen(false);
-                },
+                onSelect: () => setMenuMessage('첨부 사진 삭제'),
               },
             ]}
           />

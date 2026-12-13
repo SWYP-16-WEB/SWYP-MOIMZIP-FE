@@ -11,6 +11,7 @@ interface ActionMenuItem {
   id: string;
   label: string;
   icon: ReactNode;
+  /** 고르면 메뉴는 알아서 닫히고 포커스는 메뉴를 연 버튼으로 돌아갑니다. */
   onSelect: () => void;
 }
 
@@ -36,7 +37,7 @@ export const ActionMenu = ({
   id,
   className,
 }: ActionMenuProps) => {
-  const { menuRef, setItemRef, handleKeyDown } = useActionMenu({
+  const { menuRef, setItemRef, selectItem, handleKeyDown } = useActionMenu({
     open,
     onClose,
     anchorRef,
@@ -65,7 +66,8 @@ export const ActionMenu = ({
           key={item.id}
           ref={setItemRef(index)}
           role='menuitem'
-          onClick={item.onSelect}
+          tabIndex={-1}
+          onClick={() => selectItem(item.onSelect)}
           className='h-[2.85rem] w-full justify-between gap-[0.8rem] pr-[0.85rem] pl-[0.95rem] caption-rg-12 text-bg-primary focus-visible:outline-offset-[-0.3rem]'
         >
           <span className='min-w-0 truncate'>{item.label}</span>

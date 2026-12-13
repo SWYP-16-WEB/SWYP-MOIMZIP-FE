@@ -261,7 +261,7 @@ export const SomeView = () => (
 
 - `Popup`은 `shared/ui/popup`의 화면 가운데 확인 팝업입니다. `open`·`onClose`로 제어하고 `title`·`description`(선택)·하단 버튼(`actions`)을 받습니다. 버튼은 같은 폴더의 `PopupButton`(2등분)을 넣고, 되돌릴 수 없는 동작은 `tone='danger'`로 표시합니다. 모달 열기·배경 클릭 닫기·스크롤 잠금은 `bottom-sheet` 폴더의 훅(`useModalDialog`·`useBackdropDismiss`·`useScrollLock`)을 같이 씁니다. 로그아웃·탈퇴처럼 문구와 요청이 정해진 팝업은 사용하는 화면·기능 슬라이스에서 조합합니다.
 
-- `ActionMenu`는 `shared/ui/action-menu`의 버튼 아래 동작 메뉴입니다. `open`·`onClose`·메뉴를 연 버튼(`anchorRef`)·항목(`items`: 문구·아이콘·`onSelect`)을 받습니다. 위치는 호출부가 `relative` 부모 안에서 `className`으로 정합니다. 열고 닫을 때 0.2초 동안 투명도·크기·위치가 바뀌고(동작 줄이기 설정 시 생략), 바깥 클릭·Tab·ESC로 닫고, 위아래 방향키로 항목을 옮기며, ESC로 닫으면 연 버튼으로 포커스를 돌려줍니다. (3-2 대표 사진 변경·삭제)
+- `ActionMenu`는 `shared/ui/action-menu`의 버튼 아래 동작 메뉴입니다. `open`·`onClose`·메뉴를 연 버튼(`anchorRef`)·항목(`items`: 문구·아이콘·`onSelect`)을 받습니다. 위치는 호출부가 `relative` 부모 안에서 `className`으로 정합니다. 열고 닫을 때 0.2초 동안 투명도·크기·위치가 바뀌고(동작 줄이기 설정 시 생략), 항목을 고르면 알아서 닫힙니다. 바깥 클릭·Tab·ESC로도 닫히고, 항목은 위아래 방향키로 옮깁니다(Tab으로는 들어가지 않음). 항목 선택·Tab·ESC로 닫으면 연 버튼으로 포커스를 돌려줍니다. (3-2 대표 사진 변경·삭제)
 
 - `CircularProgress`는 `shared/ui/circular-progress`의 원형 진행률입니다. `value`(0 ~ 100)를 5% 단위로 반올림해 그리고(스크린리더에는 실제 값을 전달), ring 그림은 폴더 내부의 `CircularProgressRing`이 담당하며, 가운데 아이콘은 `children`으로 받습니다. 진행률 계산은 상위 화면에서 합니다. (7-1 체크리스트)
 

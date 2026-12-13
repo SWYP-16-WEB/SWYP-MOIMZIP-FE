@@ -33,10 +33,16 @@ export const useActionMenu = ({ open, onClose, anchorRef, itemCount }: UseAction
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [open, anchorRef]);
 
-  // 키보드로 닫을 때는 메뉴를 연 버튼으로 포커스를 돌려줍니다.
+  // 닫힌 메뉴는 숨겨지므로, 닫을 때는 항상 메뉴를 연 버튼으로 포커스를 돌려줍니다.
   const closeToAnchor = () => {
     latestOnClose.current();
     anchorRef.current?.focus();
+  };
+
+  // 포커스를 먼저 돌려준 뒤 실행해, 항목 동작이 옮긴 포커스(다른 모달 등)를 덮어쓰지 않습니다.
+  const selectItem = (onSelect: () => void) => {
+    closeToAnchor();
+    onSelect();
   };
 
   const setItemRef = (index: number) => (element: HTMLButtonElement | null) => {
@@ -49,8 +55,10 @@ export const useActionMenu = ({ open, onClose, anchorRef, itemCount }: UseAction
       closeToAnchor();
       return;
     }
+    // 항목은 방향키로만 옮기고(tabIndex -1), Tab은 메뉴를 닫는 키로 씁니다.
     if (event.key === 'Tab') {
-      latestOnClose.current();
+      event.preventDefault();
+      closeToAnchor();
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -63,5 +71,5 @@ export const useActionMenu = ({ open, onClose, anchorRef, itemCount }: UseAction
     itemRefs.current[nextIndex]?.focus();
   };
 
-  return { menuRef, setItemRef, handleKeyDown };
+  return { menuRef, setItemRef, selectItem, handleKeyDown };
 };

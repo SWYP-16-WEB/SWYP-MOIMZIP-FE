@@ -72,10 +72,7 @@ export const EventPhotoAction = ({ savedPhotoUrl, disabled, onRemove }: EventPho
               id: 'remove',
               label: '첨부 사진 삭제',
               icon: <SmallXIcon className='size-[2rem]' focusable='false' />,
-              onSelect: () => {
-                handleRemove();
-                triggerRef.current?.focus();
-              },
+              onSelect: handleRemove,
             },
           ]}
         />
