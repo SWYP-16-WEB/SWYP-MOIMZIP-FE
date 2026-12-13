@@ -113,6 +113,14 @@ export const mergeDraft = (
     merged.eventTime = time;
     merged.eventAt = getEventAt(date, time);
   }
+  // 행사 일시를 바꾸면 이전 일시를 기준으로 저장한 리마인드 예약을 비웁니다.
+  // 같은 갱신에서 새 예약을 명시한 경우에는 그 값을 보존합니다.
+  const eventAtChanged =
+    merged.eventAt !== draft.eventAt &&
+    (merged.eventAt === null ||
+      draft.eventAt === null ||
+      Date.parse(merged.eventAt) !== Date.parse(draft.eventAt));
+  if (eventAtChanged && patch.reminder === undefined) merged.reminder = null;
   return copyDraft(merged);
 };
 
