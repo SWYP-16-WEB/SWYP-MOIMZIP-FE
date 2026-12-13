@@ -97,6 +97,14 @@ entities/event/
 
 3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 공통 `useAuth()`의 목업으로 회원 여부를 확인하고 초안 복원 후 체크리스트로 복귀합니다. 실제 인증 요청·세션 재확인은 API 연동 단계의 후속 작업입니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도·옵션 화면 복귀를 제공합니다.
 
+### 초대장 조회·응답 (2-1)
+
+- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다.
+- 상태 우선순위: 오류·만료(404·410, `InvitationErrorView`) → 응답 마감(`rsvpOpen === false`) → 이미 응답함 → 응답 가능(`RsvpForm`). 마감·기응답은 초대장은 그대로 두고 폼 자리에 안내와 [완료](권한별 홈)를 보여 줍니다.
+- 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
+- 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
+- API-06·07 연동 전에는 `views/invitation/model/mockInvitation.ts`의 목업을 쓰고 `?mock=photo,nofee,nosettlement,edited,closed,expired` 조합으로 상태를 확인합니다.
+
 ### 회원 홈·내 모임 (5-1, 5-2)
 
 - 화면은 `views/member-home`(5-1)과 `views/my-events`(5-2)이고, 헤더·탭바는 공통 틀 `views/member-tabs`가 그립니다. 목록 카드는 두 화면이 함께 쓰므로 `entities/event`의 `EventCard`(공용 `ListCard`에 유형 아이콘·`yyyy.MM.dd` 날짜·상태 뱃지를 넘김)로 둡니다.
@@ -264,13 +272,13 @@ export const SomeView = () => (
 
 백엔드는 서버 세션 + 세션 쿠키 방식을 사용합니다. 로그인 여부는 API-12(내 정보 조회) 응답으로만 판단하며, 프론트는 토큰을 저장하거나 인증 헤더를 붙이지 않습니다. 인증 흐름, 목업 사용법, 연동 체크리스트는 [서버 연동·인증 가이드](./server-integration.md)를 참고합니다.
 
-| 위치                      | 책임                                                                                               |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로   |
-| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)               |
-| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                    |
-| `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                     |
-| `shared/api`              | 공통 HTTP 클라이언트. 연동 시 `/api` + Vercel rewrites(확정), CSRF 헤더, 에러 정규화를 설정합니다. |
+| 위치                      | 책임                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `entities/user`           | 로그인 상태 훅 `useAuth()`(`loading`·`member`·`guest`·`error`), API-12 요청 함수, 권한별 홈 경로 |
+| `features/auth`           | 카카오 로그인 버튼, 회원 전용 가드 `MemberGuard`, 로그인 결과 처리·로그아웃(연동 시)             |
+| `app/(member)/layout.tsx` | 회원 전용 route group. 이 안의 화면은 `MemberGuard`를 거칩니다.                                  |
+| `shared/config/routes.ts` | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))                   |
+| `shared/api`              | 공통 HTTP 클라이언트. `/api` + rewrites, CSRF 헤더, `ApiError` 에러 정규화를 담당합니다.         |
 
 공용 `Header`·`HeaderLogo`는 인증 상태와 목적지를 직접 판단하지 않습니다. 로고를 누르면 **모든 화면에서** 권한별 홈(회원 5-1, 비회원 1-1)으로 이동하며(PM 확정), 이 동작은 `features/auth`의 `HomeLogo`가 `useAuth()`·`getHomePath()`로 처리합니다. 화면은 `<Header center={<HomeLogo />} />`처럼 넣고, 프로필 수정 모드에서는 `disabled`를 전달합니다. 로고는 `href`가 있는 링크라 새 탭 열기·주소 복사가 됩니다. 로그인 확인 전(loading)·확인 실패(error)에는 목적지를 몰라 누를 수 없는 로고 그림으로 그립니다.
 서버 API 연동 전에는 `useAuth()`가 목업 값을 돌려줍니다. 개발 환경에서 주소에 `?auth=member` / `?auth=guest`를 붙이거나 `NEXT_PUBLIC_MOCK_AUTH`로 상태를 바꿔 회원·비회원 화면을 모두 확인합니다.
