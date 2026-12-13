@@ -3,8 +3,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { meQueryKey, withdrawMe } from '@/entities/user';
+import { useEndSession } from '@/features/auth';
 import { ApiError } from '@/shared/api/apiError';
-import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 interface UseWithdrawOptions {
@@ -15,10 +15,11 @@ interface UseWithdrawOptions {
 export const useWithdraw = ({ onSessionExpired }: UseWithdrawOptions) => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const endSession = useEndSession();
   const { mutate, isPending } = useMutation({
     mutationFn: withdrawMe,
-    // 탈퇴하면 세션이 지워지므로 새로고침하며 1-1로 이동해 남은 회원 데이터 캐시를 모두 비웁니다.
-    onSuccess: () => window.location.replace(ROUTES.landing),
+    // 탈퇴하면 세션도 지워지므로 로그아웃과 같이 비회원으로 바꾸고 1-1로 이동합니다.
+    onSuccess: endSession,
     onError: (error) => {
       const code = error instanceof ApiError ? error.code : null;
       // 회원 행이 남아 있으므로 탈퇴 완료로 넘어가지 않고 다시 시도하게 합니다. 다시 보내면 남은 단계가 이어집니다.
