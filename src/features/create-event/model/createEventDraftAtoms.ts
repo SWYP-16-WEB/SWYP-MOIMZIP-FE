@@ -25,9 +25,14 @@ export const createEventDraftAtom = atom((get) => get(draftStateAtom));
 export const restoreCreateEventDraftAtom = atom(null, (get, set) => {
   if (typeof window === 'undefined') return;
   const restoreState = get(storageRestoreStateAtom);
-  if (restoreState === 'restored') return;
-
   const current = get(draftStateAtom);
+  if (restoreState === 'restored') {
+    // 복원 이후 쓰기만 실패했다면 저장값을 다시 읽지 않고 메모리의 최신 초안을 재저장합니다.
+    if (!current.storageAvailable)
+      set(draftStateAtom, { ...current, storageAvailable: writeDraft(current.draft) });
+    return;
+  }
+
   // 삭제가 실패했더라도 명시적으로 비운 이전 초안을 다시 읽지 않습니다.
   if (restoreState === 'cleared') {
     let storageAvailable = removeDraft();
