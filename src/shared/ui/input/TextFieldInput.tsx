@@ -9,6 +9,7 @@ interface TextFieldInputProps extends Omit<
   value: string;
   maxLength: number;
   invalid?: boolean;
+  maxRows?: number;
   className?: string;
 }
 
@@ -20,6 +21,8 @@ export const TextFieldInput = ({
   invalid,
   placeholder,
   className,
+  maxRows,
+  style,
   ...props
 }: TextFieldInputProps) => (
   <div
@@ -29,7 +32,11 @@ export const TextFieldInput = ({
     )}
   >
     <div className='grid min-w-0 flex-1'>
-      <span aria-hidden className={cn(TEXT_STYLE, 'invisible')}>
+      <span
+        aria-hidden
+        className={cn(TEXT_STYLE, 'invisible overflow-hidden')}
+        style={maxRows ? { maxHeight: `${maxRows * 1.8}rem` } : undefined}
+      >
         {value || placeholder}{' '}
       </span>
       <textarea
@@ -39,9 +46,11 @@ export const TextFieldInput = ({
         maxLength={maxLength}
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
+        style={{ ...style, ...(maxRows ? { maxHeight: `${maxRows * 1.8}rem` } : {}) }}
         className={cn(
           TEXT_STYLE,
-          'resize-none overflow-hidden bg-transparent text-text-white outline-none placeholder:text-text-white/50 disabled:cursor-not-allowed',
+          'min-h-0 resize-none overflow-hidden bg-transparent text-text-white outline-none placeholder:text-text-white/50 disabled:cursor-not-allowed',
+          maxRows && 'overflow-y-auto',
         )}
       />
     </div>

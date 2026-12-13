@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useAuth } from '@/entities/user';
+import { saveLoginEntryPoint, useAuth } from '@/entities/user';
 import { HomeLogo } from '@/features/auth';
 import { trackEvent } from '@/shared/analytics';
 import invitationImage from '@/shared/assets/images/invitation.svg';
@@ -30,16 +30,18 @@ export const LandingView = () => {
     if (status === 'member') router.replace(ROUTES.memberHome);
   }, [status, router]);
 
+  const handleLoginClick = () => {
+    saveLoginEntryPoint('landing_1_1');
+    router.push(ROUTES.login);
+  };
+
   // 1-1은 비회원 화면이므로 로그인 여부를 확인하기 전(loading)과 회원(이동 중)에는 그리지 않습니다.
   // 회원이 이동 전에 비회원 버튼(새 이벤트 만들기, 관리 코드, 로그인 아이콘)을 누르지 않게 하기 위해서입니다.
   if (status === 'loading' || status === 'member') return null;
 
   return (
     <>
-      <Header
-        center={<HomeLogo />}
-        right={<HeaderMyPageButton onClick={() => router.push(ROUTES.login)} />}
-      />
+      <Header center={<HomeLogo />} right={<HeaderMyPageButton onClick={handleLoginClick} />} />
       <main className='flex flex-1 flex-col'>
         <PageIntro
           title='새로운 이벤트를 만들어보세요'

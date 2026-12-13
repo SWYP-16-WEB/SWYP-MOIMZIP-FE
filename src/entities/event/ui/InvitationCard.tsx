@@ -3,7 +3,12 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/shared/utils/cn';
 
-import { formatEventAt, formatFee, getDirectionParticle } from '../model/formatInvitation';
+import {
+  formatEventAt,
+  formatFee,
+  getDirectionParticle,
+  splitPastTitle,
+} from '../model/formatInvitation';
 import type { Invitation } from '../model/invitation';
 import type { InvitationCardSize } from './invitationCardStyles';
 import { INVITATION_CARD_STYLES } from './invitationCardStyles';
@@ -54,6 +59,8 @@ export const InvitationCard = ({
   const isInline = size === 'small' && hasPhoto;
   const lineClassName = isInline ? 'inline' : 'block';
   const highlightClassName = layout.highlight;
+  // 과거형(1-3)은 시안처럼 제목 앞부분(이름)만 강조하고, 초대 문구는 제목 전체를 강조합니다.
+  const titleParts = isPast ? splitPastTitle(title) : { highlight: title, rest: '' };
 
   const paddingTop =
     'paddingTop' in layout
@@ -93,7 +100,8 @@ export const InvitationCard = ({
       <p className={cn('w-full', layout.message, photoGap)}>
         <span className={lineClassName}>
           {/* 모임 유형은 2-1 상단 문구에만 쓰고 카드에는 제목만 보여 줍니다. */}
-          <Highlight className={highlightClassName}>{title}</Highlight>
+          <Highlight className={highlightClassName}>{titleParts.highlight}</Highlight>
+          {titleParts.rest}
         </span>{' '}
         <span className={lineClassName}>
           <Highlight className={highlightClassName}>{formatEventAt(eventAt)}</Highlight>

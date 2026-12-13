@@ -21,15 +21,28 @@ export const getDateLabel = (date: string | null) => {
   return `${year}년 ${month}월 ${day}일`;
 };
 
-export const getEventFormErrors = (values: EventFormValues, now: Date) => {
+export const getEventFormErrors = (
+  values: EventFormValues,
+  now: Date,
+  original?: EventFormValues,
+) => {
   const today = getToday(now);
   const eventAt = getEventAt(values.date, values.time);
+  // API-05는 바꾸지 않은 지난 행사 시각·마감일을 허용합니다.
+  const unchangedEventAt =
+    original !== undefined &&
+    eventAt !== null &&
+    eventAt === getEventAt(original.date, original.time);
+  const unchangedDeadline = original !== undefined && values.rsvpDeadline === original.rsvpDeadline;
   return {
     title: !values.title.trim() || values.title.length > 16 ? '제목을 1~16자로 입력해주세요.' : '',
-    date: !hasEventDate(values.date) || values.date < today ? '오늘부터 날짜를 선택해주세요.' : '',
+    date:
+      !hasEventDate(values.date) || (!unchangedEventAt && values.date < today)
+        ? '오늘부터 날짜를 선택해주세요.'
+        : '',
     time: !hasTime(values.time)
       ? '시간을 18시, 18:30 또는 18시 30분 형식으로 입력해주세요.'
-      : eventAt && new Date(eventAt).getTime() <= now.getTime()
+      : !unchangedEventAt && eventAt && new Date(eventAt).getTime() <= now.getTime()
         ? '현재 시각 이후의 시간을 입력해주세요.'
         : '',
     place: !values.place.trim() || values.place.length > 16 ? '장소를 1~16자로 입력해주세요.' : '',
@@ -44,7 +57,7 @@ export const getEventFormErrors = (values: EventFormValues, now: Date) => {
       values.rsvpDeadline &&
       (!hasEventDate(values.rsvpDeadline) ||
         !values.date ||
-        values.rsvpDeadline < today ||
+        (!unchangedDeadline && values.rsvpDeadline < today) ||
         values.rsvpDeadline > values.date)
         ? '응답마감일은 오늘부터 모임 날짜까지 선택할 수 있어요.'
         : '',

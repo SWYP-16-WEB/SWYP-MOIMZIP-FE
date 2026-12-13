@@ -1,0 +1,82 @@
+'use client';
+
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+
+import type { EventReminder } from '@/entities/event';
+import { useMinuteClock } from '@/shared/hooks/useMinuteClock';
+import { useToast } from '@/shared/ui';
+
+import {
+  createReminderForm,
+  getReminderSubmission,
+  hasReminderDay,
+  REMINDER_DAYS,
+  REMINDER_MESSAGES,
+  type ReminderFormValues,
+} from './reminderForm';
+
+interface UseReminderFormOptions {
+  eventAt: string;
+  initialReminder: EventReminder | null;
+  onSave: (reminder: EventReminder) => void | Promise<void>;
+}
+
+export const useReminderForm = ({ eventAt, initialReminder, onSave }: UseReminderFormOptions) => {
+  const [values, setValues] = useState(() => createReminderForm(eventAt, initialReminder));
+  const { now } = useMinuteClock();
+  const [isPending, setIsPending] = useState(false);
+  const [hasSaveError, setHasSaveError] = useState(false);
+  const pending = useRef(false);
+  const active = useRef(false);
+  const { showToast } = useToast();
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  const handleChange = (patch: Partial<ReminderFormValues>) => {
+    if (pending.current) return;
+    setValues((previous) => ({ ...previous, ...patch }));
+    setHasSaveError(false);
+  };
+  const handleTitleChange = (title: string) =>
+    handleChange({ title: title.replace(/[\r\n]/g, '') });
+  const handleTitleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+  };
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending.current) return;
+    setHasSaveError(false);
+    const submission = getReminderSubmission(values, eventAt, Date.now());
+    if (submission.error) {
+      showToast(REMINDER_MESSAGES[submission.error]);
+      return;
+    }
+    pending.current = true;
+    setIsPending(true);
+    try {
+      await onSave(submission.reminder);
+    } catch {
+      if (active.current) setHasSaveError(true);
+    } finally {
+      pending.current = false;
+      if (active.current) setIsPending(false);
+    }
+  };
+  const dayOptions = REMINDER_DAYS.map((days) => ({
+    days,
+    disabled: isPending || now === null || !hasReminderDay(eventAt, days, now.getTime()),
+  }));
+  return {
+    values,
+    dayOptions,
+    isPending,
+    hasSaveError,
+    handleChange,
+    handleTitleChange,
+    handleTitleKeyDown,
+    handleSubmit,
+  };
+};
