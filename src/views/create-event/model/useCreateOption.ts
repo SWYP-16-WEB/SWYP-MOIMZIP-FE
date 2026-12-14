@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from 'react';
 
 import { meQueryKey, useAuth } from '@/entities/user';
 import { clearCreateEventLoginEntry, useCreateEventDraft } from '@/features/create-event';
+import { trackEvent } from '@/shared/analytics';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -37,6 +38,13 @@ export const useCreateOption = () => {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canContinue || !path) return;
+    const userType = status === 'member' ? 'member' : status === 'guest' ? 'light' : null;
+    if (option && userType) {
+      trackEvent('select_prep_option', {
+        option_type: option === 'preparation' ? 'with_ai' : 'invite_only',
+        user_type: userType,
+      });
+    }
     const needsLogin = path === ROUTES.login;
     if (needsLogin) {
       if (!prepareLogin()) {

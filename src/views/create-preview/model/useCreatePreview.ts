@@ -48,7 +48,8 @@ export const useCreatePreview = () => {
       showToast('완성 정보를 보관하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
       return;
     }
-    // 실제 저장 성공이 아니므로 Phase 1에서는 작성 내용을 지우지 않습니다.
+    // 실제 저장 성공이 아니므로 complete_event_creation을 보내거나 작성 내용을 지우지 않습니다.
+    // API-01 연동 시 요청 시점의 값으로 trackCreateEventSuccess를 성공(201) 콜백에서만 호출합니다.
     startTransition(() => router.push(ROUTES.createShare));
   };
 

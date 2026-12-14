@@ -3,6 +3,7 @@
 import { type MouseEvent, type PointerEvent, useId } from 'react';
 
 import { CHECKLIST_ITEM_LIMITS } from '@/entities/event';
+import { type GaEventParams, trackEvent } from '@/shared/analytics';
 import {
   BottomSheet,
   FilledInput,
@@ -20,10 +21,11 @@ type ChecklistEditor = ReturnType<typeof useChecklistItemEditor>;
 interface ChecklistItemSheetProps {
   editor: ChecklistEditor;
   readOnly: boolean;
+  entryPoint: GaEventParams['interact_checklist']['entry_point'];
 }
 const INPUT_CLASS_NAME = 'h-[5.2rem] bg-bg-primary/15 body-sb-16';
 
-export const ChecklistItemSheet = ({ editor, readOnly }: ChecklistItemSheetProps) => {
+export const ChecklistItemSheet = ({ editor, readOnly, entryPoint }: ChecklistItemSheetProps) => {
   const formId = useId();
   const memoId = useId();
   const urlId = useId();
@@ -48,6 +50,7 @@ export const ChecklistItemSheet = ({ editor, readOnly }: ChecklistItemSheetProps
       showToast('항목 이름을 먼저 입력해 주세요');
       return;
     }
+    trackEvent('interact_checklist', { action_type: 'naver_shopping', entry_point: entryPoint });
     window.open(
       `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(keyword)}`,
       '_blank',
@@ -58,7 +61,9 @@ export const ChecklistItemSheet = ({ editor, readOnly }: ChecklistItemSheetProps
     if (!purchaseUrl) {
       event.preventDefault();
       showToast('올바른 구매링크를 먼저 입력해 주세요.');
+      return;
     }
+    trackEvent('interact_checklist', { action_type: 'open_saved_link', entry_point: entryPoint });
   };
   const handleBlurEmptySpace = (event: PointerEvent<HTMLFormElement>) => {
     const clicked = event.target;
