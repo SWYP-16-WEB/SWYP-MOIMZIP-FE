@@ -44,7 +44,7 @@ export const EventDateField = ({
 
   useEffect(() => {
     if (!open) return;
-    // 내지 안에서 캘린더 전체를 올려 봉투 앞면에 가리지 않게 합니다. (가려지는 높이는 Envelope의 scroll-padding이 뺍니다)
+    // 열린 캘린더 전체가 화면 안에 보이도록 페이지를 스크롤합니다. (봉투 앞면과 겹치지 않는 여백은 EventForm이 둡니다)
     calendarRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
 

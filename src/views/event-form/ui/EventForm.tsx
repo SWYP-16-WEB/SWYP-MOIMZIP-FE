@@ -90,8 +90,8 @@ export const EventForm = ({
                 className='size-full object-contain'
               />
             }
-            scrollable
-            className='flex-1 basis-0'
+            growable
+            className='flex-1'
           >
             <form
               id={formId}
@@ -99,7 +99,8 @@ export const EventForm = ({
               aria-busy={disabled}
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
-                calendar && 'pb-[30rem]',
+                // 열린 캘린더(약 24rem)가 내지 밖으로 잘리거나 봉투 앞면(내지 하단 위 26.923cqw)에 가리지 않도록 내지를 늘립니다.
+                calendar && 'pb-[calc(24rem+26.923cqw)]',
               )}
               onSubmit={(event) => {
                 event.preventDefault();
