@@ -59,7 +59,7 @@ const CreateReminderEditor = ({
   onSave,
   onBack,
 }: CreateReminderEditorProps) => {
-  const form = useReminderForm({ eventAt, initialReminder, onSave });
+  const form = useReminderForm({ entryPoint: '3-4', eventAt, initialReminder, onSave });
   return (
     <ReminderLayout onBack={onBack} busy={form.isPending}>
       <ReminderForm form={form} />

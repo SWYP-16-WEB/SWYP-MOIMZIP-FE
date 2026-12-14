@@ -339,19 +339,21 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
   2. 해당 Google Analytics 태그의 **이벤트 설정 공유**에 `debug_mode`를 추가하고, 값은 위의 변수를 선택합니다. 상수 `true`나 문자열 `"true"`를 넣지 않습니다. 일반 운영 접속에서는 `undefined`가 되어 매개변수를 생략합니다.
   3. 코드 반영과 태그 설정 게시 후 Tag Assistant를 종료한 별도 세션에서 `?ga_debug=1` → 쿼리 제거 후 새로고침 → `?ga_debug=0` 후 새로고침을 비교합니다. 일반 운영 접속에서는 디버그 값이 없어야 합니다. 태그 미리보기 자체가 디버그를 켜므로, 미리보기에서 `_dbg=1`이 보이는 것만으로 이 연결을 검증하지 않습니다.
 - 디버그 검수는 `config`·개별 `event` 인자뿐 아니라 실제 `collect` 요청의 Query String·POST Payload도 확인합니다. `_dbg=1`만 확인하지 않고 `ep.debug_mode=true`도 확인하며, 실제 DebugView 수신과 개발자 트래픽 필터 결과를 별도로 확인합니다. 자동 이벤트를 추가로 보내거나 수집 요청을 변조하지 않습니다.
+- `save_reminder`는 검증된 발송일 칩 값(7·3·1·0)을 `days_before`로 전송합니다. 저장 중 중복 제출·검증 실패·저장 실패에는 보내지 않으며 제목·본문·실제 발송 시각은 포함하지 않습니다. 생성 중에는 프론트 초안 저장 완료를, 생성 후에는 기존 저장 함수의 성공을 기준으로 하며 현재 생성 후 저장 함수는 목업입니다.
 - 공식 설정 참고: [모든 이벤트의 디버그 설정](https://support.google.com/analytics/answer/7201382), [공유 이벤트 매개변수](https://support.google.com/tagmanager/answer/17326492).
 
-| 이벤트                                  | 연결 위치                                                                                            | 상태                                |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `click_create_event`                    | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                           | 연결                                |
-| `view_invitation`                       | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음                 | 연결 (API-06 연동 전 목업)          |
-| `submit_rsvp`                           | 2-1 `useRsvpForm` 제출 성공 후                                                                       | 연결 (API-07 연동 전 목업)          |
-| `complete_login`                        | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음        | 연결                                |
-| `share_invitation`                      | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송      | 연결                                |
-| `select_prep_option`                    | 3-3 `useCreateOption`. 선택된 옵션의 [다음] 클릭. 인증 미확인 시 유형을 추정하지 않음                | 연결                                |
-| `interact_checklist`                    | 7-1 토글·7-2/3 저장 성공·유효한 외부 링크 클릭. 생성 중/생성 후 진입 경로 전달                       | 연결 (API 연동 전 목업)             |
-| `complete_event_creation`               | `features/create-event`의 `trackCreateEventSuccess`. 제출 당시 값으로 API-01 성공(201) 콜백에서 호출 | 연결 함수만 준비, 목업에서는 미전송 |
-| 그 외(`copy_host_code`·`save_reminder`) | 타입만 정의                                                                                          | 미연결                              |
+| 이벤트                    | 연결 위치                                                                                            | 상태                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `click_create_event`      | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                           | 연결                                |
+| `view_invitation`         | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음                 | 연결 (API-06 연동 전 목업)          |
+| `submit_rsvp`             | 2-1 `useRsvpForm` 제출 성공 후                                                                       | 연결 (API-07 연동 전 목업)          |
+| `complete_login`          | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음        | 연결                                |
+| `share_invitation`        | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송      | 연결                                |
+| `select_prep_option`      | 3-3 `useCreateOption`. 선택된 옵션의 [다음] 클릭. 인증 미확인 시 유형을 추정하지 않음                | 연결                                |
+| `interact_checklist`      | 7-1 토글·7-2/3 저장 성공·유효한 외부 링크 클릭. 생성 중/생성 후 진입 경로 전달                       | 연결 (API 연동 전 목업)             |
+| `complete_event_creation` | `features/create-event`의 `trackCreateEventSuccess`. 제출 당시 값으로 API-01 성공(201) 콜백에서 호출 | 연결 함수만 준비, 목업에서는 미전송 |
+| `copy_host_code`          | 4-1 관리 코드 복사 클릭. 중복 실행 차단 후 `user_type: 'light'`만 전달                               | 연결                                |
+| `save_reminder`           | 2-3 검증 통과 후 저장 완료. 생성 중 초안은 `3-4`, 생성 후 예약 저장은 `4-2`                          | 연결 (생성 후 API 연동 전 목업)     |
 
 - `complete_event_creation`은 실제 API-01 성공에만 연결합니다. `trackCreateEventSuccess({ ...submittedRequest, userType, usedAi })`에 요청 시점의 값을 전달하며 `usedAi`는 항목 개수로 추정하지 않습니다. 직접 입력은 `CUSTOM`을 보내고 제목·직접 입력한 유형·사진 키·메모·구매 주소·계좌 정보 원문은 이벤트에 싣지 않습니다. 현재 3-4의 목업 완료·저장소 저장 성공에서는 전송하지 않습니다.
 - `interact_checklist`의 수정·추가·삭제는 저장 성공 후 집계합니다. 편집창 열기·취소·입력 검증/저장 실패는 집계하지 않으며 쇼핑·저장 링크는 유효한 클릭만 집계합니다. 체크 토글은 사용자 클릭을 집계하고 자동 재시도·캐시 갱신으로 중복 전송하지 않습니다.
