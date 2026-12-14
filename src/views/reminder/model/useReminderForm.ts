@@ -3,6 +3,7 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import type { EventReminder } from '@/entities/event';
+import { type GaEventParams, trackEvent } from '@/shared/analytics';
 import { useMinuteClock } from '@/shared/hooks/useMinuteClock';
 import { useToast } from '@/shared/ui';
 
@@ -16,12 +17,18 @@ import {
 } from './reminderForm';
 
 interface UseReminderFormOptions {
+  entryPoint: GaEventParams['save_reminder']['entry_point'];
   eventAt: string;
   initialReminder: EventReminder | null;
   onSave: (reminder: EventReminder) => void | Promise<void>;
 }
 
-export const useReminderForm = ({ eventAt, initialReminder, onSave }: UseReminderFormOptions) => {
+export const useReminderForm = ({
+  entryPoint,
+  eventAt,
+  initialReminder,
+  onSave,
+}: UseReminderFormOptions) => {
   const [values, setValues] = useState(() => createReminderForm(eventAt, initialReminder));
   const { now } = useMinuteClock();
   const [isPending, setIsPending] = useState(false);
@@ -58,6 +65,11 @@ export const useReminderForm = ({ eventAt, initialReminder, onSave }: UseReminde
     setIsPending(true);
     try {
       await onSave(submission.reminder);
+      // 3-4는 초안 반영 후, 4-2는 저장 요청 성공 후에만 전송합니다.
+      trackEvent('save_reminder', {
+        entry_point: entryPoint,
+        days_before: submission.daysBefore,
+      });
     } catch {
       if (active.current) setHasSaveError(true);
     } finally {

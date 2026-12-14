@@ -3,6 +3,7 @@
 import Image from 'next/image';
 
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
+import { type GaEventParams, trackEvent } from '@/shared/analytics';
 import {
   CircularProgress,
   Footer,
@@ -22,6 +23,7 @@ import { ChecklistSurface } from './ChecklistSurface';
 
 interface ChecklistScreenProps extends ChecklistItemActions {
   items: ChecklistRow[];
+  entryPoint: GaEventParams['interact_checklist']['entry_point'];
   eventType: EventType;
   loading: boolean;
   error: boolean;
@@ -37,6 +39,7 @@ interface ChecklistScreenProps extends ChecklistItemActions {
 
 export const ChecklistScreen = ({
   items,
+  entryPoint,
   eventType,
   loading,
   error,
@@ -55,10 +58,16 @@ export const ChecklistScreen = ({
   const editor = useChecklistItemEditor({
     items,
     readOnly,
+    entryPoint,
     onCreateItem,
     onUpdateItem,
     onDeleteItem,
   });
+  const handleToggle = (key: string, isDone: boolean) => {
+    if (readOnly || !items.some((item) => item.key === key && item.isDone !== isDone)) return;
+    onToggle(key, isDone);
+    trackEvent('interact_checklist', { action_type: 'check_toggle', entry_point: entryPoint });
+  };
   const completedCount = items.filter((item) => item.isDone).length;
   const showItems = items.length > 0;
   const showLoading = loading && !showItems;
@@ -101,7 +110,7 @@ export const ChecklistScreen = ({
             <ChecklistList
               items={items}
               disabled={readOnly}
-              onToggle={onToggle}
+              onToggle={handleToggle}
               onEdit={editor.handleEdit}
             />
           ) : (
@@ -126,7 +135,7 @@ export const ChecklistScreen = ({
           <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
         </Footer>
       </main>
-      <ChecklistItemSheet editor={editor} readOnly={readOnly} />
+      <ChecklistItemSheet editor={editor} readOnly={readOnly} entryPoint={entryPoint} />
     </ChecklistSurface>
   );
 };

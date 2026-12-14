@@ -17,6 +17,7 @@ export const EventChecklistView = ({ eventId }: EventChecklistViewProps) => {
 
   return (
     <ChecklistScreen
+      entryPoint='detail_6_1'
       items={checklist.items.map((item) => ({
         key: String(item.itemId),
         content: item.content,

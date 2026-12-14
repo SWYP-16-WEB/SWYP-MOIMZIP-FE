@@ -57,12 +57,12 @@ export const getReminderSubmission = (
   eventAt: string,
   now: number,
 ):
-  | { reminder: EventReminder; error?: never }
+  | { reminder: EventReminder; daysBefore: (typeof REMINDER_DAYS)[number]; error?: never }
   | { reminder?: never; error: keyof typeof REMINDER_MESSAGES } => {
   const { days, meridiem, hour, minute, title, message } = values;
+  const daysBefore = REMINDER_DAYS.find((day) => day === days);
+  if (daysBefore === undefined) return { error: 'required' };
   const hasDateTime =
-    days !== null &&
-    REMINDER_DAYS.some((day) => day === days) &&
     (meridiem === 'AM' || meridiem === 'PM') &&
     hour !== null &&
     REMINDER_HOURS.some((option) => option.value === hour) &&
@@ -74,9 +74,9 @@ export const getReminderSubmission = (
     message.length <= REMINDER_LIMITS.message;
   if (!hasDateTime || !hasMessage) return { error: 'required' };
   const hours = (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0);
-  const timestamp = getReminderDay(eventAt, days) + hours * HOUR + Number(minute) * MINUTE;
+  const timestamp = getReminderDay(eventAt, daysBefore) + hours * HOUR + Number(minute) * MINUTE;
   if (!Number.isFinite(timestamp) || timestamp <= now || timestamp >= Date.parse(eventAt))
     return { error: 'time' };
   const date = new Date(timestamp + KST_OFFSET).toISOString().slice(0, 19);
-  return { reminder: { reminderAt: `${date}+09:00`, title, message } };
+  return { reminder: { reminderAt: `${date}+09:00`, title, message }, daysBefore };
 };

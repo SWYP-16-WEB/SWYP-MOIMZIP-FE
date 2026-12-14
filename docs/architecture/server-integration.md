@@ -298,6 +298,15 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - [ ] 409 `REMINDER_*`·`EVENT_ENDED`, 410 `EVENT_EXPIRED` 처리 ([행사 시각에 따라 바뀌는 것](#행사-시각에-따라-바뀌는-것))
 - [ ] 실제 배포 주소에서 쿠키 전달과 아이폰 Safari·카카오톡 인앱 브라우저 로그인 유지 확인
 
+## 카카오톡 공유 SDK
+
+- 4-1·6-1은 `features/share-invitation`의 공통 훅으로 링크 복사와 카카오 피드 공유를 실행합니다. SDK 기반 코드는 `shared/sdk/kakao.ts`, 스크립트는 루트 레이아웃에 둡니다.
+- `.env.local`·배포 환경의 `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY`에 **JavaScript 키**를 넣고 개발 서버 재시작·배포 재빌드합니다. 실제 키는 저장소에 넣지 않습니다. JavaScript 키는 브라우저에 공개되는 키이며 REST API 키·Admin 키를 넣지 않습니다.
+- 카카오디벨로퍼스에서 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 실제 서비스 주소를 등록합니다. 로컬 검증 주소도 포트를 포함해 등록합니다. [공식 안내](https://developers.kakao.com/docs/ko/kakaotalk-share/js-link)
+- 키가 없으면 SDK 스크립트를 불러오지 않습니다. 키 미설정·SDK 로딩 실패는 기존 공유 실패 처리로 이어지고 링크 복사는 독립적으로 사용할 수 있습니다. 브라우저 공유나 자동 복사로 대체하지 않습니다.
+- 공유 템플릿은 모임 제목·원격 `photoUrl`·공개 링크만 사용합니다. 사진이 없거나 blob/data 주소면 `/images/og-image.png`의 절대 주소를 사용합니다. 카카오 서버가 이미지에 접근할 수 있는 배포 주소가 필요합니다. 관리 코드는 전달하지 않습니다.
+- SDK 호출은 클릭 안에서 동기 실행합니다. 호출 완료는 실제 전송 완료가 아니므로 성공 토스트를 표시하지 않습니다. 키·도메인 등록 후 실제 카카오톡 전송은 별도로 검증합니다.
+
 ## GA4
 
 PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
@@ -318,21 +327,36 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 ### 구현 위치와 환경
 
 - 이벤트명·매개변수 타입과 전송 함수는 `shared/analytics`에 있습니다. 화면은 `trackEvent('이벤트명', { ... })`만 호출하며, 명세표에 없는 이벤트명·값은 타입 오류가 납니다.
-- 스크립트는 루트 레이아웃(`app/layout.tsx`)에서 불러옵니다. 초기화 코드(`gtag('config')`)는 화면의 이벤트 전송보다 먼저 실행되도록 `beforeInteractive`로 넣습니다.
+- 스크립트는 루트 레이아웃(`app/layout.tsx`)에서 불러옵니다. 초기화 코드는 `beforeInteractive`에서 실행하고, 디버그일 때 `gtag('set', { debug_mode: true })`를 `config`보다 먼저 적용합니다. `config`와 `trackEvent` 모두 현재 주소·sessionStorage를 확인해 `debug_mode: true`를 전달합니다. 분석 도구 오류는 사용자 동작을 중단하지 않습니다.
 - 측정 ID 환경변수 `NEXT_PUBLIC_GA_MEASUREMENT_ID`는 Vercel **Production에만** 넣습니다. 비어 있으면 스크립트를 불러오지 않고 이벤트도 보내지 않습니다.
 - `debug_mode`
-  - Vercel Production 배포: 꺼짐. 주소에 `?ga_debug=1`을 붙이면 탭을 닫을 때까지(sessionStorage) 켜지고, `?ga_debug=0`으로 끕니다.
+  - Vercel Production 배포: 꺼짐. 주소에 `?ga_debug=1`을 붙이면 탭을 닫을 때까지(sessionStorage) 켜지고, `?ga_debug=0`으로 접속해 새로고침하면 저장된 검수 설정을 해제합니다.
   - Production이 아닌 배포(preview)·로컬: 측정 ID를 넣었다면 항상 켜짐. 배포 환경은 `next.config.ts`가 `VERCEL_ENV`를 `NEXT_PUBLIC_VERCEL_ENV`로 넘겨 판단합니다.
   - GA4 관리자에서 「개발자 트래픽」 데이터 필터를 활성화해야 debug_mode 데이터가 일반 보고서에서 빠집니다. (PM 설정)
 - 페이지 이동 page_view는 GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」으로 수집합니다. (기본 켜짐)
+- 자동 이벤트 디버그: 현재 등록된 Google 태그에서는 `config`·전역 `set`에 값을 전달해도 자동 `page_view`·`scroll`에 디버그 값이 누락되었습니다. Google 태그의 로컬 사본에서 **공유 이벤트 매개변수**로 지정하면 두 이벤트 모두 `ep.debug_mode=true`가 전송되는 것을 확인했습니다. 원격 태그 설정과 배포는 별도 반영해야 하며, 코드 변경만으로 완료되지 않습니다.
+  1. Google 태그 관리자에서 **JavaScript 변수**를 만들고 전역 변수 이름을 `moimzipGaDebugMode`로 지정합니다. 앱의 초기화 스크립트가 Google 태그 로드 전에 이 값을 `true` 또는 `undefined`로 설정합니다. 판단 기준은 위의 배포 환경·쿼리·sessionStorage 규칙과 같습니다.
+  2. 해당 Google Analytics 태그의 **이벤트 설정 공유**에 `debug_mode`를 추가하고, 값은 위의 변수를 선택합니다. 상수 `true`나 문자열 `"true"`를 넣지 않습니다. 일반 운영 접속에서는 `undefined`가 되어 매개변수를 생략합니다.
+  3. 코드 반영과 태그 설정 게시 후 Tag Assistant를 종료한 별도 세션에서 `?ga_debug=1` → 쿼리 제거 후 새로고침 → `?ga_debug=0` 후 새로고침을 비교합니다. 일반 운영 접속에서는 디버그 값이 없어야 합니다. 태그 미리보기 자체가 디버그를 켜므로, 미리보기에서 `_dbg=1`이 보이는 것만으로 이 연결을 검증하지 않습니다.
+- 디버그 검수는 `config`·개별 `event` 인자뿐 아니라 실제 `collect` 요청의 Query String·POST Payload도 확인합니다. `_dbg=1`만 확인하지 않고 `ep.debug_mode=true`도 확인하며, 실제 DebugView 수신과 개발자 트래픽 필터 결과를 별도로 확인합니다. 자동 이벤트를 추가로 보내거나 수집 요청을 변조하지 않습니다.
+- `save_reminder`는 검증된 발송일 칩 값(7·3·1·0)을 `days_before`로 전송합니다. 저장 중 중복 제출·검증 실패·저장 실패에는 보내지 않으며 제목·본문·실제 발송 시각은 포함하지 않습니다. 생성 중에는 프론트 초안 저장 완료를, 생성 후에는 기존 저장 함수의 성공을 기준으로 하며 현재 생성 후 저장 함수는 목업입니다.
+- 공식 설정 참고: [모든 이벤트의 디버그 설정](https://support.google.com/analytics/answer/7201382), [공유 이벤트 매개변수](https://support.google.com/tagmanager/answer/17326492).
 
-| 이벤트                         | 연결 위치                                                                                     | 상태                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------- |
-| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                    | 연결                       |
-| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음          | 연결 (API-06 연동 전 목업) |
-| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                                | 연결 (API-07 연동 전 목업) |
-| `complete_login`               | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음 | 연결                       |
-| 그 외(`select_prep_option` 등) | 타입만 정의                                                                                   | 미연결                     |
+| 이벤트                    | 연결 위치                                                                                            | 상태                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `click_create_event`      | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                           | 연결                                |
+| `view_invitation`         | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음                 | 연결 (API-06 연동 전 목업)          |
+| `submit_rsvp`             | 2-1 `useRsvpForm` 제출 성공 후                                                                       | 연결 (API-07 연동 전 목업)          |
+| `complete_login`          | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음        | 연결                                |
+| `share_invitation`        | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송      | 연결                                |
+| `select_prep_option`      | 3-3 `useCreateOption`. 선택된 옵션의 [다음] 클릭. 인증 미확인 시 유형을 추정하지 않음                | 연결                                |
+| `interact_checklist`      | 7-1 토글·7-2/3 저장 성공·유효한 외부 링크 클릭. 생성 중/생성 후 진입 경로 전달                       | 연결 (API 연동 전 목업)             |
+| `complete_event_creation` | `features/create-event`의 `trackCreateEventSuccess`. 제출 당시 값으로 API-01 성공(201) 콜백에서 호출 | 연결 함수만 준비, 목업에서는 미전송 |
+| `copy_host_code`          | 4-1 관리 코드 복사 클릭. 중복 실행 차단 후 `user_type: 'light'`만 전달                               | 연결                                |
+| `save_reminder`           | 2-3 검증 통과 후 저장 완료. 생성 중 초안은 `3-4`, 생성 후 예약 저장은 `4-2`                          | 연결 (생성 후 API 연동 전 목업)     |
+
+- `complete_event_creation`은 실제 API-01 성공에만 연결합니다. `trackCreateEventSuccess({ ...submittedRequest, userType, usedAi })`에 요청 시점의 값을 전달하며 `usedAi`는 항목 개수로 추정하지 않습니다. 직접 입력은 `CUSTOM`을 보내고 제목·직접 입력한 유형·사진 키·메모·구매 주소·계좌 정보 원문은 이벤트에 싣지 않습니다. 현재 3-4의 목업 완료·저장소 저장 성공에서는 전송하지 않습니다.
+- `interact_checklist`의 수정·추가·삭제는 저장 성공 후 집계합니다. 편집창 열기·취소·입력 검증/저장 실패는 집계하지 않으며 쇼핑·저장 링크는 유효한 클릭만 집계합니다. 체크 토글은 사용자 클릭을 집계하고 자동 재시도·캐시 갱신으로 중복 전송하지 않습니다.
 
 ## 미정 사항
 

@@ -1,85 +1,101 @@
 import assert from 'node:assert/strict';
-import { afterEach, test } from 'node:test';
+import { after, afterEach, test } from 'node:test';
 
-import { copyText } from '@/shared/utils/copyText';
+import type { KakaoFeedMessage } from '@/shared/sdk/kakao';
 
-import { shareInvitation } from './shareInvitation';
-
-const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+const originalKey = process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
+// 실제 키 없이 SDK 경계만 검증합니다.
+process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY = 'test-javascript-key';
 const data = { url: 'https://example.com/invitations/publicCode', title: '생일 모임' };
-const setNavigator = (value: object) =>
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
+const setWindow = (value: object) =>
+  Object.defineProperty(globalThis, 'window', { configurable: true, value });
 
 afterEach(() => {
-  if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
-  else Reflect.deleteProperty(globalThis, 'navigator');
+  if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
+  else Reflect.deleteProperty(globalThis, 'window');
+});
+after(() => {
+  if (originalKey === undefined) delete process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY;
+  else process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY = originalKey;
 });
 
-test('브라우저 공유에는 초대장 제목과 공개 링크만 전달한다', async () => {
-  let shared: unknown;
-  setNavigator({
-    share: async (value: unknown) => {
-      shared = value;
+test('사진이 없으면 공개 링크 기준의 기본 OG 이미지를 사용한다', async () => {
+  const { createInvitationShareMessage } = await import('./shareInvitation');
+  assert.deepEqual(createInvitationShareMessage(data), {
+    objectType: 'feed',
+    content: {
+      title: data.title,
+      imageUrl: 'https://example.com/images/og-image.png',
+      link: { mobileWebUrl: data.url, webUrl: data.url },
     },
   });
-  assert.equal(await shareInvitation(data), 'shared');
-  assert.deepEqual(shared, data);
 });
 
-test('공유 취소는 실패로 알리거나 링크를 자동 복사하지 않는다', async () => {
-  let copied = false;
-  setNavigator({
-    share: async () => {
-      throw new DOMException('cancelled', 'AbortError');
-    },
-    clipboard: {
-      writeText: async () => {
-        copied = true;
+test('대표 사진은 원격 주소만 사용하고 임시·잘못된 주소는 기본 이미지로 대체한다', async () => {
+  const { createInvitationShareMessage } = await import('./shareInvitation');
+  const photoUrl = 'https://images.example.com/photo.jpg';
+  assert.equal(createInvitationShareMessage({ ...data, photoUrl }).content.imageUrl, photoUrl);
+  assert.equal(
+    createInvitationShareMessage({ ...data, photoUrl: '/images/photo.png' }).content.imageUrl,
+    'https://example.com/images/photo.png',
+  );
+  ['blob:https://example.com/temp', 'data:image/png;base64,AA', 'invalid'].forEach((photo) => {
+    assert.equal(
+      createInvitationShareMessage({ ...data, photoUrl: photo }).content.imageUrl,
+      'https://example.com/images/og-image.png',
+    );
+  });
+});
+
+test('SDK를 초기화하고 제목·사진·공개 링크만 동기 전달한다', async () => {
+  const { shareInvitation } = await import('./shareInvitation');
+  let initialized = false;
+  let shared: KakaoFeedMessage | undefined;
+  let initCount = 0;
+  setWindow({
+    Kakao: {
+      isInitialized: () => initialized,
+      init: (key: string) => {
+        assert.equal(key, 'test-javascript-key');
+        initialized = true;
+        initCount += 1;
+      },
+      Share: {
+        sendDefault: (message: KakaoFeedMessage) => {
+          shared = message;
+        },
       },
     },
   });
-  assert.equal(await shareInvitation(data), 'cancelled');
-  assert.equal(copied, false);
+  const outcome = shareInvitation({ ...data, photoUrl: 'https://images.example.com/photo.jpg' });
+  // await 전에 호출되어 사용자 동작 안에서 SDK가 실행됩니다.
+  assert.equal(shared?.content.title, data.title);
+  assert.equal(await outcome, 'shared');
+  await shareInvitation(data);
+  assert.equal(initCount, 1);
+  assert.deepEqual(Object.keys(shared?.content ?? {}).sort(), ['imageUrl', 'link', 'title']);
 });
 
-test('공유를 지원하지 않으면 공개 링크 복사로 이어진다', async () => {
-  let copied = '';
-  setNavigator({
-    clipboard: {
-      writeText: async (value: string) => {
-        copied = value;
+test('SDK 미로딩·호출 실패를 공유 성공이나 자동 복사로 바꾸지 않는다', async () => {
+  const { shareInvitation } = await import('./shareInvitation');
+  setWindow({});
+  assert.equal(await shareInvitation(data), 'failed');
+  setWindow({
+    Kakao: {
+      isInitialized: () => true,
+      Share: {
+        sendDefault: () => {
+          throw new Error('denied');
+        },
       },
-    },
-  });
-  assert.equal(await shareInvitation(data), 'copied');
-  assert.equal(copied, data.url);
-});
-
-test('canShare가 false면 네이티브 공유를 호출하지 않고 복사한다', async () => {
-  setNavigator({
-    canShare: () => false,
-    share: async () => {
-      assert.fail('unsupported');
-    },
-    clipboard: { writeText: async () => {} },
-  });
-  assert.equal(await shareInvitation(data), 'copied');
-});
-
-test('공유 거부와 클립보드 실패를 성공으로 반환하지 않는다', async () => {
-  setNavigator({
-    share: async () => {
-      throw new Error('denied');
     },
   });
   assert.equal(await shareInvitation(data), 'failed');
-  setNavigator({
-    clipboard: {
-      writeText: async () => {
-        throw new Error('denied');
-      },
-    },
-  });
-  assert.equal(await copyText(data.url), false);
-  assert.equal(await copyText(''), false);
+});
+
+test('웹 주소가 아닌 링크는 SDK에 전달하지 않는다', async () => {
+  const { shareInvitation } = await import('./shareInvitation');
+  setWindow({ Kakao: { Share: { sendDefault: () => assert.fail('invalid link') } } });
+  assert.equal(await shareInvitation({ ...data, url: 'javascript:alert(1)' }), 'failed');
 });

@@ -26,7 +26,13 @@ export const useEventDetail = (eventId: string) => {
     isPending: isSharePending,
     handleCopyLink,
     handleShare,
-  } = useShareInvitation({ url: shareUrl, title: event.title });
+  } = useShareInvitation({
+    url: shareUrl,
+    title: event.title,
+    photoUrl: event.photoUrl,
+    screenName: '6-1',
+    userType: 'member',
+  });
 
   const handleBack = () => router.push(ROUTES.myEvents);
   const handleEdit = () => router.push(ROUTES.eventEdit(eventId));
