@@ -1,27 +1,29 @@
 'use client';
 
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { type ChangeEvent, useRef, useState } from 'react';
 
-import type { Attendance } from '@/entities/response';
+import { type GuestInvitation, invitationQueryKey } from '@/entities/event';
+import { type Attendance, submitRsvp, type SubmitRsvpRequest } from '@/entities/response';
 import { trackEvent } from '@/shared/analytics';
+import { isApiError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import { hasValidEmail, hasValidName } from './rsvpForm';
 import { saveRsvpRecord } from './rsvpRecord';
 
-// API-07 연동 전 퍼블리싱용 제출 대기 시간입니다. 연동 시 실제 요청(mutation)으로 바꿉니다.
-const MOCK_SUBMIT_DELAY = 600;
-
-const submitMockRsvp = () =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, MOCK_SUBMIT_DELAY);
-  });
+const FAILURE_MESSAGE = '응답을 보내지 못했어요. 잠시 후 다시 시도해 주세요.';
 
 export const useRsvpForm = (shareCode: string) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
+  // API-07 참석 응답
+  const { mutateAsync } = useMutation({
+    mutationFn: (request: SubmitRsvpRequest) => submitRsvp(shareCode, request),
+  });
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState({ name: false, email: false });
@@ -48,8 +50,7 @@ export const useRsvpForm = (shareCode: string) => {
     isSubmittingRef.current = true;
     setSubmittingAttendance(attendance);
     try {
-      // 연동 시 요청 본문: { name: name.trim(), attendance, email: email.trim() || null }
-      await submitMockRsvp();
+      await mutateAsync({ name: name.trim(), attendance, email: email.trim() || null });
       saveRsvpRecord(shareCode);
       // 저장 성공 후에만 보냅니다. 이메일은 값 대신 입력 여부만 보냅니다.
       trackEvent('submit_rsvp', {
@@ -57,11 +58,41 @@ export const useRsvpForm = (shareCode: string) => {
         has_email: email.trim() !== '',
       });
       router.push(ROUTES.invitationDone(shareCode));
-    } catch {
+    } catch (error) {
       isSubmittingRef.current = false;
       setSubmittingAttendance(null);
-      showToast('응답을 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+      handleSubmitError(error);
     }
+  };
+
+  // 에러는 HTTP 상태가 아니라 code로 나눕니다. (server-integration.md 에러 코드별 화면 처리)
+  const handleSubmitError = (error: unknown) => {
+    const code = isApiError(error) ? error.code : null;
+
+    // 409 응답 마감: 입력칸을 숨기고 응답 마감 안내를 보여 줍니다. (화면은 rsvpOpen으로 그리므로 그 값만 바꿈)
+    if (code === 'RSVP_CLOSED') {
+      queryClient.setQueryData<GuestInvitation>(invitationQueryKey(shareCode), (invitation) =>
+        invitation ? { ...invitation, rsvpOpen: false } : invitation,
+      );
+      return;
+    }
+
+    // 404 응답 중 초대장이 지워짐: 초대장을 다시 불러와 2-1 오류 화면으로 바꿉니다.
+    if (code === 'INVITATION_NOT_FOUND') {
+      void queryClient.invalidateQueries({ queryKey: invitationQueryKey(shareCode) });
+      return;
+    }
+
+    // 400 입력값 오류: 서버가 알려 준 입력칸에 에러를 표시합니다. 표시할 칸이 없으면 실패 토스트를 띄웁니다.
+    if (code === 'VALIDATION_FAILED' && isApiError(error)) {
+      const fields = new Set(error.errors.map(({ field }) => field));
+      if (fields.has('name') || fields.has('email')) {
+        setErrors({ name: fields.has('name'), email: fields.has('email') });
+        return;
+      }
+    }
+
+    showToast(FAILURE_MESSAGE);
   };
 
   return {
