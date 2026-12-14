@@ -7,18 +7,17 @@ import { useSyncExternalStore } from 'react';
 import { EVENT_TYPE_META, type GuestInvitation, InvitationCard } from '@/entities/event';
 import { getHomePath, useAuth } from '@/entities/user';
 import { HomeLogo } from '@/features/auth';
-import { Envelope, Footer, FooterButton, Header, PageTitle } from '@/shared/ui';
+import { Envelope, Footer, FooterButton, Header, IconButton, PageTitle } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
-import type { InvitationResult } from '../model/mockInvitation';
 import { hasRsvpRecord, subscribeRsvpRecord } from '../model/rsvpRecord';
+import { useInvitation } from '../model/useInvitation';
 import { useTrackInvitationView } from '../model/useTrackInvitationView';
 import { InvitationErrorView } from './InvitationErrorView';
 import { RsvpForm } from './RsvpForm';
 
 interface InvitationViewProps {
   shareCode: string;
-  result: InvitationResult;
 }
 
 const CLOSED_NOTICE =
@@ -28,10 +27,11 @@ const RESPONDED_NOTICE = '이미 응답을 완료한 초대장이에요.\n행사
 const getInvitationTypeName = ({ eventType, customEventType }: GuestInvitation) =>
   eventType === 'CUSTOM' && customEventType ? customEventType : EVENT_TYPE_META[eventType].label;
 
-// 2-1 초대장 조회·응답. 상태 우선순위: 오류·만료 → 응답 마감 → 이미 응답함 → 응답 가능
-export const InvitationView = ({ shareCode, result }: InvitationViewProps) => {
+// 2-1 초대장 조회·응답. 상태 우선순위: 조회 중·조회 실패 → 오류·만료 → 응답 마감 → 이미 응답함 → 응답 가능
+export const InvitationView = ({ shareCode }: InvitationViewProps) => {
   const router = useRouter();
   const { status } = useAuth();
+  const { result, isFetching, refetch } = useInvitation(shareCode);
   // 서버 렌더링 중에는 기록을 알 수 없어(null) 하단 영역을 그리지 않고, 브라우저에서 확인한 뒤 그립니다.
   const hasResponded = useSyncExternalStore(
     subscribeRsvpRecord,
@@ -41,6 +41,27 @@ export const InvitationView = ({ shareCode, result }: InvitationViewProps) => {
   useTrackInvitationView(result, hasResponded);
 
   if (result.status === 'error') return <InvitationErrorView />;
+  if (result.status === 'loading' || result.status === 'load_error') {
+    return (
+      <>
+        <Header center={<HomeLogo />} />
+        <main className='flex flex-1 flex-col' aria-busy={isFetching}>
+          {/* TODO: 기획·디자인 확정 후 로딩 안내와 조회 실패 문구·텍스트 재시도 버튼을 적용합니다. (초대장 수정 화면과 같은 임시 처리) */}
+          <div className='flex flex-1 items-center justify-center'>
+            {result.status === 'load_error' ? (
+              <IconButton
+                aria-label='초대장 다시 불러오기'
+                variant='plain'
+                icon={<span className='title-b-24'>↻</span>}
+                disabled={isFetching}
+                onClick={refetch}
+              />
+            ) : null}
+          </div>
+        </main>
+      </>
+    );
+  }
 
   const { invitation } = result;
   const notice = invitation.rsvpOpen ? (hasResponded ? RESPONDED_NOTICE : null) : CLOSED_NOTICE;
