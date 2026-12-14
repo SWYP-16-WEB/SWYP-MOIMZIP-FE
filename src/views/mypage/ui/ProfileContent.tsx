@@ -18,6 +18,8 @@ export const ProfileContent = ({ children }: ProfileContentProps) => {
       <ImageBox
         alt='프로필 사진'
         fallbackSrc={defaultProfileImage}
+        // 화면 첫 영역의 가장 큰 이미지(LCP)라 지연 로딩하지 않습니다.
+        loading='eager'
         className='mx-auto mt-[4.8rem]'
       />
       <section aria-labelledby={headingId} className='mt-[3.4rem]'>
