@@ -36,12 +36,12 @@ export const DatePickerSheet = ({
   onClose,
   onChange,
 }: DatePickerSheetProps) => {
-  const [wasOpen, setWasOpen] = useState(open);
+  const [calendarSession, setCalendarSession] = useState({ open, key: 0 });
   const [selectedDate, setSelectedDate] = useState(value);
 
   // 닫기·ESC·드래그는 임시 선택을 버리고, 다시 열 때 저장된 값으로 시작합니다.
-  if (wasOpen !== open) {
-    setWasOpen(open);
+  if (calendarSession.open !== open) {
+    setCalendarSession({ open, key: calendarSession.key + (open ? 1 : 0) });
     if (open) setSelectedDate(value);
   }
 
@@ -73,18 +73,18 @@ export const DatePickerSheet = ({
         </FooterButton>
       }
     >
-      {open && (
-        <DatePicker
-          variant='sheet'
-          value={selectedDate}
-          defaultMonth={defaultMonth}
-          minDate={minDate}
-          maxDate={maxDate}
-          disabled={disabled}
-          aria-label={title}
-          onChange={(date) => setSelectedDate(clearable && date === selectedDate ? null : date)}
-        />
-      )}
+      {/* 닫힘 애니메이션 중에도 본문 높이를 유지하고, 다시 열 때만 탐색 중인 월을 초기화합니다. */}
+      <DatePicker
+        key={calendarSession.key}
+        variant='sheet'
+        value={selectedDate}
+        defaultMonth={defaultMonth}
+        minDate={minDate}
+        maxDate={maxDate}
+        disabled={disabled}
+        aria-label={title}
+        onChange={(date) => setSelectedDate(clearable && date === selectedDate ? null : date)}
+      />
     </BottomSheet>
   );
 };
