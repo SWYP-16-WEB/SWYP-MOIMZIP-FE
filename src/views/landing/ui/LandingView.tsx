@@ -82,7 +82,12 @@ export const LandingView = () => {
         </section>
 
         <Footer>
-          <FooterButton type='submit' form={hostCodeForm.formId} disabled={hostCodeForm.isEmpty}>
+          <FooterButton
+            type='submit'
+            form={hostCodeForm.formId}
+            disabled={hostCodeForm.isEmpty || hostCodeForm.isSubmitting}
+            aria-busy={hostCodeForm.isSubmitting}
+          >
             확인
           </FooterButton>
         </Footer>
