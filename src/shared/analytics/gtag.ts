@@ -3,6 +3,8 @@ import type { GaEventName, GaEventParams } from './events';
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    // Google 태그의 공유 이벤트 매개변수가 읽는 값입니다. 꺼질 때는 false 대신 생략합니다.
+    moimzipGaDebugMode?: true;
   }
 }
 
@@ -27,7 +29,9 @@ const hasDebugMode = () => {
   } catch {
     // 저장소를 쓸 수 없어도 현재 주소와 배포 환경으로 판단합니다.
   }
-  return !IS_PRODUCTION_DEPLOY || query === '1' || (query !== '0' && storedDebug);
+  const debug = !IS_PRODUCTION_DEPLOY || query === '1' || (query !== '0' && storedDebug);
+  window.moimzipGaDebugMode = debug ? true : undefined;
+  return debug;
 };
 
 // 화면 코드보다 먼저 실행되도록 루트 레이아웃에서 beforeInteractive로 넣는 초기화 코드입니다.
@@ -46,7 +50,9 @@ window.gtag('js', new Date());
     if (query === '0') window.sessionStorage.removeItem(${JSON.stringify(DEBUG_STORAGE_KEY)});
     debug = debug || (query !== '0' && window.sessionStorage.getItem(${JSON.stringify(DEBUG_STORAGE_KEY)}) === '1');
   } catch (error) {}
-  // 자동 page_view·scroll 등도 같은 디버그 설정을 상속하도록 config 전에 적용합니다.
+  // Google 태그의 공유 이벤트 설정에서도 초기 페이지부터 같은 판단을 사용합니다.
+  window.moimzipGaDebugMode = debug ? true : undefined;
+  // config 상속과 별개로 공유 이벤트 설정 연결이 필요합니다.
   if (debug) window.gtag('set', { debug_mode: true });
   window.gtag('config', ${JSON.stringify(GA_MEASUREMENT_ID)}, debug ? { debug_mode: true } : {});
 })();
