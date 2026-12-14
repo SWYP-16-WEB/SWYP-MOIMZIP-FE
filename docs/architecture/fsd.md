@@ -237,7 +237,7 @@ export const SomeView = () => (
 - 버튼 컴포넌트는 `shared/ui/button`에 구현되어 있으며 `@/shared/ui`에서 가져옵니다. 생성 화면 전용 카드는 `views/create-event/ui`에 두고, 이미지와 문구·선택 상태를 props로 전달합니다. 사용 방법은 [버튼 컴포넌트 문서](../design/buttons.md)를 참고합니다.
 - 입력 컴포넌트는 `shared/ui/input`에 구현되어 있으며 `@/shared/ui`에서 가져옵니다. 공통 기반인 `InputBase`는 폴더 내부에서만 사용합니다. 사용 방법은 [입력 컴포넌트 문서](../design/inputs.md)를 참고합니다.
 
-- `DatePicker`는 도메인과 무관한 날짜 선택 UI로 `shared/ui/date-picker`에 둡니다. 선택값과 저장 처리는 상위 화면에서 관리합니다.
+- `DatePicker`와 `DatePickerSheet`는 도메인과 무관한 날짜 선택 UI로 `shared/ui/date-picker`에 둡니다. 날짜 계산·키보드 이동은 재사용하고, 시트는 공용 `BottomSheet` 안에서 임시 선택 후 [선택 완료] 시에만 값을 전달합니다. 생성·수정 화면의 날짜 제한과 저장 처리는 상위 화면에서 관리합니다.
 
 - `Toast`는 `shared/ui/toast`에 두며 문구는 호출부에서 전달합니다. Jotai 상태와 자동 닫힘은 공용 UI에서 관리하고, `app/layout.tsx`에서 `JotaiProvider` 안에 전역 표시 영역을 연결합니다. 표시·닫힘에 0.3초 페이드를 적용하며, 표시 시점의 포커스가 있는 모달에 연결하고, 닫힘·제거 시 남은 모달이나 본문으로 옮깁니다. 접근성 안내는 시각 표시와 분리해 빈 영역을 먼저 렌더링합니다.
 

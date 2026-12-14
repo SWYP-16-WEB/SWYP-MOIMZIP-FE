@@ -24,6 +24,7 @@ interface DatePickerProps extends Omit<
   minDate?: string;
   maxDate?: string;
   disabled?: boolean;
+  variant?: 'inline' | 'sheet';
 }
 
 export const DatePicker = ({
@@ -33,6 +34,7 @@ export const DatePicker = ({
   minDate: minDateString,
   maxDate: maxDateString,
   disabled = false,
+  variant = 'inline',
   className,
   'aria-label': ariaLabel = '날짜 선택',
   ...props
@@ -56,51 +58,78 @@ export const DatePicker = ({
     disabled,
   });
 
+  const isSheet = variant === 'sheet';
+  const navigationClassName = cn(
+    GLASS_CLASS_NAME,
+    isSheet
+      ? 'size-[3.5rem] bg-text-white/15 inset-ring-text-white/50'
+      : 'size-[2rem] bg-bg-primary/40 backdrop-blur-[0.4rem]',
+  );
+
   return (
     <div
       {...props}
       role={props.role ?? 'group'}
       aria-label={ariaLabel}
       className={cn(
-        GLASS_CLASS_NAME,
-        'w-[24.3rem] max-w-full rounded-[0.8rem] bg-bg-primary/40 px-[0.9rem] pt-[1rem] pb-[0.6rem] text-text-white shadow-[inset_0_0_0.6rem_var(--color-calendar-shadow)] backdrop-blur-[0.7rem]',
+        'max-w-full text-text-white',
+        isSheet
+          ? 'w-full'
+          : cn(
+              GLASS_CLASS_NAME,
+              'w-[24.3rem] rounded-[0.8rem] bg-bg-primary/40 px-[0.9rem] pt-[1rem] pb-[0.6rem] shadow-[inset_0_0_0.6rem_var(--color-calendar-shadow)] backdrop-blur-[0.7rem]',
+            ),
         className,
       )}
     >
-      <div className='mb-[1rem] flex h-[2.1rem] items-start justify-between pr-[0.6rem]'>
+      <div
+        className={cn(
+          'flex items-start justify-between',
+          isSheet ? 'mb-[0.6rem] h-[3.5rem] px-[0.7rem]' : 'mb-[1rem] h-[2.1rem] pr-[0.6rem]',
+        )}
+      >
         <span
           id={headingId}
           aria-live='polite'
           aria-atomic='true'
           className={cn(
             GLASS_CLASS_NAME,
-            'rounded-[1.2rem] bg-bg-primary/40 px-[0.8rem] py-[0.3rem] caption-rg-10 backdrop-blur-[0.4rem]',
+            isSheet
+              ? 'flex h-[3.5rem] items-center rounded-[2rem] bg-text-white/15 px-[1.3rem] body-md-16 font-normal inset-ring-text-white/50'
+              : 'rounded-[1.2rem] bg-bg-primary/40 px-[0.8rem] py-[0.3rem] caption-rg-10 backdrop-blur-[0.4rem]',
           )}
         >
           <span className='sr-only'>{ariaLabel} </span>
           {datePickerUtils.getMonthLabel(month)}
         </span>
-        <div className='flex gap-[1.2rem]'>
+        <div className={cn('flex', isSheet ? 'gap-[1.5rem]' : 'gap-[1.2rem]')}>
           <IconButton
             aria-label='이전 달'
             disabled={disabled || !hasPreviousMonth}
             onClick={() => handleMonthChange(-1)}
-            icon={<BackIcon className='size-[2rem]' focusable='false' />}
-            className={cn(GLASS_CLASS_NAME, 'size-[2rem] bg-bg-primary/40 backdrop-blur-[0.4rem]')}
+            icon={
+              <BackIcon className={isSheet ? 'size-[3.2rem]' : 'size-[2rem]'} focusable='false' />
+            }
+            className={navigationClassName}
           />
           <IconButton
             aria-label='다음 달'
             disabled={disabled || !hasNextMonth}
             onClick={() => handleMonthChange(1)}
-            icon={<NextIcon className='size-[2rem]' focusable='false' />}
-            className={cn(GLASS_CLASS_NAME, 'size-[2rem] bg-bg-primary/40 backdrop-blur-[0.4rem]')}
+            icon={
+              <NextIcon className={isSheet ? 'size-[3.2rem]' : 'size-[2rem]'} focusable='false' />
+            }
+            className={navigationClassName}
           />
         </div>
       </div>
       <table
         role='grid'
         aria-labelledby={headingId}
-        className='ml-[0.1rem] w-[calc(100%-0.1rem)] table-fixed border-collapse'
+        className={cn(
+          'table-fixed border-collapse',
+          isSheet ? 'w-full' : 'ml-[0.1rem] w-[calc(100%-0.1rem)]',
+        )}
       >
         <thead>
           <tr>
@@ -109,7 +138,12 @@ export const DatePicker = ({
                 key={label}
                 scope='col'
                 aria-label={`${datePickerUtils.WEEKDAYS[weekday]}요일`}
-                className='h-[2.2rem] p-0 text-center caption-md-8 text-text-white/70'
+                className={cn(
+                  'p-0 text-center',
+                  isSheet
+                    ? 'h-[3.3rem] caption-sb-12 text-text-white'
+                    : 'h-[2.2rem] caption-md-8 text-text-white/70',
+                )}
               >
                 {label}
               </th>
@@ -126,7 +160,10 @@ export const DatePicker = ({
                     key={dateKey}
                     aria-selected={dateState?.isSelected}
                     aria-disabled={dateState?.isDisabled}
-                    className='h-[2.8rem] p-0 text-center align-middle'
+                    className={cn(
+                      'p-0 text-center align-middle',
+                      isSheet ? 'h-[3.5rem]' : 'h-[2.8rem]',
+                    )}
                   >
                     {date ? (
                       <button
@@ -142,11 +179,17 @@ export const DatePicker = ({
                       >
                         <span
                           className={cn(
-                            'flex size-[2rem] items-center justify-center rounded-full caption-rg-12',
+                            'flex items-center justify-center rounded-full',
+                            isSheet ? 'size-[3.5rem] body-sb-16' : 'size-[2rem] caption-rg-12',
                             dateState?.isSelected
-                              ? 'bg-text-white text-bg-primary group-disabled/date:text-bg-primary/50'
+                              ? isSheet
+                                ? 'bg-bg-primary/15 text-text-white group-disabled/date:text-text-white/50'
+                                : 'bg-text-white text-bg-primary group-disabled/date:text-bg-primary/50'
                               : 'text-text-white group-disabled/date:text-text-white/50',
-                            'in-focus-visible:outline-[0.2rem] in-focus-visible:outline-offset-[0.2rem] in-focus-visible:outline-brand-secondary',
+                            'in-focus-visible:outline-[0.2rem] in-focus-visible:outline-offset-[0.2rem]',
+                            isSheet
+                              ? 'in-focus-visible:outline-text-white'
+                              : 'in-focus-visible:outline-brand-secondary',
                           )}
                         >
                           {date.getUTCDate()}
