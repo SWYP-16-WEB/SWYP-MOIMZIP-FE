@@ -41,11 +41,11 @@ export const useShareInvitation = ({
   const runAction = async (
     action: () => Promise<InvitationShareOutcome>,
     {
-      shareMethod,
+      actionType,
       copyMessage = '링크가 복사되었습니다',
       failureMessage = '공유하지 못했어요. 다시 시도해주세요.',
     }: {
-      shareMethod?: GaEventParams['share_invitation']['share_method'];
+      actionType?: GaEventParams['share_invitation']['share_method'] | 'copy_host_code';
       copyMessage?: string;
       failureMessage?: string;
     } = {},
@@ -54,9 +54,12 @@ export const useShareInvitation = ({
     pendingRef.current = true;
     setIsPending(true);
     // 명세는 클릭 시점 측정입니다. 성공·실패·취소 횟수로 해석하지 않습니다.
-    if (shareMethod && userType) {
+    if (actionType === 'copy_host_code') {
+      // 생성 결과에 관리 코드가 있는 초대장은 라이트 호스트가 만든 초대장입니다.
+      if (screenName === '4-1') trackEvent('copy_host_code', { user_type: 'light' });
+    } else if (actionType && userType) {
       trackEvent('share_invitation', {
-        share_method: shareMethod,
+        share_method: actionType,
         screen_name: screenName,
         user_type: userType,
       });
@@ -77,20 +80,21 @@ export const useShareInvitation = ({
   const handleCopyLink = () => {
     if (!url) return;
     void runAction(async () => ((await copyText(url)) ? 'copied' : 'failed'), {
-      shareMethod: 'copy_link',
+      actionType: 'copy_link',
       failureMessage: '링크를 복사하지 못했어요. 다시 시도해주세요.',
     });
   };
   const handleCopyHostCode = () => {
     if (!hostCode) return;
     void runAction(async () => ((await copyText(hostCode)) ? 'copied' : 'failed'), {
+      actionType: 'copy_host_code',
       copyMessage: '관리 코드가 복사되었어요.',
       failureMessage: '관리 코드를 복사하지 못했어요. 다시 시도해주세요.',
     });
   };
   const handleShare = () => {
     if (!url) return;
-    void runAction(() => shareInvitation({ url, title, photoUrl }), { shareMethod: 'kakao_share' });
+    void runAction(() => shareInvitation({ url, title, photoUrl }), { actionType: 'kakao_share' });
   };
 
   return { isPending, handleCopyLink, handleCopyHostCode, handleShare };

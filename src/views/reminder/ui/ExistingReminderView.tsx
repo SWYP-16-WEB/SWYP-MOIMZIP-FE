@@ -23,6 +23,7 @@ const ExistingReminderEditor = ({
   onBack,
 }: ExistingReminderEditorProps) => {
   const form = useReminderForm({
+    entryPoint: '4-2',
     eventAt,
     initialReminder,
     onSave: async (value) => {

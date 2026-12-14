@@ -93,7 +93,7 @@ entities/event/
 
 - 진행 중인 이벤트 상세(1-4)와 초대장 수정(6-1)은 디자인 시안에서 하나의 화면으로 통합되었습니다. 접속자 권한(주최자/참여자)에 따라 하단 버튼을 분기하는 `views` 슬라이스 하나로 구현합니다. 완료된 이벤트(1-3)는 별도 슬라이스(`views/past-event`)로 둡니다. 같은 route(`/events/[eventId]`)에서 API-09 상세의 `status`로 나누며, 연동 전에는 page가 `?mock=`으로 분기합니다.
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
-- GA4는 `shared/analytics`의 타입·전송 함수를 사용하고, 각 화면의 행동 발생 지점에서 호출합니다. 생성 성공용 `trackCreateEventSuccess`는 `features/create-event`에 두며 실제 API-01 성공 전에는 호출하지 않습니다. 체크리스트는 공통 화면·편집 훅에서 진입 경로를 전달해 집계합니다.
+- GA4는 `shared/analytics`의 타입·전송 함수를 사용하고, 각 화면의 행동 발생 지점에서 호출합니다. 생성 성공용 `trackCreateEventSuccess`는 `features/create-event`에 두며 실제 API-01 성공 전에는 호출하지 않습니다. 체크리스트는 공통 화면·편집 훅에서 진입 경로를 전달해 집계합니다. 리마인드 저장 집계는 `views/reminder`의 공통 폼 훅에서 저장 완료 후 처리하고, 관리 코드 복사 집계는 `features/share-invitation`의 실행 잠금 안에서 처리합니다.
 - 3-2 수정 모드는 API-09·05 형태의 목업 조회·저장을 분리하고 생성 draft·사진 상태와 독립적으로 관리합니다. 변경하지 않은 지난 시각·마감일은 유지하고 KST 다음 날부터 수정을 차단합니다. 실제 API-19 사진 업로드는 후속 연동입니다.
 - 리마인드(2-3)는 `views/reminder`에서 생성·생성 후 경로를 조합합니다. 각 view가 레이아웃·폼을 조합하고, 폼은 일자·시간·문구 필드로 나눕니다. draft와 API 형태 목업 연결은 각 view가 담당하며 분 단위 시계는 `shared/hooks/useMinuteClock`을 재사용합니다. 별도 `features/set-reminder`는 만들지 않습니다.
 - 한 화면에서만 쓰이는 UI는 `views` 슬라이스 내부에 둡니다. (`views/create-event/ui`의 `CategoryCard`(3-1)·`FeatureCard`(3-3), 체크리스트 항목·항목 바텀시트(7-1 ~ 7-3))
