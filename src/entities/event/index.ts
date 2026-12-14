@@ -10,6 +10,7 @@ export {
 } from './api/checklist';
 export { eventDetailQueryKey, getEventDetail, updateEvent } from './api/eventDetail';
 export { uploadEventPhoto } from './api/eventPhoto';
+export { getInvitation, invitationQueryKey } from './api/invitation';
 export {
   getEventReminder,
   getHostReminder,
