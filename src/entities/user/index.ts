@@ -1,4 +1,4 @@
-export { getMe, meQueryKey } from './api/getMe';
+export { getMe, meQueryKey, meQueryOptions } from './api/getMe';
 export { logout } from './api/logout';
 export { updateMe } from './api/updateMe';
 export { withdrawMe } from './api/withdrawMe';

@@ -44,15 +44,14 @@
 
 ## 프론트 인증 구조
 
-| 위치                                 | 내용                                                                           |
-| ------------------------------------ | ------------------------------------------------------------------------------ |
-| `entities/user/model/useAuth.ts`     | 로그인 상태 훅. 화면은 이 훅으로만 로그인 여부를 판단합니다.                   |
-| `entities/user/api/getMe.ts`         | API-12 요청 함수와 query key(`meQueryKey`). 지금은 목업 값을 반환합니다.       |
-| `entities/user/model/getHomePath.ts` | 권한별 홈 경로 (회원 5-1, 비회원 1-1)                                          |
-| `entities/user/model/mockAuth.ts`    | 퍼블리싱 단계 목업. API-12 연동 시 삭제합니다.                                 |
-| `features/auth/ui/MemberGuard.tsx`   | 회원 전용 화면 가드                                                            |
-| `app/(member)/layout.tsx`            | 회원 전용 route group. 이 안의 화면은 모두 `MemberGuard`를 거칩니다.           |
-| `shared/config/routes.ts`            | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md)) |
+| 위치                                 | 내용                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| `entities/user/model/useAuth.ts`     | 로그인 상태 훅. 화면은 이 훅으로만 로그인 여부를 판단합니다.                     |
+| `entities/user/api/getMe.ts`         | API-12 요청 함수와 query key(`meQueryKey`). 401 비회원 응답은 `null`로 바꿉니다. |
+| `entities/user/model/getHomePath.ts` | 권한별 홈 경로 (회원 5-1, 비회원 1-1)                                            |
+| `features/auth/ui/MemberGuard.tsx`   | 회원 전용 화면 가드                                                              |
+| `app/(member)/layout.tsx`            | 회원 전용 route group. 이 안의 화면은 모두 `MemberGuard`를 거칩니다.             |
+| `shared/config/routes.ts`            | 여러 레이어에서 이동 목적지로 쓰는 경로 상수 ([화면 맵과 라우트](./routes.md))   |
 
 ### `useAuth()`
 
@@ -125,22 +124,20 @@ export default function HomePage() {
 - layout에 `instant = false`를 붙여도 그 아래 page는 따로 검사되므로, **page마다** 붙여야 합니다. 빠뜨리면 개발 모드 오버레이에 오류가 뜨고, 빌드는 실패하지 않습니다.
 - 서버에서 세션을 확인하는 방식(`proxy.ts` 등)을 도입하면 이 설정을 다시 검토합니다.
 
-## 퍼블리싱 단계 목업
+## 로그인 상태 확인 (API-12)
 
-서버 API가 없는 동안 `getMe()`는 목업 값을 돌려줍니다. 회원·비회원 전환은 **개발 환경(`pnpm dev`)에서만** 동작하고, 배포 환경에서는 항상 비회원(`guest`)입니다. 개발 환경에서 로그인 상태는 아래 순서로 정해집니다.
+`getMe()`는 API-12(`GET /api/v1/users/me`)로 로그인 상태를 확인합니다. (목업 `?auth=member`·`NEXT_PUBLIC_MOCK_AUTH`는 API-12 연동 때 삭제)
 
-1. 주소의 `?auth=member` / `?auth=guest` 쿼리 → 같은 탭의 sessionStorage에 저장되어 페이지를 이동해도 유지됩니다.
-2. 같은 탭에 저장된 값
-3. 환경변수 `NEXT_PUBLIC_MOCK_AUTH` (`member` | `guest`)
-4. 기본값 `guest`
+| 응답                                                                | `useAuth()` 상태 |
+| ------------------------------------------------------------------- | ---------------- |
+| 200 내 정보                                                         | `member`         |
+| 401 `UNAUTHENTICATED`(비로그인)·`USER_NOT_FOUND`(탈퇴 후 남은 세션) | `guest`          |
+| 그 외 실패(네트워크 오류·5xx 등)                                    | `error`          |
 
-```text
-http://localhost:3000/?auth=member   # 회원으로 보기
-http://localhost:3000/?auth=guest    # 비회원으로 보기
-```
-
-- 목업 회원 정보는 `entities/user/model/mockAuth.ts`의 `MOCK_USER`입니다.
-- 목업도 실제처럼 첫 렌더링은 `loading`이고, 브라우저에서 확인한 뒤 `member`·`guest`로 바뀝니다. 화면을 만들 때 `loading` 상태도 함께 처리합니다.
+- 첫 렌더링은 `loading`이고, 브라우저에서 응답을 받은 뒤 바뀝니다. 화면을 만들 때 `loading` 상태도 함께 처리합니다.
+- 비로그인 401 응답이 `XSRF-TOKEN` 쿠키를 발급하므로, 앱을 열 때 부르는 API-12가 이후 값을 바꾸는 요청의 CSRF 토큰을 준비합니다.
+- 카카오 로그인 후 돌아오는 주소(`redirect_uri`)는 서버가 운영 도메인(`www.moimzip.kr`)으로 정해 둡니다. 그래서 로그인 흐름 전체(1-5 → 카카오 → `/login/callback`)는 운영 배포 주소에서만 확인할 수 있습니다.
+- 로컬(`pnpm dev`)에서 회원 화면을 보려면 운영 주소에서 로그인한 뒤, 브라우저 개발자 도구에서 그 세션 쿠키(`JSESSIONID`)를 `localhost`에 같은 이름으로 넣습니다. 요청이 rewrites로 같은 백엔드에 가므로 같은 세션으로 인식됩니다. 세션 쿠키는 공유하거나 커밋하지 않습니다.
 - 화면마다 회원·비회원 두 상태를 모두 확인합니다.
 
 ## 공통 요청 규칙 (API 명세 요약)
@@ -269,6 +266,28 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - 화면에서는 `isApiError(error)`로 확인한 뒤 `error.code`로 처리를 나눕니다. ([에러 코드별 화면 처리](#에러-코드별-화면-처리))
 - `baseURL`이 상대 경로라 지금 인스턴스는 브라우저(클라이언트 컴포넌트)에서만 씁니다. 서버 컴포넌트 요청은 [미정 사항](#미정-사항)을 따릅니다.
 
+### TanStack Query 공통 처리
+
+`shared/config/queryClient.ts`의 기본 설정입니다.
+
+| 항목         | 동작                                                                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 재시도       | 4xx(`ApiError.status` 400~499)는 다시 보내도 같은 응답이라 재시도하지 않습니다. 네트워크 오류·5xx만 1번 재시도합니다. mutation은 재시도하지 않습니다.                                                                    |
+| 세션 만료    | 어떤 query·mutation이든 401 `UNAUTHENTICATED`·`USER_NOT_FOUND`를 받으면 me 캐시를 비회원(`null`)으로 바꿉니다. 등록은 `app/providers/QueryProvider`가 합니다. 회원 전용 화면은 `MemberGuard`가 로그인 화면으로 보냅니다. |
+| 그 외 기본값 | `staleTime` 60초, 창 포커스 시 다시 불러오지 않음                                                                                                                                                                        |
+
+**query key·`queryOptions` 규칙**
+
+- query key는 `entities/<도메인>/api`의 요청 함수 옆에서 `xxxQueryKey`로 export합니다. 도메인 → id → 하위 리소스 순서의 배열로 만들어, 상위 key(`['events']`)로 한 번에 무효화할 수 있게 합니다. 예) `['users', 'me']`, `['events', eventId, 'detail']`
+- 같은 데이터를 여러 곳에서 조회·prefetch·refetch하면 `queryOptions`로 key·요청 함수·옵션을 묶어 `xxxQueryOptions`로 export합니다. 예) `useQuery(meQueryOptions())`
+- 캐시 갱신(`setQueryData`·`invalidateQueries`)은 export한 key를 씁니다. key 배열을 화면에서 직접 쓰지 않습니다.
+
+**서버 타입 생성 (`pnpm generate:api`)**
+
+- 백엔드 OpenAPI 문서(`${BACKEND_URL}/v3/api-docs`)에서 요청·응답 타입만 `shared/api/generated/apiTypes.ts`로 생성합니다. 요청은 계속 `axiosInstance`로 보냅니다. 생성 파일은 직접 고치지 않고 함께 커밋합니다.
+- OpenAPI 문서에는 null 여부가 표시되지 않습니다(필드가 모두 선택 `?:`). 그래서 생성 타입을 화면에 바로 쓰지 않고, 연동할 때 명세와 필드를 대조하는 기준으로 씁니다. 도메인 타입은 `entities/<도메인>/model`에 명세 기준(`| null`)으로 씁니다.
+- 백엔드 API가 바뀌면 다시 생성하고, diff로 바뀐 계약을 확인합니다.
+
 ## 카카오 로그인 흐름
 
 로그인은 요청이 아니라 **브라우저 이동**입니다.
@@ -290,8 +309,8 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - [x] `shared/api/axiosInstance.ts`의 `baseURL`을 `/api`로 바꾸고 CSRF 헤더 설정, `.env.example`의 `NEXT_PUBLIC_API_BASE_URL` 정리
 - [x] 응답 인터셉터: `CSRF_TOKEN_INVALID`는 새 `XSRF-TOKEN` 쿠키가 발급됐을 때만 1회 재시도, 에러를 `ApiError`(`{ status, code, message, errors }`)로 정규화. CSRF 헤더는 값을 바꾸는 요청마다 쿠키에서 읽어 설정
 - [ ] Vercel 프로젝트 환경변수에 `BACKEND_URL` 추가 (Production은 배포 주소의 `/api` 응답으로 확인, 2026-12-14. Preview 미확인)
-- [ ] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
-- [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 요청 함수는 아직 목업)
+- [x] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
+- [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 그 외 API의 세션 만료는 [TanStack Query 공통 처리](#tanstack-query-공통-처리))
 - [x] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기
 - [ ] API-08·10 요청 함수·query 훅을 `entities/response/api`에 만들어 4-2 view에 연결하고 `mockRsvps.ts` 삭제
@@ -378,6 +397,7 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 ## 확정된 결정
 
 - axios는 `/api` + Vercel rewrites로 전환 (아이폰 Safari 세션 쿠키 유지). 목적지는 서버 전용 환경변수 `BACKEND_URL`
+- API-12·20 응답의 `profileImageUrl`(카카오 프로필 사진, 없으면 null)을 `User` 타입에 넣고 5-3 프로필 사진에 씀. dev 서버 응답으로 확인 (2026-12-15). `next/image`는 `*.kakaocdn.net`(https)만 외부 이미지로 허용
 - 로그인 실패는 별도 화면 없이 `/login?error=...` + 1-5 토스트
 - 403 `CSRF_TOKEN_INVALID`는 새 `XSRF-TOKEN` 쿠키가 발급됐을 때만 1회 재시도 (FE·BE 합의, 기능명세서 v6.1 예외처리 「인증·CSRF」)
 - 관리 코드는 URL에 넣지 않고 sessionStorage 사용, `/host/rsvps` 직접 진입 시 1-1로

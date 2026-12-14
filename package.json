@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "build:icons": "tsx scripts/generate-icon-exports.ts",
-    "barrels": "tsx scripts/generate-barrel-exports.ts"
+    "barrels": "tsx scripts/generate-barrel-exports.ts",
+    "generate:api": "tsx scripts/generate-api-types.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
@@ -43,6 +44,7 @@
     "lint-staged": "^17.6.1",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "swagger-typescript-api": "^13.15.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

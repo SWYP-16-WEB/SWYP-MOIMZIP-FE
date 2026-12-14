@@ -75,3 +75,9 @@ export const createApiError = (error: unknown) => {
 };
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError;
+
+// 로그인 세션이 없거나(UNAUTHENTICATED) 탈퇴한 회원의 세션이 남은 경우(USER_NOT_FOUND). 어떤 API에서 받아도 비회원이 된 것입니다.
+const SESSION_ERROR_CODES = ['UNAUTHENTICATED', 'USER_NOT_FOUND'];
+
+export const isSessionError = (error: unknown) =>
+  isApiError(error) && error.code !== null && SESSION_ERROR_CODES.includes(error.code);
