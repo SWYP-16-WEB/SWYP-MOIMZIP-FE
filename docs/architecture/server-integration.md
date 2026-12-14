@@ -266,6 +266,28 @@ export default function HomePage() {
 - 화면에서는 `isApiError(error)`로 확인한 뒤 `error.code`로 처리를 나눕니다. ([에러 코드별 화면 처리](#에러-코드별-화면-처리))
 - `baseURL`이 상대 경로라 지금 인스턴스는 브라우저(클라이언트 컴포넌트)에서만 씁니다. 서버 컴포넌트 요청은 [미정 사항](#미정-사항)을 따릅니다.
 
+### TanStack Query 공통 처리
+
+`shared/config/queryClient.ts`의 기본 설정입니다.
+
+| 항목         | 동작                                                                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 재시도       | 4xx(`ApiError.status` 400~499)는 다시 보내도 같은 응답이라 재시도하지 않습니다. 네트워크 오류·5xx만 1번 재시도합니다. mutation은 재시도하지 않습니다.                                                                    |
+| 세션 만료    | 어떤 query·mutation이든 401 `UNAUTHENTICATED`·`USER_NOT_FOUND`를 받으면 me 캐시를 비회원(`null`)으로 바꿉니다. 등록은 `app/providers/QueryProvider`가 합니다. 회원 전용 화면은 `MemberGuard`가 로그인 화면으로 보냅니다. |
+| 그 외 기본값 | `staleTime` 60초, 창 포커스 시 다시 불러오지 않음                                                                                                                                                                        |
+
+**query key·`queryOptions` 규칙**
+
+- query key는 `entities/<도메인>/api`의 요청 함수 옆에서 `xxxQueryKey`로 export합니다. 도메인 → id → 하위 리소스 순서의 배열로 만들어, 상위 key(`['events']`)로 한 번에 무효화할 수 있게 합니다. 예) `['users', 'me']`, `['events', eventId, 'detail']`
+- 같은 데이터를 여러 곳에서 조회·prefetch·refetch하면 `queryOptions`로 key·요청 함수·옵션을 묶어 `xxxQueryOptions`로 export합니다. 예) `useQuery(meQueryOptions())`
+- 캐시 갱신(`setQueryData`·`invalidateQueries`)은 export한 key를 씁니다. key 배열을 화면에서 직접 쓰지 않습니다.
+
+**서버 타입 생성 (`pnpm generate:api`)**
+
+- 백엔드 OpenAPI 문서(`${BACKEND_URL}/v3/api-docs`)에서 요청·응답 타입만 `shared/api/generated/apiTypes.ts`로 생성합니다. 요청은 계속 `axiosInstance`로 보냅니다. 생성 파일은 직접 고치지 않고 함께 커밋합니다.
+- OpenAPI 문서에는 null 여부가 표시되지 않습니다(필드가 모두 선택 `?:`). 그래서 생성 타입을 화면에 바로 쓰지 않고, 연동할 때 명세와 필드를 대조하는 기준으로 씁니다. 도메인 타입은 `entities/<도메인>/model`에 명세 기준(`| null`)으로 씁니다.
+- 백엔드 API가 바뀌면 다시 생성하고, diff로 바뀐 계약을 확인합니다.
+
 ## 카카오 로그인 흐름
 
 로그인은 요청이 아니라 **브라우저 이동**입니다.
@@ -288,7 +310,7 @@ export default function HomePage() {
 - [x] 응답 인터셉터: `CSRF_TOKEN_INVALID` 1회 재시도, 에러를 `ApiError`(`{ status, code, message, errors }`)로 정규화. CSRF 헤더는 값을 바꾸는 요청마다 쿠키에서 읽어 설정
 - [ ] Vercel 프로젝트 환경변수에 `BACKEND_URL` 추가
 - [x] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
-- [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 요청 함수는 아직 목업)
+- [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 그 외 API의 세션 만료는 [TanStack Query 공통 처리](#tanstack-query-공통-처리))
 - [x] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기
 - [ ] API-08·10 요청 함수·query 훅을 `entities/response/api`에 만들어 4-2 view에 연결하고 `mockRsvps.ts` 삭제
@@ -367,6 +389,7 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 | API-21 로그아웃 미로그인 응답    | 명세의 권한(회원 → 401)과 본문(로그인하지 않아도 204)이 충돌합니다. BE 확인 중이며, 정해지기 전에는 로그아웃 응답이 401이어도 로그아웃된 것으로 보고 me 캐시를 비웁니다.                                                                                                                                        |
 | [초대장만] 초안의 로그인 후 이동 | 3-4에서 세션이 풀려 다시 로그인한 회원을 3-4(`/create/preview`)로 돌려보낼지, 7-1(`/create/checklist`) 복원 흐름에 태울지 정해지지 않았습니다. PM은 둘 다 허용했습니다. 기능명세서는 진입 위치(1-1·4-2·3-3)로만 이동을 정하므로, 지금은 진입 정보가 없어 5-1로 이동하고 초안은 sessionStorage에 남습니다.       |
 | 참석현황 응답 ID (`rsvpId`)      | 4-2 명단 key로 쓰려고 API-08·10 `rsvps[]`에 `rsvpId` 추가를 BE에 요청했습니다(2026-12-09). 화면 타입·목데이터는 `number`로 먼저 반영했고, 회신에 따라 이름·타입을 맞춥니다.                                                                                                                                     |
+| API-12 `profileImageUrl`         | 백엔드 OpenAPI 문서의 API-12 응답에 `profileImageUrl`(카카오 프로필 사진 주소)이 있습니다. 노션 명세에는 "PR #109 병합 전까지 응답에 없음"으로 되어 있어 `User` 타입에 넣지 않았습니다(2026-12-14). BE 확인 후 반영합니다.                                                                                      |
 | API 명세서 v2                    | BE가 회의 결과를 반영한 v2를 올릴 예정입니다. 올라오면 `api-specification.md`와 대조해 갱신합니다.                                                                                                                                                                                                              |
 
 ## 확정된 결정
