@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 
-import { EVENT_TYPE_META, InvitationCard } from '@/entities/event';
+import { EVENT_TYPE_META, type EventDetail, InvitationCard } from '@/entities/event';
 import {
   CopyField,
   Envelope,
@@ -15,16 +15,15 @@ import {
   TextButton,
 } from '@/shared/ui';
 
-import { useEventDetail } from '../model/useEventDetail';
+import { useInProgressEvent } from '../model/useInProgressEvent';
 
-interface EventDetailViewProps {
-  eventId: string;
+interface InProgressEventViewProps {
+  event: EventDetail;
 }
 
-// 6-1 나의 초대장 (진행 중인 이벤트 상세). 연동 시 API-09 응답으로 바꿉니다. (지금은 목업)
-export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
+// 6-1 나의 초대장 (진행 중인 이벤트 상세, API-09 status IN_PROGRESS)
+export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
   const {
-    event,
     shareUrl,
     shareDisabled,
     handleCopyLink,
@@ -34,7 +33,7 @@ export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
     handleRsvps,
     handleChecklist,
     handleComplete,
-  } = useEventDetail(eventId);
+  } = useInProgressEvent(event);
   const eventTypeMeta = EVENT_TYPE_META[event.eventType];
 
   return (
