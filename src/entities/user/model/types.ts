@@ -3,6 +3,7 @@ export type User = {
   nickname: string;
   email: string | null;
   settlementInfo: string | null;
+  profileImageUrl: string | null;
 };
 
 // API-20 내 정보 수정 요청. 세 값을 항상 함께 보내며, 이메일·정산정보는 null이면 지워집니다.

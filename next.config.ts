@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '',
   },
+  // 카카오 프로필 사진(API-12 profileImageUrl)을 next/image로 불러옵니다. 그 외 외부 주소는 막습니다.
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: '*.kakaocdn.net', port: '', search: '' }],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
