@@ -4,9 +4,11 @@ import { useEffect, useRef } from 'react';
 
 import { CalendarIcon } from '@/shared/assets';
 import { DatePicker, IconButton, LineInput } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
 
 import { getDateLabel } from '../model/eventForm';
 import { EventFormField } from './EventFormField';
+import { CALENDAR_FOOTER_SCROLL_MARGIN } from './footerScrollMargin';
 
 interface EventDateFieldProps {
   id: string;
@@ -44,7 +46,7 @@ export const EventDateField = ({
 
   useEffect(() => {
     if (!open) return;
-    // 내지 안에서 캘린더 전체를 올려 봉투 앞면에 가리지 않게 합니다. (가려지는 높이는 Envelope의 scroll-padding이 뺍니다)
+    // 열린 캘린더 전체가 하단 고정 버튼 위에 보이도록 페이지를 스크롤합니다. (봉투 앞면과 겹치지 않는 여백은 EventForm이 둡니다)
     calendarRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
 
@@ -99,7 +101,10 @@ export const EventDateField = ({
           <div
             ref={calendarRef}
             id={`${id}-calendar`}
-            className='absolute inset-x-0 top-full z-30 mt-[0.2rem]'
+            className={cn(
+              'absolute inset-x-0 top-full z-30 mt-[0.2rem]',
+              CALENDAR_FOOTER_SCROLL_MARGIN,
+            )}
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return;
               event.stopPropagation();
