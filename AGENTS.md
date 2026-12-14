@@ -16,6 +16,7 @@
 - 클라이언트 공용 상태 관리: Jotai (토스트)
 - 서버 상태 관리: TanStack Query
 - 서버 API 통신: Axios
+- 서버 API 타입 생성: swagger-typescript-api (`pnpm generate:api`, 타입만 생성)
 - 서버 연동 도구는 별도 작업 브랜치에서 세팅했습니다. 작업 브랜치의 `package.json`과 기존 연동 코드에 반영되었는지 확인한 뒤 사용합니다.
 - 버전 기준: `package.json`과 `pnpm-lock.yaml`을 확인하고, 의존성 변경 시 이 안내도 갱신합니다.
 - Package manager: `package.json`의 `packageManager`에 지정된 pnpm

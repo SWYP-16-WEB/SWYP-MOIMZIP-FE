@@ -28,6 +28,9 @@ type EnvelopeSize = 'large' | 'small';
  * - coveredScrollPadding: coveredSpace와 같은 높이를 스크롤 여백(scroll-padding)으로 둔다.
  *   입력칸에 포커스하거나 scrollIntoView로 옮길 때 봉투 앞면 뒤가 아니라 앞면 위로 올라오게 한다.
  *   (카카오톡 인앱 브라우저처럼 상·하단 바 때문에 화면이 짧으면 내지가 줄어 아래 입력칸이 앞면에 가려진다)
+ * - growable: 내지를 줄이지 않고 시안 비율 그대로 두는 방식 (large는 Figma 3-2 기준)
+ *   내지는 시안 높이를 최소 높이로 두고 내용이 길어지면 아래로 늘어나며, 화면이 짧으면 페이지 전체가 세로로 스크롤된다.
+ *   화면 높이와 상관없이 아이콘을 줄이지 않는다. 3-2 시안은 내지 하단부터 봉투 하단까지가 114px로 1-3·3-4(70.3px)보다 길다.
  */
 const ENVELOPE_SIZE_STYLES: Record<
   EnvelopeSize,
@@ -40,6 +43,7 @@ const ENVELOPE_SIZE_STYLES: Record<
     scrollablePaper: string;
     coveredSpace: string;
     coveredScrollPadding: string;
+    growable: { icon: string; stage: string; paper: string };
   }
 > = {
   large: {
@@ -52,6 +56,11 @@ const ENVELOPE_SIZE_STYLES: Record<
     scrollablePaper: 'grow',
     coveredSpace: 'h-[38.172cqw]',
     coveredScrollPadding: 'scroll-pb-[38.172cqw]',
+    growable: {
+      icon: '-mb-[10cqw] size-[38.462cqw]',
+      stage: 'pb-[29.231cqw]',
+      paper: 'h-auto min-h-[112.821cqw]',
+    },
   },
   small: {
     envelope: 'bottom-[3.934cqw] w-[68.359cqw] -rotate-[7.21deg]',
@@ -63,6 +72,11 @@ const ENVELOPE_SIZE_STYLES: Record<
     scrollablePaper: '',
     coveredSpace: 'h-[21.709cqw]',
     coveredScrollPadding: 'scroll-pb-[21.709cqw]',
+    growable: {
+      icon: '-mb-[5.462cqw] size-[28.205cqw]',
+      stage: 'pb-[20.641cqw]',
+      paper: 'h-auto min-h-[62.564cqw]',
+    },
   },
 };
 
@@ -108,6 +122,8 @@ interface EnvelopeProps extends ComponentPropsWithRef<'div'> {
   icon?: ReactNode;
   // 내지 안 내용이 길 때 내지 안에서 스크롤한다. (봉투 앞면 위를 드래그해도 스크롤된다)
   scrollable?: boolean;
+  // 내지를 시안 높이 이상으로 유지하고 내용만큼 늘린다. 화면이 짧으면 페이지 전체가 스크롤된다. (scrollable과 함께 쓰지 않는다)
+  growable?: boolean;
   paperClassName?: string;
 }
 
@@ -115,6 +131,7 @@ export const Envelope = ({
   size = 'large',
   icon,
   scrollable = false,
+  growable = false,
   paperClassName,
   className,
   children,
@@ -140,7 +157,7 @@ export const Envelope = ({
         <div
           className={cn(
             'relative z-30 flex shrink-0 items-center justify-center *:size-full',
-            sizeStyles.icon,
+            growable ? sizeStyles.growable.icon : sizeStyles.icon,
           )}
         >
           {icon}
@@ -150,7 +167,7 @@ export const Envelope = ({
       <div
         className={cn(
           'relative flex w-full flex-col items-center',
-          sizeStyles.stage,
+          growable ? sizeStyles.growable.stage : sizeStyles.stage,
           scrollable ? sizeStyles.shrinkableStage : 'shrink-0',
         )}
       >
@@ -163,6 +180,7 @@ export const Envelope = ({
             'relative z-10 flex flex-col bg-brand-light text-bg-primary',
             scrollable ? 'overflow-y-auto overscroll-contain' : 'overflow-hidden',
             sizeStyles.paper,
+            growable ? sizeStyles.growable.paper : null,
             scrollable ? cn(sizeStyles.scrollablePaper, sizeStyles.coveredScrollPadding) : null,
             paperClassName,
           )}
