@@ -49,6 +49,9 @@ export const useCreateShare = () => {
   const { isPending, handleCopyLink, handleCopyHostCode, handleShare } = useShareInvitation({
     url,
     title: invitation?.title ?? '모임 초대장',
+    photoUrl: invitation?.photoUrl,
+    screenName: '4-1',
+    userType: status === 'member' ? 'member' : status === 'guest' ? 'light' : undefined,
     hostCode: result?.hostCode,
   });
   const disabled = isNavigating || isPending;

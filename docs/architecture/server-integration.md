@@ -298,6 +298,15 @@ http://localhost:3000/?auth=guest    # 비회원으로 보기
 - [ ] 409 `REMINDER_*`·`EVENT_ENDED`, 410 `EVENT_EXPIRED` 처리 ([행사 시각에 따라 바뀌는 것](#행사-시각에-따라-바뀌는-것))
 - [ ] 실제 배포 주소에서 쿠키 전달과 아이폰 Safari·카카오톡 인앱 브라우저 로그인 유지 확인
 
+## 카카오톡 공유 SDK
+
+- 4-1·6-1은 `features/share-invitation`의 공통 훅으로 링크 복사와 카카오 피드 공유를 실행합니다. SDK 기반 코드는 `shared/sdk/kakao.ts`, 스크립트는 루트 레이아웃에 둡니다.
+- `.env.local`·배포 환경의 `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY`에 **JavaScript 키**를 넣고 개발 서버 재시작·배포 재빌드합니다. 실제 키는 저장소에 넣지 않습니다. JavaScript 키는 브라우저에 공개되는 키이며 REST API 키·Admin 키를 넣지 않습니다.
+- 카카오디벨로퍼스에서 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 실제 서비스 주소를 등록합니다. 로컬 검증 주소도 포트를 포함해 등록합니다. [공식 안내](https://developers.kakao.com/docs/ko/kakaotalk-share/js-link)
+- 키가 없으면 SDK 스크립트를 불러오지 않습니다. 키 미설정·SDK 로딩 실패는 기존 공유 실패 처리로 이어지고 링크 복사는 독립적으로 사용할 수 있습니다. 브라우저 공유나 자동 복사로 대체하지 않습니다.
+- 공유 템플릿은 모임 제목·원격 `photoUrl`·공개 링크만 사용합니다. 사진이 없거나 blob/data 주소면 `/images/og-image.png`의 절대 주소를 사용합니다. 카카오 서버가 이미지에 접근할 수 있는 배포 주소가 필요합니다. 관리 코드는 전달하지 않습니다.
+- SDK 호출은 클릭 안에서 동기 실행합니다. 호출 완료는 실제 전송 완료가 아니므로 성공 토스트를 표시하지 않습니다. 키·도메인 등록 후 실제 카카오톡 전송은 별도로 검증합니다.
+
 ## GA4
 
 PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
@@ -326,13 +335,14 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
   - GA4 관리자에서 「개발자 트래픽」 데이터 필터를 활성화해야 debug_mode 데이터가 일반 보고서에서 빠집니다. (PM 설정)
 - 페이지 이동 page_view는 GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」으로 수집합니다. (기본 켜짐)
 
-| 이벤트                         | 연결 위치                                                                                     | 상태                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------- | -------------------------- |
-| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                    | 연결                       |
-| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음          | 연결 (API-06 연동 전 목업) |
-| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                                | 연결 (API-07 연동 전 목업) |
-| `complete_login`               | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음 | 연결                       |
-| 그 외(`select_prep_option` 등) | 타입만 정의                                                                                   | 미연결                     |
+| 이벤트                         | 연결 위치                                                                                       | 상태                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------- |
+| `click_create_event`           | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                      | 연결                       |
+| `view_invitation`              | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음            | 연결 (API-06 연동 전 목업) |
+| `submit_rsvp`                  | 2-1 `useRsvpForm` 제출 성공 후                                                                  | 연결 (API-07 연동 전 목업) |
+| `complete_login`               | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음   | 연결                       |
+| `share_invitation`             | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송 | 연결                       |
+| 그 외(`select_prep_option` 등) | 타입만 정의                                                                                     | 미연결                     |
 
 ## 미정 사항
 
