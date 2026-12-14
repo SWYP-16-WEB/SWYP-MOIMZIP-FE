@@ -22,6 +22,7 @@ const CreateChecklistContent = ({ draft }: CreateChecklistContentProps) => {
 
   return (
     <ChecklistScreen
+      entryPoint='creation_3_3'
       errorMessage={checklist.errorMessage}
       canRetry={checklist.canRetry}
       items={checklist.items.map((item) => ({

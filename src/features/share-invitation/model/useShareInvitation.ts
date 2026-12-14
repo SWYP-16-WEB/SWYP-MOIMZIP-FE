@@ -55,15 +55,11 @@ export const useShareInvitation = ({
     setIsPending(true);
     // 명세는 클릭 시점 측정입니다. 성공·실패·취소 횟수로 해석하지 않습니다.
     if (shareMethod && userType) {
-      try {
-        trackEvent('share_invitation', {
-          share_method: shareMethod,
-          screen_name: screenName,
-          user_type: userType,
-        });
-      } catch {
-        // 분석 도구의 오류가 복사·공유 동작을 막지 않게 합니다.
-      }
+      trackEvent('share_invitation', {
+        share_method: shareMethod,
+        screen_name: screenName,
+        user_type: userType,
+      });
     }
     try {
       const outcome = await action();
