@@ -1,4 +1,5 @@
 import type { EventReminder } from '@/entities/event';
+import { isApiError } from '@/shared/api/apiError';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -16,6 +17,15 @@ export const REMINDER_MESSAGES = {
   required: '발송 일시와 보낼 문구를 모두 입력해 주세요.',
   time: '현재 시각 이후, 행사 시작 전으로만 설정할 수 있어요.',
 } as const;
+
+export type ReminderField = keyof EventReminder;
+const REMINDER_FIELDS: readonly ReminderField[] = ['reminderAt', 'title', 'message'];
+
+// 서버 VALIDATION_FAILED의 errors[].field 중 리마인드 입력칸만 고릅니다. 같은 필드가 여러 번 와도 한 번만 담깁니다.
+export const getInvalidReminderFields = (error: unknown): ReminderField[] =>
+  isApiError(error) && error.code === 'VALIDATION_FAILED'
+    ? REMINDER_FIELDS.filter((field) => error.errors.some((item) => item.field === field))
+    : [];
 
 export interface ReminderFormValues {
   days: number | null;

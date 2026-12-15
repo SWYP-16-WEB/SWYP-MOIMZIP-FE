@@ -1,70 +1,66 @@
-import { ApiError } from '@/shared/api/apiError';
+import { queryOptions } from '@tanstack/react-query';
+
+import { axiosInstance } from '@/shared/api/axiosInstance';
 
 import type { EventReminder } from '../model/reminder';
 
-type ReminderMockCode = 'REMINDER_CLOSED' | 'REMINDER_ALREADY_SENT' | 'REMINDER_DISPATCH_STARTED';
-const savedReminders = new Map<string, EventReminder>();
-
-// 개발용 분기: ?reminder=existing|closed|sent|dispatching|load-error|save-error
-const getScenario = () =>
-  process.env.NODE_ENV === 'development' && typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('reminder')
-    : null;
-const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 350));
-const throwConflict = (code: ReminderMockCode): never => {
-  throw new ApiError({ status: 409, code, message: code, errors: [] });
-};
-const readReminder = async (key: string): Promise<EventReminder | null> => {
-  await wait();
-  const scenario = getScenario();
-  if (scenario === 'closed') throwConflict('REMINDER_CLOSED');
-  if (scenario === 'load-error')
-    throw new ApiError({
-      status: null,
-      code: null,
-      message: 'Reminder mock read failed',
-      errors: [],
-    });
-  const saved = savedReminders.get(key);
-  if (saved) return { ...saved };
-  if (scenario !== 'existing' && scenario !== 'sent' && scenario !== 'dispatching') return null;
-  const date = new Date(Date.now() + 4 * 86_400_000 + 9 * 3_600_000).toISOString().slice(0, 10);
-  return {
-    reminderAt: `${date}T13:30:00+09:00`,
-    title: '제목: 모임 일정 리마인드',
-    message:
-      '안녕하세요, 스위프의 생일파티가 곧 시작돼요.\n즐거운 시간을 함께할 준비 되셨나요?\n곧 만나요!',
-  };
-};
-const writeReminder = async (key: string, reminder: EventReminder): Promise<EventReminder> => {
-  await wait();
-  const scenario = getScenario();
-  if (scenario === 'closed') throwConflict('REMINDER_CLOSED');
-  if (scenario === 'sent') throwConflict('REMINDER_ALREADY_SENT');
-  if (scenario === 'dispatching') throwConflict('REMINDER_DISPATCH_STARTED');
-  if (scenario === 'save-error')
-    throw new ApiError({
-      status: null,
-      code: null,
-      message: 'Reminder mock write failed',
-      errors: [],
-    });
-  const saved = {
-    reminderAt: reminder.reminderAt,
-    title: reminder.title,
-    message: reminder.message,
-  };
-  savedReminders.set(key, saved);
-  return { ...saved };
-};
-
 export const reminderQueryKey = (eventId: string) => ['events', eventId, 'reminder'] as const;
-// API-14 GET /api/v1/events/{eventId}/reminder. 퍼블리싱 목업이며 실제 요청은 하지 않습니다.
-export const getEventReminder = (eventId: string) => readReminder(`event:${eventId}`);
-// API-14 PUT /api/v1/events/{eventId}/reminder. 실제 연동 시 CSRF 헤더가 필요합니다.
-export const saveEventReminder = (eventId: string, reminder: EventReminder) =>
-  writeReminder(`event:${eventId}`, reminder);
-// API-14 GET·PUT /api/v1/host/reminder. 실제 연동 시 hostCode는 X-Host-Code 헤더에만 전달합니다.
-export const getHostReminder = (hostCode: string) => readReminder(`host:${hostCode}`);
-export const saveHostReminder = (hostCode: string, reminder: EventReminder) =>
-  writeReminder(`host:${hostCode}`, reminder);
+const getReminderBody = ({ reminderAt, title, message }: EventReminder): EventReminder => ({
+  reminderAt,
+  title,
+  message,
+});
+
+// API-14 회원 리마인드 조회 (GET /api/v1/events/{eventId}/reminder). 204는 설정 없음입니다.
+export const getEventReminder = (
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<EventReminder | null> =>
+  axiosInstance
+    .get<EventReminder>(`/v1/events/${encodeURIComponent(eventId)}/reminder`, { signal })
+    .then(({ status, data }) => (status === 204 ? null : data));
+
+// API-14 회원 리마인드 설정 (PUT /api/v1/events/{eventId}/reminder). 공용 인터셉터에서 CSRF를 전달합니다.
+export const saveEventReminder = (
+  eventId: string,
+  reminder: EventReminder,
+): Promise<EventReminder> =>
+  axiosInstance
+    .put<EventReminder>(
+      `/v1/events/${encodeURIComponent(eventId)}/reminder`,
+      getReminderBody(reminder),
+    )
+    .then(({ data }) => data);
+
+// API-14 라이트 리마인드 조회 (GET /api/v1/host/reminder). 관리 코드는 헤더로만 전달합니다.
+export const getHostReminder = (
+  hostCode: string,
+  signal?: AbortSignal,
+): Promise<EventReminder | null> =>
+  axiosInstance
+    .get<EventReminder>('/v1/host/reminder', { signal, headers: { 'X-Host-Code': hostCode } })
+    .then(({ status, data }) => (status === 204 ? null : data));
+
+// API-14 라이트 리마인드 설정 (PUT /api/v1/host/reminder). 관리 코드는 헤더로만 전달합니다.
+export const saveHostReminder = (
+  hostCode: string,
+  reminder: EventReminder,
+): Promise<EventReminder> =>
+  axiosInstance
+    .put<EventReminder>('/v1/host/reminder', getReminderBody(reminder), {
+      headers: { 'X-Host-Code': hostCode },
+    })
+    .then(({ data }) => data);
+
+export const eventReminderQueryOptions = (eventId: string) =>
+  queryOptions({
+    queryKey: reminderQueryKey(eventId),
+    queryFn: ({ signal }) => getEventReminder(eventId, signal),
+  });
+
+// 관리 코드는 캐시 키에 넣지 않으므로 화면 진입마다 새 scope로 조회합니다.
+export const hostReminderQueryOptions = (hostCode: string, scope: string) =>
+  queryOptions({
+    queryKey: ['host', 'reminder', scope] as const,
+    queryFn: ({ signal }) => getHostReminder(hostCode, signal),
+  });

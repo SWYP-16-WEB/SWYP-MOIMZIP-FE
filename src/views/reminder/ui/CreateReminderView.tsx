@@ -7,7 +7,7 @@ import type { EventReminder } from '@/entities/event';
 import { getCreateEventReturnPath, useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
-import { useReminderForm } from '../model/useReminderForm';
+import { type ReminderSaveCallbacks, useReminderForm } from '../model/useReminderForm';
 import { ReminderForm } from './ReminderForm';
 import { ReminderLayout } from './ReminderLayout';
 
@@ -27,9 +27,10 @@ export const CreateReminderView = () => {
       router.replace(draft.eventType ? ROUTES.createInfo : ROUTES.createType);
   }, [isRestored, ready, draft.eventType, router]);
   const handleBack = () => router.push(backHref);
-  const handleSave = (reminder: EventReminder) => {
+  const handleSave = (reminder: EventReminder, { onSuccess }: ReminderSaveCallbacks) => {
     // 생성 전에는 예약 API-14를 호출하지 않고, 최종 API-01에 포함할 초안만 갱신합니다.
     updateDraft({ reminder });
+    onSuccess();
     handleBack();
   };
   if (!ready) return <ReminderLayout onBack={handleBack} busy />;
@@ -49,7 +50,7 @@ export const CreateReminderView = () => {
 interface CreateReminderEditorProps {
   eventAt: string;
   initialReminder: EventReminder | null;
-  onSave: (value: EventReminder) => void;
+  onSave: (value: EventReminder, callbacks: ReminderSaveCallbacks) => void;
   onBack: () => void;
 }
 

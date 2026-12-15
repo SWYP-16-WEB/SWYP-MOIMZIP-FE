@@ -1,5 +1,6 @@
 'use client';
 
+import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -11,7 +12,15 @@ import { type CreateEventDraft, useCreateEventDraft } from '@/features/create-ev
 import { useToast } from '@/shared/ui';
 
 import { getGeneratedChecklistPatch } from './checklistDraft';
-import { useChecklistLoad } from './useChecklistLoad';
+import {
+  AI_UNAVAILABLE_MESSAGE,
+  countAiFailures,
+  getChecklistNotice,
+  getGenerationNotice,
+  isChecklistBlocked,
+} from './checklistErrors';
+
+const MAX_AI_FAILURES = 2;
 
 // 복원 후 진입 시점의 초안으로 한 번만 추천합니다. 체크할 때마다 다시 생성하지 않습니다.
 export const useCreateChecklist = (
@@ -30,41 +39,51 @@ export const useCreateChecklist = (
     }),
     [initialDraft],
   );
-  const query = useChecklistLoad({
-    queryKey: [
-      'create-event',
-      'checklist',
-      request,
-      initialDraft.checklistItems,
-      initialDraft.checklistInitialized,
-    ],
-    queryFn: async () => {
-      if (initialDraft.checklistInitialized || initialDraft.checklistItems.length > 0)
-        return initialDraft.checklistItems;
-      const response = await generateChecklist(request);
-      return response.items.map((item) => ({
-        ...item,
+  const queryClient = useQueryClient();
+  const mutationKey = useMemo(() => ['create-event', 'checklist', request], [request]);
+  const attempts = useMutationState({
+    filters: { mutationKey, exact: true },
+    select: (mutation) => ({ status: mutation.state.status, error: mutation.state.error }),
+  });
+  const latest = attempts.at(-1);
+  const failures = countAiFailures(attempts.map((attempt) => attempt.error));
+  const generation = useMutation({
+    mutationKey,
+    mutationFn: () => generateChecklist(request),
+    onSuccess: (response) => {
+      const items = response.items.map((item) => ({
+        content: item.content,
         id: crypto.randomUUID(),
         memo: null,
         purchaseUrl: null,
         isDone: false,
       }));
+      updateDraft((current) => getGeneratedChecklistPatch(current, request, items));
+    },
+    // 오류가 난 시점에 한 번만 안내합니다. 401은 안내 후 MemberGuard가 로그인 화면으로 보냅니다.
+    onError: (error) => {
+      const notice = getGenerationNotice(error);
+      if (notice) showToast(notice);
     },
   });
-
-  // 추천 결과와 체크 상태는 기존 draft 소유자를 통해 저장합니다. 다른 작성 필드는 건드리지 않습니다.
+  const { mutate } = generation;
+  const isInitialized = draft.checklistInitialized === true || draft.checklistItems.length > 0;
   useEffect(() => {
-    const items = query.data;
-    if (!items || initialDraft.checklistInitialized || initialDraft.checklistItems.length > 0)
-      return;
-    updateDraft((current) => getGeneratedChecklistPatch(current, request, items));
-  }, [
-    initialDraft.checklistInitialized,
-    initialDraft.checklistItems.length,
-    query.data,
-    request,
-    updateDraft,
-  ]);
+    if (
+      !isInitialized &&
+      (!latest || latest.status === 'success') &&
+      !queryClient.isMutating({ mutationKey, exact: true })
+    )
+      mutate();
+  }, [isInitialized, latest, queryClient, mutationKey, mutate]);
+  const canRetry =
+    !isInitialized &&
+    latest?.status === 'error' &&
+    failures < MAX_AI_FAILURES &&
+    !isChecklistBlocked(latest.error);
+  const handleRetry = () => {
+    if (canRetry && !queryClient.isMutating({ mutationKey, exact: true })) mutate();
+  };
 
   const handleToggle = (id: string, isDone: boolean) => {
     updateDraft((current) => ({
@@ -108,17 +127,15 @@ export const useCreateChecklist = (
     return true;
   };
 
-  const isInitialized = draft.checklistInitialized === true || draft.checklistItems.length > 0;
-  const handleRetry = () => {
-    if (!isInitialized) query.handleRetry();
-  };
-
   return {
-    ...query,
-    isLoading: !isInitialized && query.isLoading,
-    isError: !isInitialized && query.isError,
-    canRetry: !isInitialized && query.canRetry,
-    errorMessage: isInitialized ? '' : query.errorMessage,
+    isLoading: !isInitialized && (!latest || latest.status === 'pending'),
+    isError: !isInitialized && latest?.status === 'error',
+    canRetry,
+    errorMessage: isInitialized
+      ? ''
+      : failures >= MAX_AI_FAILURES
+        ? AI_UNAVAILABLE_MESSAGE
+        : (getChecklistNotice(latest?.error) ?? ''),
     handleRetry,
     items: draft.checklistItems,
     handleToggle,

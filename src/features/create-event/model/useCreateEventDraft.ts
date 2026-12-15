@@ -11,7 +11,7 @@ import {
   updateCreateEventDraftAtom,
 } from './createEventDraftAtoms';
 
-// 사진 선택 직후의 File·임시 미리보기 URL은 호출 화면에서 별도로 관리합니다.
+// 사진은 업로드 성공 후 원격 photoKey·photoUrl만 초안에 보관합니다.
 export const useCreateEventDraft = () => {
   const state = useAtomValue(createEventDraftAtom);
   const restoreDraft = useSetAtom(restoreCreateEventDraftAtom);
