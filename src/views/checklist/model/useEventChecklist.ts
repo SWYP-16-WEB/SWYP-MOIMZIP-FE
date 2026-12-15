@@ -1,126 +1,218 @@
 'use client';
 
-import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef } from 'react';
 
-import { checklistQueryKey, generateEventChecklist, getEventChecklist } from '@/entities/event';
+import {
+  type ChecklistItem,
+  type ChecklistItemRequest,
+  checklistQueryKey,
+  checklistQueryOptions,
+  createChecklistItem,
+  deleteChecklistItem,
+  editChecklistItem,
+  generateEventChecklist,
+  updateChecklistItem,
+} from '@/entities/event';
+import { isSessionError } from '@/shared/api/apiError';
+import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import {
-  getChecklistErrorCode,
+  AI_UNAVAILABLE_MESSAGE,
+  countAiFailures,
   getChecklistNotice,
-  hasChecklistAccessError,
+  getChecklistRedirect,
+  isChecklistBlocked,
+  isChecklistEnded,
+  isChecklistItemMissing,
+  isChecklistValidationError,
 } from './checklistErrors';
-import { ChecklistLoadError } from './checklistLoadError';
-import { useChecklistLoad } from './useChecklistLoad';
-import { useEventChecklistActions } from './useEventChecklistActions';
 
-// 성공한 빈 생성 응답도 query 캐시가 유지되는 동안 최종 결과로 취급합니다.
-const initializedQueries = new WeakSet<object>();
+const MAX_AI_FAILURES = 2;
+
+// 편집 폼은 성공 여부만 받습니다. 입력 오류는 폼이 필드에 연결하도록 다시 던집니다.
+const runWrite = async (write: () => Promise<unknown>) => {
+  try {
+    await write();
+    return true;
+  } catch (error) {
+    if (isChecklistValidationError(error)) throw error;
+    return false;
+  }
+};
 
 export const useEventChecklist = (eventId: string) => {
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const { mergeItems, getRevision, ...actions } = useEventChecklistActions(eventId);
-  const queryKey = checklistQueryKey(eventId);
-  const mutationKey = [...queryKey, 'generate'];
-  const query = useChecklistLoad({
-    queryKey,
-    queryFn: async ({ signal }) => (await getEventChecklist(eventId, signal)).items,
+  const { showToast } = useToast();
+  const queryKey = useMemo(() => checklistQueryKey(eventId), [eventId]);
+  const generateKey = useMemo(() => [...queryKey, 'generate'], [queryKey]);
+  const toggleKey = [...queryKey, 'toggle'];
+  // 같은 이벤트의 체크·추가·수정·삭제는 한 scope에서 보낸 순서대로 실행합니다.
+  const scope = { id: `checklist-${eventId}` };
+  const query = useQuery({
+    ...checklistQueryOptions(eventId),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnMount: false,
   });
-  const checklistQuery = queryClient.getQueryCache().find({ queryKey, exact: true })!;
-  // 재마운트 시에도 이전 생성 오류·실패 횟수를 유지하고 자동 생성을 반복하지 않습니다.
+
+  // 이동이 필요한 접근 오류(404·403)는 조회·생성·쓰기 어디서 나든 한 번만 안내하고 5-1로 보냅니다.
+  const leaving = useRef(false);
+  const leaveIfDenied = (error: unknown) => {
+    const redirect = getChecklistRedirect(error);
+    if (!redirect) return false;
+    if (!leaving.current) {
+      leaving.current = true;
+      if (redirect.message) showToast(redirect.message);
+      router.replace(ROUTES.memberHome);
+    }
+    return true;
+  };
+  const showNotice = (error: unknown) => {
+    if (leaveIfDenied(error)) return;
+    const notice = getChecklistNotice(error);
+    if (notice) showToast(notice);
+  };
+  const handleWriteError = (error: unknown, itemId?: number) => {
+    // 입력 오류는 편집 폼이 해당 필드에 연결합니다.
+    if (isChecklistValidationError(error)) return;
+    showNotice(error);
+    if (isChecklistItemMissing(error) && itemId !== undefined) {
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
+        items?.filter((item) => item.itemId !== itemId),
+      );
+      void queryClient.invalidateQueries({ queryKey, exact: true });
+    }
+  };
+  const replaceItem = (updated: ChecklistItem) =>
+    queryClient.setQueryData<ChecklistItem[]>(queryKey, (items = []) =>
+      items.some((item) => item.itemId === updated.itemId)
+        ? items.map((item) => (item.itemId === updated.itemId ? updated : item))
+        : [...items, updated],
+    );
+
+  useEffect(() => {
+    if (query.error) leaveIfDenied(query.error);
+  });
+
+  // 빈 목록이면 API-22로 생성합니다. 서버는 생성 후 전체 삭제한 목록을 다시 생성하지 않습니다.
   const attempts = useMutationState({
-    filters: { mutationKey, exact: true },
+    filters: { mutationKey: generateKey, exact: true },
     select: (mutation) => ({ status: mutation.state.status, error: mutation.state.error }),
   });
   const latest = attempts.at(-1);
-  const previousError = attempts.findLast((attempt) => attempt.status === 'error')?.error;
-  const failures =
-    previousError instanceof ChecklistLoadError ? previousError.generationFailures : 0;
+  const aiFailures = countAiFailures(attempts.map((attempt) => attempt.error));
   const generation = useMutation({
-    mutationKey,
-    retry: false,
-    mutationFn: async (id: string) => {
-      try {
-        return await generateEventChecklist(id);
-      } catch (error) {
-        throw new ChecklistLoadError(error, failures);
-      }
+    mutationKey: generateKey,
+    mutationFn: () => generateEventChecklist(eventId),
+    onSuccess: ({ items }) => queryClient.setQueryData(queryKey, items),
+    onError: showNotice,
+  });
+  const needsGeneration = query.data?.length === 0 && latest?.status !== 'success';
+  const { mutate: generate } = generation;
+  useEffect(() => {
+    // 재마운트돼도 이전 생성 시도가 남아 있으면 자동으로 반복하지 않습니다.
+    if (needsGeneration && !latest && !queryClient.isMutating({ mutationKey: generateKey }))
+      generate();
+  }, [needsGeneration, latest, queryClient, generateKey, generate]);
+
+  const toggle = useMutation({
+    mutationKey: toggleKey,
+    scope,
+    mutationFn: ({ itemId, isDone }: { itemId: number; isDone: boolean }) =>
+      updateChecklistItem(eventId, itemId, { isDone }),
+    // 화면에는 바로 반영하고, 저장은 같은 scope의 앞선 요청이 끝난 뒤 순서대로 보냅니다.
+    onMutate: async ({ itemId, isDone }) => {
+      await queryClient.cancelQueries({ queryKey, exact: true });
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
+        items?.map((item) => (item.itemId === itemId ? { ...item, isDone } : item)),
+      );
     },
-    onMutate: (id) => ({
-      query: queryClient.getQueryCache().find({ queryKey: checklistQueryKey(id), exact: true }),
-      revision: getRevision(),
-      mergeItems,
-    }),
-    onSuccess: async (response, id, previous) => {
-      const key = checklistQueryKey(id);
-      const currentQuery = queryClient.getQueryCache().find({ queryKey: key, exact: true });
-      // 로그아웃 등으로 비워진 캐시를 늦게 도착한 응답으로 복구하지 않습니다.
-      if (!currentQuery || currentQuery !== previous?.query) return;
-      await queryClient.cancelQueries({ queryKey: key, exact: true });
-      if (queryClient.getQueryCache().find({ queryKey: key, exact: true }) !== currentQuery) return;
-      initializedQueries.add(currentQuery);
-      // 기존 조회 갱신과 같은 병합 규칙으로 대기 중 수정·삭제·체크를 보존합니다.
-      previous.mergeItems(response.items, previous.revision);
+    onError: (error, { itemId, isDone }) => {
+      // 그사이 다른 선택으로 바뀐 항목은 되돌리지 않습니다.
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
+        items?.map((item) =>
+          item.itemId === itemId && item.isDone === isDone ? { ...item, isDone: !isDone } : item,
+        ),
+      );
+      handleWriteError(error, itemId);
+    },
+    onSettled: () => {
+      // 마지막 체크 저장이 끝난 뒤에만 서버 목록으로 맞춰 중간 응답이 화면을 되돌리지 않게 합니다.
+      if (queryClient.isMutating({ mutationKey: toggleKey }) === 1)
+        void queryClient.invalidateQueries({ queryKey, exact: true });
     },
   });
-  const needsGeneration = query.data?.length === 0 && !initializedQueries.has(checklistQuery);
-  const { mutate } = generation;
-  useEffect(() => {
-    if (query.data && query.data.length > 0) initializedQueries.add(checklistQuery);
-    // mutate는 즉시 pending으로 전환하므로 Strict Mode·동시 마운트도 한 번만 실행합니다.
-    if (
-      needsGeneration &&
-      !query.isLoading &&
-      !query.isError &&
-      !latest &&
-      !queryClient.isMutating({
-        mutationKey: [...checklistQueryKey(eventId), 'generate'],
-        exact: true,
-      })
-    )
-      mutate(eventId);
-  }, [
-    eventId,
-    checklistQuery,
-    query.data,
-    query.isLoading,
-    query.isError,
-    needsGeneration,
-    latest,
-    queryClient,
-    mutate,
-  ]);
+  const createItem = useMutation({
+    mutationKey: [...queryKey, 'create'],
+    scope,
+    mutationFn: (fields: ChecklistItemRequest) => createChecklistItem(eventId, fields),
+    onSuccess: replaceItem,
+    onError: (error) => handleWriteError(error),
+  });
+  const updateItem = useMutation({
+    mutationKey: [...queryKey, 'update'],
+    scope,
+    mutationFn: ({ itemId, fields }: { itemId: number; fields: ChecklistItemRequest }) =>
+      editChecklistItem(eventId, itemId, fields),
+    onSuccess: replaceItem,
+    onError: (error, { itemId }) => handleWriteError(error, itemId),
+  });
+  const deleteItem = useMutation({
+    mutationKey: [...queryKey, 'delete'],
+    scope,
+    mutationFn: (itemId: number) => deleteChecklistItem(eventId, itemId),
+    onSuccess: (_, itemId) =>
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
+        items?.filter((item) => item.itemId !== itemId),
+      ),
+    onError: (error, itemId) => handleWriteError(error, itemId),
+  });
+
+  // 종료 오류를 받은 이벤트는 재진입해도 mutation 기록이 남아 있는 동안 읽기 전용으로 둡니다.
+  const isReadOnly = useMutationState({
+    filters: { mutationKey: queryKey, status: 'error' },
+    select: (mutation) => isChecklistEnded(mutation.state.error),
+  }).some(Boolean);
 
   const generationError = needsGeneration && latest?.status === 'error' ? latest.error : null;
-  const notice = getChecklistNotice(generationError);
-  const { showToast } = useToast();
-  useEffect(() => {
-    if (notice) showToast(notice);
-  }, [notice, generationError, showToast]);
-  const canGenerate =
-    Boolean(generationError) && failures < 2 && !hasChecklistAccessError(generationError);
-  const handleRetry = () => {
-    if (query.isError) query.handleRetry();
-    else if (canGenerate && !queryClient.isMutating({ mutationKey, exact: true })) mutate(eventId);
-  };
+  const error = query.error ?? generationError;
+  const canRetry = query.isError
+    ? !isChecklistBlocked(query.error)
+    : Boolean(generationError) &&
+      aiFailures < MAX_AI_FAILURES &&
+      !isChecklistBlocked(generationError);
 
   return {
-    ...actions,
     items: query.data ?? [],
-    isReadOnly:
-      actions.isReadOnly ||
-      getChecklistErrorCode(query.error) === 'EVENT_ENDED' ||
-      getChecklistErrorCode(generationError) === 'EVENT_ENDED',
-    isUnavailable: hasChecklistAccessError(query.error) || hasChecklistAccessError(generationError),
-    isLoading: query.isLoading || (needsGeneration && (!latest || latest.status === 'pending')),
-    isError: query.isError || Boolean(generationError),
-    canRetry: query.isError ? query.canRetry : canGenerate,
-    handleRetry,
-    errorMessage: generationError
-      ? failures >= 2
-        ? '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.'
-        : (notice ?? '')
-      : query.errorMessage,
+    isReadOnly,
+    // 이동·로그인 화면 전환을 기다리는 동안 입력을 막습니다.
+    isUnavailable: Boolean(error) && (isSessionError(error) || !!getChecklistRedirect(error)),
+    isLoading:
+      query.isPending ||
+      query.isFetching ||
+      (needsGeneration && (!latest || latest.status === 'pending')),
+    isError: Boolean(error),
+    canRetry,
+    errorMessage:
+      generationError && aiFailures >= MAX_AI_FAILURES
+        ? AI_UNAVAILABLE_MESSAGE
+        : (getChecklistNotice(error) ?? ''),
+    handleRetry: () => {
+      if (!canRetry) return;
+      if (query.isError) void query.refetch();
+      else if (!generation.isPending) generate();
+    },
+    handleToggle: (itemId: number, isDone: boolean) => {
+      if (!isReadOnly) toggle.mutate({ itemId, isDone });
+    },
+    handleCreateItem: (fields: ChecklistItemRequest) =>
+      runWrite(() => createItem.mutateAsync(fields)),
+    handleUpdateItem: (key: string, fields: ChecklistItemRequest) =>
+      runWrite(() => updateItem.mutateAsync({ itemId: Number(key), fields })),
+    handleDeleteItem: (key: string) => runWrite(() => deleteItem.mutateAsync(Number(key))),
   };
 };

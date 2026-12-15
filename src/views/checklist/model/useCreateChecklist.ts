@@ -12,8 +12,15 @@ import { type CreateEventDraft, useCreateEventDraft } from '@/features/create-ev
 import { useToast } from '@/shared/ui';
 
 import { getGeneratedChecklistPatch } from './checklistDraft';
-import { getChecklistNotice, hasChecklistAccessError } from './checklistErrors';
-import { ChecklistLoadError } from './checklistLoadError';
+import {
+  AI_UNAVAILABLE_MESSAGE,
+  countAiFailures,
+  getChecklistNotice,
+  getGenerationNotice,
+  isChecklistBlocked,
+} from './checklistErrors';
+
+const MAX_AI_FAILURES = 2;
 
 // 복원 후 진입 시점의 초안으로 한 번만 추천합니다. 체크할 때마다 다시 생성하지 않습니다.
 export const useCreateChecklist = (
@@ -33,24 +40,16 @@ export const useCreateChecklist = (
     [initialDraft],
   );
   const queryClient = useQueryClient();
-  const mutationKey = ['create-event', 'checklist', request];
+  const mutationKey = useMemo(() => ['create-event', 'checklist', request], [request]);
   const attempts = useMutationState({
     filters: { mutationKey, exact: true },
     select: (mutation) => ({ status: mutation.state.status, error: mutation.state.error }),
   });
   const latest = attempts.at(-1);
-  const failures =
-    latest?.error instanceof ChecklistLoadError ? latest.error.generationFailures : 0;
+  const failures = countAiFailures(attempts.map((attempt) => attempt.error));
   const generation = useMutation({
     mutationKey,
-    retry: false,
-    mutationFn: async () => {
-      try {
-        return await generateChecklist(request);
-      } catch (error) {
-        throw new ChecklistLoadError(error, failures);
-      }
-    },
+    mutationFn: () => generateChecklist(request),
     onSuccess: (response) => {
       const items = response.items.map((item) => ({
         content: item.content,
@@ -61,6 +60,11 @@ export const useCreateChecklist = (
       }));
       updateDraft((current) => getGeneratedChecklistPatch(current, request, items));
     },
+    // 오류가 난 시점에 한 번만 안내합니다. 401은 안내 후 MemberGuard가 로그인 화면으로 보냅니다.
+    onError: (error) => {
+      const notice = getGenerationNotice(error);
+      if (notice) showToast(notice);
+    },
   });
   const { mutate } = generation;
   const isInitialized = draft.checklistInitialized === true || draft.checklistItems.length > 0;
@@ -68,19 +72,15 @@ export const useCreateChecklist = (
     if (
       !isInitialized &&
       (!latest || latest.status === 'success') &&
-      !queryClient.isMutating({ mutationKey: ['create-event', 'checklist', request], exact: true })
+      !queryClient.isMutating({ mutationKey, exact: true })
     )
       mutate();
-  }, [isInitialized, latest, queryClient, request, mutate]);
-  const notice = getChecklistNotice(latest?.error);
-  useEffect(() => {
-    if (notice) showToast(notice);
-  }, [notice, latest?.error, showToast]);
+  }, [isInitialized, latest, queryClient, mutationKey, mutate]);
   const canRetry =
     !isInitialized &&
     latest?.status === 'error' &&
-    failures < 2 &&
-    !hasChecklistAccessError(latest.error);
+    failures < MAX_AI_FAILURES &&
+    !isChecklistBlocked(latest.error);
   const handleRetry = () => {
     if (canRetry && !queryClient.isMutating({ mutationKey, exact: true })) mutate();
   };
@@ -133,9 +133,9 @@ export const useCreateChecklist = (
     canRetry,
     errorMessage: isInitialized
       ? ''
-      : failures >= 2
-        ? '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.'
-        : (notice ?? ''),
+      : failures >= MAX_AI_FAILURES
+        ? AI_UNAVAILABLE_MESSAGE
+        : (getChecklistNotice(latest?.error) ?? ''),
     handleRetry,
     items: draft.checklistItems,
     handleToggle,
