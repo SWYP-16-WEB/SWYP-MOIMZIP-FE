@@ -80,7 +80,6 @@ export const CreatePreviewView = () => {
             </div>
             <FooterButton
               type='button'
-              data-state={failed ? 'error' : undefined}
               className={failed ? 'border-text-error text-text-error' : undefined}
               disabled={!canComplete}
               onClick={handleComplete}

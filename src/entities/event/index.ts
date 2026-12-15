@@ -15,6 +15,7 @@ export {
   getEventDetail,
   updateEvent,
 } from './api/eventDetail';
+export type { UploadedEventPhoto } from './api/eventPhoto';
 export { uploadEventPhoto } from './api/eventPhoto';
 export { getInvitation, invitationQueryKey } from './api/invitation';
 export {

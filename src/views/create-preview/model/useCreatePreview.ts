@@ -5,12 +5,7 @@ import { useAtom } from 'jotai';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
-import {
-  createEvent,
-  type CreateEventRequest,
-  type CreateEventResult,
-  uploadEventPhoto,
-} from '@/entities/event';
+import { createEvent, type CreateEventRequest, type CreateEventResult } from '@/entities/event';
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
   beginCreateEventAttempt,
@@ -22,33 +17,29 @@ import {
   saveCreateEventResult,
   trackCreateEventSuccess,
   useCreateEventDraft,
-  useCreateEventPhoto,
 } from '@/features/create-event';
-import { isApiError, isSessionError } from '@/shared/api/apiError';
+import { isApiError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
-import { getPreviewBackPath, getPreviewInvitation } from './createPreview';
+import { getCreateEventFailure, getPreviewBackPath, getPreviewInvitation } from './createPreview';
 
 export const useCreatePreview = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { draft, isRestored, updateDraft } = useCreateEventDraft();
-  const { photo, selectPhoto } = useCreateEventPhoto();
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [isNavigating, startTransition] = useTransition();
   const [pendingResult, setPendingResult] = useAtom(pendingCreateEventResultAtom);
-  const invitation = getPreviewInvitation(draft, photo?.url ?? null);
+  const invitation = getPreviewInvitation(draft);
   const hasInvitation = invitation !== null;
   const active = useRef(false);
-  const uploadController = useRef<AbortController | null>(null);
   useEffect(() => {
     active.current = true;
     return () => {
       active.current = false;
-      uploadController.current?.abort();
     };
   }, []);
 
@@ -66,33 +57,14 @@ export const useCreatePreview = () => {
     if (active.current) goToShare();
   };
   const mutation = useMutation({
-    mutationFn: async ({
+    // 사진은 3-2에서 이미 업로드했으므로 초안의 photoKey만 전송합니다.
+    mutationFn: ({
       request,
     }: {
       request: CreateEventRequest;
       userType: 'member' | 'light';
       usedAi: boolean;
-    }) => {
-      // API-19 선택 즉시 업로드가 합쳐지기 전까지 생성의 준비·요청은 한 mutation으로 관리합니다.
-      if (!photo) return createEvent(request).then((result) => ({ result, submitted: request }));
-      const controller = new AbortController();
-      uploadController.current = controller;
-      const uploaded = await uploadEventPhoto(photo.file, controller.signal).catch(
-        (error: unknown) => {
-          // 이 단계에서는 API-01을 아직 호출하지 않았으므로 안전하게 다시 시도할 수 있습니다.
-          clearCreateEventAttempt();
-          throw error;
-        },
-      );
-      if (controller.signal.aborted) {
-        clearCreateEventAttempt();
-        throw new Error('Upload cancelled');
-      }
-      updateDraft(uploaded);
-      selectPhoto(null);
-      const submitted = { ...request, photoKey: uploaded.photoKey };
-      return createEvent(submitted).then((result) => ({ result, submitted }));
-    },
+    }) => createEvent(request).then((result) => ({ result, submitted: request })),
     onSuccess: ({ result, submitted }, { usedAi, userType }) => {
       setPendingResult(result);
       trackCreateEventSuccess({ ...submitted, usedAi, userType });
@@ -103,15 +75,20 @@ export const useCreatePreview = () => {
       // 서버가 명시적으로 거절한 요청만 다시 제출할 수 있습니다. 응답이 없으면 생성 여부가 불명확합니다.
       if (isApiError(error) && error.code && error.status && error.status < 500)
         clearCreateEventAttempt();
-      if (isSessionError(error)) {
+      const failure = getCreateEventFailure(error);
+      if (failure?.type === 'session') {
         queryClient.setQueryData(meQueryKey, null);
         showToast('로그인이 만료되었어요. 다시 로그인해 주세요.');
         router.push(ROUTES.login);
-      } else if (
-        isApiError(error) &&
-        ['FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE'].includes(error.code ?? '')
-      )
-        showToast('JPG, JPEG, PNG, WEBP 형식의 5MB 이하 사진만 업로드할 수 있어요.');
+      } else if (failure?.type === 'field') {
+        if (failure.clearPhoto) updateDraft({ photoKey: null, photoUrl: null });
+        showToast(failure.message);
+        router.push(
+          failure.destination === 'info'
+            ? ROUTES.createInfo
+            : getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')),
+        );
+      }
     },
     retry: false,
     gcTime: 0,
