@@ -1,22 +1,29 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
-import { EventCard } from '@/entities/event';
+import { EventCard, myEventsQueryOptions } from '@/entities/event';
 import { trackEvent } from '@/shared/analytics';
+import { isSessionError } from '@/shared/api/apiError';
 import { NextIcon } from '@/shared/assets';
 import invitationImage from '@/shared/assets/images/invitation.svg';
 import { ROUTES } from '@/shared/config/routes';
-import { PageIntro, PrimaryButton } from '@/shared/ui';
+import { PageIntro, PrimaryButton, TextButton } from '@/shared/ui';
 
-import { getMockHomeEvents } from '../model/mockHomeEvents';
+// 5-1 보관함은 내 모임 목록(API-09)의 앞 3개만 보여 줍니다.
+const HOME_EVENTS_SIZE = 3;
 
 export const MemberHomeView = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const events = getMockHomeEvents(searchParams.get('events'));
+  const { data, isError, error, isFetching, refetch } = useQuery(
+    myEventsQueryOptions({ size: HOME_EVENTS_SIZE }),
+  );
+  const events = data?.items ?? [];
+  // 세션 만료(401)는 MemberGuard가 로그인 화면으로 보내므로 다시 불러오기를 띄우지 않습니다.
+  const isRetryableError = !data && isError && !isSessionError(error);
 
   return (
     <main className='flex flex-1 flex-col'>
@@ -80,9 +87,23 @@ export const MemberHomeView = () => {
               </li>
             ))}
           </ul>
-        ) : (
+        ) : isRetryableError ? (
+          <div
+            role='alert'
+            className='mt-[1.5rem] flex flex-col items-center gap-[1.2rem] py-[3rem] text-center body-md-14 break-keep text-text-white/70'
+          >
+            <p>이벤트를 불러오지 못했어요.</p>
+            <TextButton disabled={isFetching} onClick={() => void refetch()}>
+              다시 불러오기
+            </TextButton>
+          </div>
+        ) : data ? (
           <p className='mt-[1.5rem] py-[3rem] text-center body-md-14 break-keep text-text-white/70'>
             아직 만든 모임이 없어요. 첫 초대장을 만들어 볼까요?
+          </p>
+        ) : (
+          <p role='status' aria-live='polite' className='sr-only'>
+            이벤트를 불러오는 중이에요.
           </p>
         )}
       </section>
