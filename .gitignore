@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# 환경 파일의 실제 값은 커밋하지 않습니다.
 .env*
+env.local
 !.env.example
 
 # vercel
