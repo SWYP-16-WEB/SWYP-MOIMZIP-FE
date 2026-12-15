@@ -3,11 +3,7 @@ import { test } from 'node:test';
 
 import type { CreateEventDraft } from '@/features/create-event';
 
-import {
-  getMockCreateEventResult,
-  getPreviewBackPath,
-  getPreviewInvitation,
-} from './createPreview';
+import { getPreviewBackPath, getPreviewInvitation } from './createPreview';
 
 const draft: CreateEventDraft = {
   customEventType: null,
@@ -61,10 +57,4 @@ test('복귀 경로는 준비 옵션과 체크리스트만 허용한다', () => 
   assert.equal(getPreviewBackPath('checklist'), '/create/checklist');
   assert.equal(getPreviewBackPath(null), '/create/option');
   assert.equal(getPreviewBackPath('https://example.com'), '/create/option');
-});
-
-test('목업 생성 결과는 회원에게 관리 코드를 주지 않는다', () => {
-  assert.equal(getMockCreateEventResult(true).hostCode, null);
-  assert.equal(getMockCreateEventResult(false).hostCode?.length, 16);
-  assert.equal(getMockCreateEventResult(false).shareCode.length, 20);
 });

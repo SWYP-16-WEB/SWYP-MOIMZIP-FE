@@ -8,6 +8,7 @@ export {
   getEventChecklist,
   updateChecklistItem,
 } from './api/checklist';
+export { createEvent } from './api/createEvent';
 export {
   eventDetailQueryKey,
   eventDetailQueryOptions,
@@ -32,6 +33,7 @@ export type {
   UpdateChecklistItemRequest,
 } from './model/checklist';
 export { CHECKLIST_ITEM_LIMITS, MAX_CHECKLIST_ITEMS } from './model/checklist';
+export type { CreateEventRequest, CreateEventResult } from './model/createEvent';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
 export type { EventDetail, UpdateEventRequest } from './model/eventDetail';
 export { hasEventEnded, hasEventIdFormat } from './model/eventDetail';

@@ -56,6 +56,7 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   Array.isArray(value.checklistItems) &&
   value.checklistItems.every(hasChecklistItem) &&
   (value.checklistInitialized === undefined || typeof value.checklistInitialized === 'boolean') &&
+  (value.usedAi === undefined || typeof value.usedAi === 'boolean') &&
   (value.reminder === null || hasReminder(value.reminder));
 
 // 기존 ID를 우선 보존하고 충돌한 항목만 안정적인 새 키를 부여합니다.
@@ -91,6 +92,7 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   // OS 선택기의 임시 blob/data URL은 로그인 왕복 후 복원할 수 없습니다.
   photoUrl: hasRemotePhotoUrl(draft.photoUrl) ? draft.photoUrl : null,
   checklistItems: copyChecklistItems(draft.checklistItems),
+  usedAi: draft.usedAi === true,
   checklistInitialized: draft.checklistInitialized ?? draft.checklistItems.length > 0,
   reminder: draft.reminder
     ? {
