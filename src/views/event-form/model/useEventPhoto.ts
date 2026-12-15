@@ -7,7 +7,7 @@ import { type UploadedEventPhoto, uploadEventPhoto } from '@/entities/event';
 import { isApiError } from '@/shared/api/apiError';
 import { useToast } from '@/shared/ui';
 
-import { getPhotoError } from './photoValidation';
+import { getPhotoError, PHOTO_ERROR_MESSAGE } from './photoValidation';
 
 export type EventPhotoStatus = 'idle' | 'uploading' | 'error';
 
@@ -64,7 +64,7 @@ export const useEventPhoto = ({ hasPhoto, onUploaded, onRemove }: UseEventPhotoO
             isApiError(uploadError) &&
             ['FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE'].includes(uploadError.code ?? '')
           )
-            showToast('JPG, JPEG, PNG, WEBP 형식의 5MB 이하 사진만 업로드할 수 있어요.');
+            showToast(PHOTO_ERROR_MESSAGE);
         },
       },
     );

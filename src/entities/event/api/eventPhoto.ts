@@ -5,9 +5,6 @@ import { axiosInstance } from '@/shared/api/axiosInstance';
 export type UploadedEventPhoto = { photoKey: string; photoUrl: string };
 type PhotoUpload = UploadedEventPhoto & { uploadUrl: string };
 
-// API-05 목업이 업로드된 원격 주소를 표시하는 동안만 사용합니다. 실제 수정 연동 시 제거합니다.
-const mockPhotoUrls = new Map<string, string>();
-
 // API-19 사진 업로드 주소 발급 (POST /api/v1/images), 이후 S3에 원본을 직접 PUT합니다.
 export const uploadEventPhoto = (file: File, signal?: AbortSignal): Promise<UploadedEventPhoto> =>
   axiosInstance
@@ -24,11 +21,5 @@ export const uploadEventPhoto = (file: File, signal?: AbortSignal): Promise<Uplo
           withCredentials: false,
           signal,
         })
-        .then(() => {
-          mockPhotoUrls.set(data.photoKey, data.photoUrl);
-          return { photoKey: data.photoKey, photoUrl: data.photoUrl };
-        }),
+        .then(() => ({ photoKey: data.photoKey, photoUrl: data.photoUrl })),
     );
-
-export const getMockEventPhotoUrl = (photoKey: string | null) =>
-  photoKey ? (mockPhotoUrls.get(photoKey) ?? null) : null;
