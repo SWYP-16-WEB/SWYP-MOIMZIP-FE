@@ -1,11 +1,6 @@
+import type { CreateEventResult } from '@/entities/event';
 import { isHostCodeFormat } from '@/entities/event';
-
-// API-01 생성 성공 응답입니다. 관리 코드는 공유 완료 전까지만 보관합니다.
-export type CreateEventResult = {
-  eventId: number;
-  shareCode: string;
-  hostCode: string | null;
-};
+export type { CreateEventResult } from '@/entities/event';
 
 // 명세에 없는 고정 길이 제한을 두지 않고, URL 경로 안전성만 검사합니다.
 const hasPublicShareCode = (value: unknown): value is string => {

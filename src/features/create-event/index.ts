@@ -1,4 +1,3 @@
-export { createEvent } from './api/createEvent';
 export type { CreateEventAnalyticsInput } from './model/createEventAnalytics';
 export { trackCreateEventSuccess } from './model/createEventAnalytics';
 export type {

@@ -4,10 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
-import { uploadCreationPhoto } from '@/entities/event';
+import { createEvent, type CreateEventRequest, uploadEventPhoto } from '@/entities/event';
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
-  createEvent,
   getCreateEventRequest,
   getCreateEventReturnPath,
   saveCreateEventResult,
@@ -51,7 +50,7 @@ export const useCreatePreview = () => {
       usedAi,
       userType,
     }: {
-      request: NonNullable<ReturnType<typeof getCreateEventRequest>>;
+      request: CreateEventRequest;
       usedAi: boolean;
       userType: 'member' | 'light';
     }) =>
@@ -75,7 +74,7 @@ export const useCreatePreview = () => {
       if (!result) {
         let submitted = draft;
         if (photo) {
-          const uploaded = await uploadCreationPhoto(photo.file);
+          const uploaded = await uploadEventPhoto(photo.file);
           submitted = { ...draft, ...uploaded };
           updateDraft(uploaded);
           selectPhoto(null);
