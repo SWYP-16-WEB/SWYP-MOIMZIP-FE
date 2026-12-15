@@ -1,5 +1,6 @@
 export {
   checklistQueryKey,
+  checklistQueryOptions,
   createChecklistItem,
   deleteChecklistItem,
   editChecklistItem,
