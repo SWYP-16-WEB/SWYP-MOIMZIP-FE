@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { CreateEventDraft } from '@/features/create-event';
+import { ApiError } from '@/shared/api/apiError';
 
-import { getPreviewBackPath, getPreviewInvitation } from './createPreview';
+import { getCreateEventFailure, getPreviewBackPath, getPreviewInvitation } from './createPreview';
 
 const draft: CreateEventDraft = {
   customEventType: null,
@@ -63,4 +64,48 @@ test('복귀 경로는 준비 옵션과 체크리스트만 허용한다', () => 
   assert.equal(getPreviewBackPath('checklist'), '/create/checklist');
   assert.equal(getPreviewBackPath(null), '/create/option');
   assert.equal(getPreviewBackPath('https://example.com'), '/create/option');
+});
+
+const validationError = (...fields: string[]) =>
+  new ApiError({
+    status: 400,
+    code: 'VALIDATION_FAILED',
+    message: '입력값을 확인해주세요.',
+    errors: fields.map((field) => ({ field, message: `${field} 오류` })),
+  });
+
+test('photoKey 오류는 사진을 비우고 3-2로 보낸다', () => {
+  assert.deepEqual(getCreateEventFailure(validationError('fee', 'photoKey')), {
+    type: 'field',
+    destination: 'info',
+    message: 'photoKey 오류',
+    clearPhoto: true,
+  });
+});
+
+test('다른 화면에서 입력한 필드 오류는 입력한 화면으로 보낸다', () => {
+  assert.deepEqual(getCreateEventFailure(validationError('eventAt')), {
+    type: 'field',
+    destination: 'info',
+    message: 'eventAt 오류',
+    clearPhoto: false,
+  });
+  assert.deepEqual(getCreateEventFailure(validationError('reminder.reminderAt')), {
+    type: 'field',
+    destination: 'reminder',
+    message: 'reminder.reminderAt 오류',
+    clearPhoto: false,
+  });
+});
+
+test('세션 만료는 로그인으로, 그 외 오류는 현재 화면에서 처리한다', () => {
+  const sessionError = new ApiError({
+    status: 401,
+    code: 'UNAUTHENTICATED',
+    message: '',
+    errors: [],
+  });
+  assert.deepEqual(getCreateEventFailure(sessionError), { type: 'session' });
+  assert.equal(getCreateEventFailure(validationError('checklistItems[0].content')), null);
+  assert.equal(getCreateEventFailure(new Error('network')), null);
 });

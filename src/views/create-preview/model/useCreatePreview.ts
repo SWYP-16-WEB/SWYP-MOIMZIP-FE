@@ -18,16 +18,16 @@ import {
   trackCreateEventSuccess,
   useCreateEventDraft,
 } from '@/features/create-event';
-import { isApiError, isSessionError } from '@/shared/api/apiError';
+import { isApiError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
-import { getPreviewBackPath, getPreviewInvitation } from './createPreview';
+import { getCreateEventFailure, getPreviewBackPath, getPreviewInvitation } from './createPreview';
 
 export const useCreatePreview = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { draft, isRestored } = useCreateEventDraft();
+  const { draft, isRestored, updateDraft } = useCreateEventDraft();
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -75,10 +75,19 @@ export const useCreatePreview = () => {
       // 서버가 명시적으로 거절한 요청만 다시 제출할 수 있습니다. 응답이 없으면 생성 여부가 불명확합니다.
       if (isApiError(error) && error.code && error.status && error.status < 500)
         clearCreateEventAttempt();
-      if (isSessionError(error)) {
+      const failure = getCreateEventFailure(error);
+      if (failure?.type === 'session') {
         queryClient.setQueryData(meQueryKey, null);
         showToast('로그인이 만료되었어요. 다시 로그인해 주세요.');
         router.push(ROUTES.login);
+      } else if (failure?.type === 'field') {
+        if (failure.clearPhoto) updateDraft({ photoKey: null, photoUrl: null });
+        showToast(failure.message);
+        router.push(
+          failure.destination === 'info'
+            ? ROUTES.createInfo
+            : getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')),
+        );
       }
     },
     retry: false,
