@@ -36,6 +36,7 @@ export const ChecklistItemSheet = ({ editor, readOnly, entryPoint }: ChecklistIt
     values,
     invalidField,
     isPending,
+    hasSubmitError,
     handleClose,
     handleChange,
     handleSubmit,
@@ -91,7 +92,12 @@ export const ChecklistItemSheet = ({ editor, readOnly, entryPoint }: ChecklistIt
           >
             {isEdit ? '삭제' : '취소'}
           </FooterGroupButton>
-          <FooterGroupButton type='submit' form={formId} disabled={disabled}>
+          <FooterGroupButton
+            type='submit'
+            form={formId}
+            disabled={disabled}
+            aria-invalid={hasSubmitError}
+          >
             저장
           </FooterGroupButton>
         </FooterButtonGroup>

@@ -5,30 +5,26 @@ import { useId, useRef } from 'react';
 import { CameraIcon, PlusIcon, SmallXIcon } from '@/shared/assets';
 import { ActionMenu, IconButton } from '@/shared/ui';
 
-import { useEventPhoto } from '../model/useEventPhoto';
+import type { EventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
-  hasPhoto: boolean;
-  onSelect: (file: File) => void;
+  photo: EventPhoto;
   disabled: boolean;
-  onRemove: () => void;
 }
 
-export const EventPhotoAction = ({
-  hasPhoto,
-  disabled,
-  onSelect,
-  onRemove,
-}: EventPhotoActionProps) => {
+// 사진 상태와 동작은 useEventPhoto가 맡고, 이 컴포넌트는 버튼·메뉴만 그립니다.
+export const EventPhotoAction = ({ photo, disabled }: EventPhotoActionProps) => {
   const {
     inputRef,
+    hasPhoto,
+    status,
     menuOpen,
     closeMenu,
     openPicker,
     handlePhotoClick,
     handleSelect,
     handleRemove,
-  } = useEventPhoto(hasPhoto, onSelect, onRemove);
+  } = photo;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
@@ -53,6 +49,9 @@ export const EventPhotoAction = ({
           aria-haspopup={hasPhoto ? 'menu' : undefined}
           aria-expanded={hasPhoto ? menuOpen : undefined}
           aria-controls={menuOpen ? menuId : undefined}
+          aria-busy={status === 'uploading'}
+          aria-invalid={status === 'error' || undefined}
+          className={status === 'error' ? 'text-text-error' : undefined}
           selected={hasPhoto}
           disabled={disabled}
           onClick={handlePhotoClick}
