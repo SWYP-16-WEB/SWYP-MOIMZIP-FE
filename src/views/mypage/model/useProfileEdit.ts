@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useState } from 'react';
 
 import { meQueryKey, updateMe, type User } from '@/entities/user';
+import { isApiError, isSessionError } from '@/shared/api/apiError';
 import { useToast } from '@/shared/ui';
 
 import {
   createUpdateMeRequest,
   getProfileFormError,
   getProfileFormValues,
+  getServerProfileFormError,
   hasProfileChanges,
   hasRequiredProfileValues,
   type ProfileFormField,
@@ -45,7 +47,20 @@ export const useProfileEdit = (user: User) => {
       // 조회 화면(5-3)에서 들어왔으므로 뒤로 돌아갑니다. replace로 이동하면 기록에 조회 화면이 두 번 쌓입니다.
       router.back();
     },
-    onError: () => showToast('저장하지 못했어요. 잠시 후 다시 시도해주세요.'),
+    onError: (error) => {
+      // 세션 만료(401)는 공통 처리가 me 캐시를 비우고 MemberGuard가 로그인 화면으로 보냅니다.
+      if (isSessionError(error)) return;
+      const fieldError =
+        isApiError(error) && error.code === 'VALIDATION_FAILED'
+          ? getServerProfileFormError(error.errors)
+          : null;
+      if (fieldError) {
+        setInvalidField(fieldError.field);
+        showToast(fieldError.message);
+        return;
+      }
+      showToast('저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+    },
   });
 
   const handleChange = (field: ProfileFormField, value: string) => {
