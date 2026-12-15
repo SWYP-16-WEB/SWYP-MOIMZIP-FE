@@ -9,6 +9,7 @@ export {
   updateChecklistItem,
 } from './api/checklist';
 export { eventDetailQueryKey, getEventDetail, updateEvent } from './api/eventDetail';
+export type { UploadedEventPhoto } from './api/eventPhoto';
 export { uploadEventPhoto } from './api/eventPhoto';
 export { getInvitation, invitationQueryKey } from './api/invitation';
 export {
@@ -30,6 +31,7 @@ export { CHECKLIST_ITEM_LIMITS, MAX_CHECKLIST_ITEMS } from './model/checklist';
 export { getEventAt, hasEventDate, hasTime } from './model/eventDateTime';
 export type { EventDetail, UpdateEventRequest } from './model/eventDetail';
 export { getKstDate, hasEventEnded } from './model/eventDetail';
+export { getEventFailure } from './model/eventFailure';
 export type { EventSummary } from './model/eventSummary';
 export { EVENT_STATUS_META } from './model/eventSummary';
 export type { EventType } from './model/eventType';
