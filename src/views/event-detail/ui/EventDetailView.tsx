@@ -11,6 +11,7 @@ import {
   FooterGroupButton,
   Header,
   HeaderBackButton,
+  IconButton,
   PageTitle,
   TextButton,
 } from '@/shared/ui';
@@ -21,10 +22,16 @@ interface EventDetailViewProps {
   eventId: string;
 }
 
-// 6-1 나의 초대장 (진행 중인 이벤트 상세). 연동 시 API-09 응답으로 바꿉니다. (지금은 목업)
+// 6-1은 API-05 저장 결과와 동일한 API-09 상세 캐시를 표시합니다.
 export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
   const {
     event,
+    isFetching,
+    isError,
+    canRetry,
+    leaving,
+    refetch,
+    canEdit,
     shareUrl,
     shareDisabled,
     handleCopyLink,
@@ -35,6 +42,26 @@ export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
     handleChecklist,
     handleComplete,
   } = useEventDetail(eventId);
+  if (!event || leaving)
+    return (
+      <>
+        <Header left={<HeaderBackButton onClick={handleBack} />} />
+        <main className='flex flex-1 flex-col' aria-busy={isFetching}>
+          <PageTitle>나의 초대장</PageTitle>
+          {isError && canRetry && !leaving ? (
+            <IconButton
+              aria-label='다시 불러오기'
+              variant='plain'
+              disabled={isFetching}
+              icon={<span className='title-b-24'>↻</span>}
+              onClick={() => {
+                void refetch();
+              }}
+            />
+          ) : null}
+        </main>
+      </>
+    );
   const eventTypeMeta = EVENT_TYPE_META[event.eventType];
 
   return (
@@ -42,6 +69,17 @@ export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
       <Header left={<HeaderBackButton onClick={handleBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>나의 초대장</PageTitle>
+        {isError && canRetry ? (
+          <IconButton
+            aria-label='다시 불러오기'
+            variant='plain'
+            disabled={isFetching}
+            icon={<span className='title-b-24'>↻</span>}
+            onClick={() => {
+              void refetch();
+            }}
+          />
+        ) : null}
         <section
           aria-label='초대장'
           className='flex flex-1 flex-col justify-center pt-[4rem] pb-[4.7rem]'
@@ -66,13 +104,15 @@ export const EventDetailView = ({ eventId }: EventDetailViewProps) => {
             aria-label='초대장 관리'
             className='mt-[4.88rem] flex flex-wrap justify-center gap-[1rem]'
           >
-            <TextButton variant='lime' onClick={handleEdit}>
-              수정하기
-            </TextButton>
+            {canEdit ? (
+              <TextButton variant='lime' onClick={handleEdit}>
+                수정하기
+              </TextButton>
+            ) : null}
             <TextButton variant='lime' onClick={handleRsvps}>
               참석 현황 확인하기
             </TextButton>
-            <TextButton onClick={handleChecklist}>준비물 체크리스트</TextButton>
+            {canEdit ? <TextButton onClick={handleChecklist}>준비물 체크리스트</TextButton> : null}
           </div>
         </section>
         <CopyField

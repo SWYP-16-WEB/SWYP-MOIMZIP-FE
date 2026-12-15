@@ -14,7 +14,7 @@ export default async function EventPage({ params, searchParams }: PageProps<'/ev
 
   if (isMockPastEvent(mockValue)) return <PastEventView event={getMockPastEvent(mockValue)} />;
 
-  // 6-1은 목업 상태 전환 쿼리(?mock=)를 화면에서 읽으므로 Suspense로 감쌉니다.
+  // 6-1은 API-09 상세 조회와 API-05 저장 결과를 같은 캐시에서 읽습니다.
   return (
     <Suspense>
       <EventDetailView eventId={eventId} />
