@@ -1,3 +1,5 @@
+import { queryOptions } from '@tanstack/react-query';
+
 import { axiosInstance } from '@/shared/api/axiosInstance';
 
 import type { EventReminder } from '../model/reminder';
@@ -39,13 +41,26 @@ export const getHostReminder = (
     .get<EventReminder>('/v1/host/reminder', { signal, headers: { 'X-Host-Code': hostCode } })
     .then(({ status, data }) => (status === 204 ? null : data));
 
-// API-14 라이트 리마인드 설정 (PUT /api/v1/host/reminder). Axios의 false 값은 CSRF 자동 추가도 막습니다.
+// API-14 라이트 리마인드 설정 (PUT /api/v1/host/reminder). 관리 코드는 헤더로만 전달합니다.
 export const saveHostReminder = (
   hostCode: string,
   reminder: EventReminder,
 ): Promise<EventReminder> =>
   axiosInstance
     .put<EventReminder>('/v1/host/reminder', getReminderBody(reminder), {
-      headers: { 'X-Host-Code': hostCode, 'X-XSRF-TOKEN': false },
+      headers: { 'X-Host-Code': hostCode },
     })
     .then(({ data }) => data);
+
+export const eventReminderQueryOptions = (eventId: string) =>
+  queryOptions({
+    queryKey: reminderQueryKey(eventId),
+    queryFn: ({ signal }) => getEventReminder(eventId, signal),
+  });
+
+// 관리 코드는 캐시 키에 넣지 않으므로 화면 진입마다 새 scope로 조회합니다.
+export const hostReminderQueryOptions = (hostCode: string, scope: string) =>
+  queryOptions({
+    queryKey: ['host', 'reminder', scope] as const,
+    queryFn: ({ signal }) => getHostReminder(hostCode, signal),
+  });
