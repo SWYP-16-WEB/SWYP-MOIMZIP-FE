@@ -1,7 +1,7 @@
 'use client';
 
 import type { EventReminder } from '@/entities/event';
-import { Footer, FooterButton } from '@/shared/ui';
+import { Footer, FooterButton, TextButton } from '@/shared/ui';
 
 import type { ReminderTarget } from '../model/reminderTarget';
 import { useExistingReminder } from '../model/useExistingReminder';
@@ -14,6 +14,10 @@ interface ExistingReminderEditorProps {
   initialReminder: EventReminder | null;
   onSave: (value: EventReminder) => Promise<EventReminder>;
   onBack: () => void;
+  disabled: boolean;
+  isLoadError: boolean;
+  isFetching: boolean;
+  onRetry: () => void;
 }
 
 const ExistingReminderEditor = ({
@@ -21,9 +25,14 @@ const ExistingReminderEditor = ({
   initialReminder,
   onSave,
   onBack,
+  disabled,
+  isLoadError,
+  isFetching,
+  onRetry,
 }: ExistingReminderEditorProps) => {
   const form = useReminderForm({
     entryPoint: '4-2',
+    disabled,
     eventAt,
     initialReminder,
     onSave: async (value) => {
@@ -32,6 +41,11 @@ const ExistingReminderEditor = ({
   });
   return (
     <ReminderLayout onBack={onBack} busy={form.isPending}>
+      {isLoadError ? (
+        <TextButton disabled={isFetching} onClick={onRetry} className='mt-[2rem] self-center'>
+          다시 불러오기
+        </TextButton>
+      ) : null}
       <ReminderForm form={form} />
     </ReminderLayout>
   );
@@ -51,6 +65,10 @@ export const ExistingReminderView = ({ target }: ExistingReminderViewProps) => {
         initialReminder={reminder.reminder}
         onSave={reminder.handleSave}
         onBack={reminder.handleBack}
+        disabled={reminder.isBlocked}
+        isLoadError={reminder.isLoadError}
+        isFetching={reminder.isFetching}
+        onRetry={reminder.retry}
       />
     );
   return (

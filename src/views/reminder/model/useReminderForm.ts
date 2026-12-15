@@ -4,6 +4,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 
 import type { EventReminder } from '@/entities/event';
 import { type GaEventParams, trackEvent } from '@/shared/analytics';
+import { isApiError } from '@/shared/api/apiError';
 import { useMinuteClock } from '@/shared/hooks/useMinuteClock';
 import { useToast } from '@/shared/ui';
 
@@ -20,6 +21,7 @@ interface UseReminderFormOptions {
   entryPoint: GaEventParams['save_reminder']['entry_point'];
   eventAt: string;
   initialReminder: EventReminder | null;
+  disabled?: boolean;
   onSave: (reminder: EventReminder) => void | Promise<void>;
 }
 
@@ -28,11 +30,13 @@ export const useReminderForm = ({
   eventAt,
   initialReminder,
   onSave,
+  disabled = false,
 }: UseReminderFormOptions) => {
   const [values, setValues] = useState(() => createReminderForm(eventAt, initialReminder));
   const { now } = useMinuteClock();
   const [isPending, setIsPending] = useState(false);
   const [hasSaveError, setHasSaveError] = useState(false);
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const pending = useRef(false);
   const active = useRef(false);
   const { showToast } = useToast();
@@ -43,9 +47,10 @@ export const useReminderForm = ({
     };
   }, []);
   const handleChange = (patch: Partial<ReminderFormValues>) => {
-    if (pending.current) return;
+    if (pending.current || disabled) return;
     setValues((previous) => ({ ...previous, ...patch }));
     setHasSaveError(false);
+    setInvalidFields([]);
   };
   const handleTitleChange = (title: string) =>
     handleChange({ title: title.replace(/[\r\n]/g, '') });
@@ -54,8 +59,9 @@ export const useReminderForm = ({
   };
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending.current) return;
+    if (pending.current || disabled) return;
     setHasSaveError(false);
+    setInvalidFields([]);
     const submission = getReminderSubmission(values, eventAt, Date.now());
     if (submission.error) {
       showToast(REMINDER_MESSAGES[submission.error]);
@@ -70,8 +76,17 @@ export const useReminderForm = ({
         entry_point: entryPoint,
         days_before: submission.daysBefore,
       });
-    } catch {
-      if (active.current) setHasSaveError(true);
+    } catch (error) {
+      if (active.current) {
+        setHasSaveError(true);
+        if (isApiError(error) && error.code === 'VALIDATION_FAILED') {
+          const fields = error.errors.map(({ field }) => field);
+          setInvalidFields(fields);
+          if (fields.includes('reminderAt')) showToast(REMINDER_MESSAGES.time);
+          else if (fields.includes('title') || fields.includes('message'))
+            showToast(REMINDER_MESSAGES.required);
+        }
+      }
     } finally {
       pending.current = false;
       if (active.current) setIsPending(false);
@@ -79,13 +94,16 @@ export const useReminderForm = ({
   };
   const dayOptions = REMINDER_DAYS.map((days) => ({
     days,
-    disabled: isPending || now === null || !hasReminderDay(eventAt, days, now.getTime()),
+    disabled:
+      disabled || isPending || now === null || !hasReminderDay(eventAt, days, now.getTime()),
   }));
   return {
     values,
     dayOptions,
     isPending,
     hasSaveError,
+    invalidFields,
+    isDisabled: disabled || isPending,
     handleChange,
     handleTitleChange,
     handleTitleKeyDown,

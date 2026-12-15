@@ -9,6 +9,7 @@ interface ReminderMessageFieldProps {
   title: string;
   message: string;
   disabled: boolean;
+  invalidFields?: string[];
   onTitleChange: (title: string) => void;
   onTitleKeyDown: KeyboardEventHandler<HTMLTextAreaElement>;
   onMessageChange: (message: string) => void;
@@ -18,6 +19,7 @@ export const ReminderMessageField = ({
   title,
   message,
   disabled,
+  invalidFields = [],
   onTitleChange,
   onTitleKeyDown,
   onMessageChange,
@@ -27,6 +29,7 @@ export const ReminderMessageField = ({
       <TextFieldInput
         required
         aria-label='리마인드 제목'
+        invalid={invalidFields.includes('title')}
         placeholder='제목을 입력해주세요.'
         value={title}
         maxLength={REMINDER_LIMITS.title}
@@ -38,6 +41,7 @@ export const ReminderMessageField = ({
       <TextFieldInput
         required
         aria-label='리마인드 내용'
+        invalid={invalidFields.includes('message')}
         placeholder='내용을 입력해주세요.'
         value={message}
         maxLength={REMINDER_LIMITS.message}
