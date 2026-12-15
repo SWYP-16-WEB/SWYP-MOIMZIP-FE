@@ -13,6 +13,12 @@ export type EventSummary = {
   status: EventStatus;
 };
 
+// API-09 내 모임 목록 응답. 전체 개수·페이지 수는 주지 않습니다.
+export type MyEventsResponse = {
+  items: EventSummary[];
+  hasNext: boolean;
+};
+
 interface EventStatusMeta {
   label: string;
   tone: ListCardTone;
