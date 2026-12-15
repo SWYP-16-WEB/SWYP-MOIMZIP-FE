@@ -482,8 +482,8 @@
 - `PUT /api/v1/host/reminder` (라이트 호스트. 관리 코드를 `X-Host-Code` 헤더로 실음)
 - 화면: 피그마 2-3. 들어오는 곳은 4-2(만든 뒤)
 - 권한: **회원 + 본인 이벤트**, 또는 **관리 코드** / CSRF 토큰은 회원 경로만 필요
-- 문서 상태: 제안 / 검토 제안: 보류
-- 에러: `VALIDATION_FAILED`, `EVENT_NOT_FOUND`, `FORBIDDEN`, `HOST_CODE_INVALID`, `TOO_MANY_ATTEMPTS`, `REMINDER_CLOSED`, `REMINDER_ALREADY_SENT`, `REMINDER_DISPATCH_STARTED`
+- 2026-12-16 최신 API 명세서 V2의 회원·라이트 GET·PUT 계약 기준으로 FE 연동
+- 에러: `VALIDATION_FAILED`, `EVENT_NOT_FOUND`, `FORBIDDEN`, `HOST_CODE_INVALID`, `TOO_MANY_ATTEMPTS`, `REMINDER_CLOSED`, `REMINDER_ALREADY_SENT`, `REMINDER_DISPATCH_STARTED`, `UNAUTHENTICATED`, `CSRF_TOKEN_INVALID` (뒤의 두 코드는 회원 경로)
 
 **요청**
 
@@ -523,7 +523,7 @@
 - 이벤트를 만든 뒤에 처음 설정하거나 바꿀 때 씀. 만들 때 정한 값은 API-01의 `reminder`로 보냄
 - 호스트가 설정하지 않으면 리마인드를 보내지 않음
 - 참석(`ATTENDING`)으로 응답하고 이메일을 넣은 게스트에게만 보냄. 불참 응답은 이메일을 넣었어도 보내지 않음. 보낼 시각 뒤에 들어온 응답에도 보내지 않음
-- 보류 이유: 라이트 호스트 경로와 관리 코드 헤더가 프론트엔드 합의 전
+- 회원 경로는 세션 인증, 라이트 경로는 관리 코드 헤더 인증. GET은 모두 CSRF 불필요, PUT은 회원만 필요
 
 ### API-14 리마인드 조회 (GET)
 
@@ -531,8 +531,8 @@
 - `GET /api/v1/host/reminder` (라이트 호스트. 관리 코드를 `X-Host-Code` 헤더로 실음)
 - 화면: 피그마 2-3. 4-2에서 고치러 들어올 때
 - 권한: **회원 + 본인 이벤트**, 또는 **관리 코드**
-- 문서 상태: 제안 / 검토 제안: 보류
-- 에러: `EVENT_NOT_FOUND`, `FORBIDDEN`, `HOST_CODE_INVALID`, `TOO_MANY_ATTEMPTS`, `REMINDER_CLOSED`
+- 2026-12-16 최신 API 명세서 V2의 회원·라이트 GET·PUT 계약 기준으로 FE 연동
+- 에러: `EVENT_NOT_FOUND`, `FORBIDDEN`, `HOST_CODE_INVALID`, `TOO_MANY_ATTEMPTS`, `REMINDER_CLOSED`, `UNAUTHENTICATED` (회원 경로)
 
 **요청** 본문 없음
 
@@ -554,7 +554,7 @@
 
 **응답 204** 설정한 적이 없을 때. 본문 없음. 행사 시작 뒤에는 409 `REMINDER_CLOSED`
 
-- 보류 이유: 라이트 호스트 경로와 관리 코드 헤더가 프론트엔드 합의 전
+- 회원 경로는 세션 인증, 라이트 경로는 관리 코드 헤더 인증. GET은 모두 CSRF 불필요, PUT은 회원만 필요
 
 ## 게스트
 
