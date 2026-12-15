@@ -26,7 +26,8 @@ export const getGeneratedChecklistPatch = (
     current.title === request.title &&
     current.eventAt === request.eventAt &&
     current.place === request.place;
-  return hasSameContext && !draft.checklistInitialized && draft.checklistItems.length === 0
+  if (!hasSameContext) return {};
+  return !draft.checklistInitialized && draft.checklistItems.length === 0
     ? { checklistItems: items, checklistInitialized: true, usedAi: true }
-    : {};
+    : { usedAi: true };
 };

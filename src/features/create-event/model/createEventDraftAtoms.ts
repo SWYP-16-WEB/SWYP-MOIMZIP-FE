@@ -93,6 +93,7 @@ export const clearCreateEventDraftAtom = atom(null, (_get, set) => {
   set(storageRestoreStateAtom, storageAvailable ? 'restored' : 'cleared');
   set(pendingPatchAtom, {});
   set(draftStateAtom, { draft: createInitialDraft(), isRestored: true, storageAvailable });
+  return storageAvailable;
 });
 
 // 복원 실패 중 쌓인 변경분을 기존 저장값과 병합한 뒤에만 전체 초안을 저장합니다.

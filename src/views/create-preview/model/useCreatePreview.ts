@@ -1,14 +1,19 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAtom } from 'jotai';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
+import { createEvent, type CreateEventRequest, type CreateEventResult } from '@/entities/event';
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
-  createEvent,
+  beginCreateEventAttempt,
+  clearCreateEventAttempt,
   getCreateEventRequest,
   getCreateEventReturnPath,
+  pendingCreateEventResultAtom,
+  readCreateEventResult,
   saveCreateEventResult,
   trackCreateEventSuccess,
   useCreateEventDraft,
@@ -27,13 +32,16 @@ export const useCreatePreview = () => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [isNavigating, startTransition] = useTransition();
-  const [fieldErrors, setFieldErrors] = useState<{ field: string; message: string }[]>([]);
-  const lock = useRef(false);
-  const [preparing, setPreparing] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [pendingResult, setPendingResult] = useAtom(pendingCreateEventResultAtom);
   const invitation = getPreviewInvitation(draft);
   const hasInvitation = invitation !== null;
-  const canComplete = isRestored && hasInvitation && (status === 'member' || status === 'guest');
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isRestored) return;
@@ -41,84 +49,90 @@ export const useCreatePreview = () => {
     else if (!hasInvitation) router.replace(ROUTES.createInfo);
   }, [draft.eventType, hasInvitation, isRestored, router]);
 
-  // 생성 성공 후 저장소 보관만 실패했다면 같은 응답을 사용해 중복 생성을 막습니다.
+  const goToShare = () => startTransition(() => router.replace(ROUTES.createShare));
+  const preserveResult = (result: CreateEventResult) => {
+    if (!saveCreateEventResult(result))
+      showToast('완성 정보를 보관하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
+    // 저장소가 막혀도 루트 atom의 응답으로 관리 코드를 확인·복사할 수 있습니다.
+    if (active.current) goToShare();
+  };
   const mutation = useMutation({
+    // 사진은 3-2에서 이미 업로드했으므로 초안의 photoKey만 전송합니다.
     mutationFn: ({
       request,
-      usedAi,
-      userType,
     }: {
-      request: NonNullable<ReturnType<typeof getCreateEventRequest>>;
-      usedAi: boolean;
+      request: CreateEventRequest;
       userType: 'member' | 'light';
-    }) =>
-      createEvent(request).then((result) => {
-        trackCreateEventSuccess({ ...request, usedAi, userType });
-        void queryClient.invalidateQueries({ queryKey: ['events'], refetchType: 'none' });
-        return result;
-      }),
-    retry: false,
-    gcTime: 0,
-  });
-
-  const handleComplete = async () => {
-    if (!canComplete || isNavigating || lock.current) return;
-    lock.current = true;
-    setPreparing(true);
-    setFailed(false);
-    setFieldErrors([]);
-    try {
-      let result = mutation.data;
-      if (!result) {
-        const request = getCreateEventRequest(draft, status === 'member');
-        if (!request) {
-          setFailed(true);
-          return;
-        }
-        result = await mutation.mutateAsync({
-          request,
-          userType: status === 'member' ? 'member' : 'light',
-          usedAi: draft.usedAi === true,
-        });
-      }
-      if (!saveCreateEventResult(result)) {
-        setFailed(true);
-        showToast('완성 정보를 보관하지 못했어요. 브라우저 저장 공간을 확인해주세요.');
-        return;
-      }
-      startTransition(() => router.replace(ROUTES.createShare));
-    } catch (error) {
+      usedAi: boolean;
+    }) => createEvent(request).then((result) => ({ result, submitted: request })),
+    onSuccess: ({ result, submitted }, { usedAi, userType }) => {
+      setPendingResult(result);
+      trackCreateEventSuccess({ ...submitted, usedAi, userType });
+      void queryClient.invalidateQueries({ queryKey: ['events'], refetchType: 'none' });
+      preserveResult(result);
+    },
+    onError: (error) => {
+      // 서버가 명시적으로 거절한 요청만 다시 제출할 수 있습니다. 응답이 없으면 생성 여부가 불명확합니다.
+      if (isApiError(error) && error.code && error.status && error.status < 500)
+        clearCreateEventAttempt();
       if (isSessionError(error)) {
         queryClient.setQueryData(meQueryKey, null);
         showToast('로그인이 만료되었어요. 다시 로그인해 주세요.');
         router.push(ROUTES.login);
-      } else if (isApiError(error) && error.code === 'VALIDATION_FAILED') {
-        setFieldErrors(error.errors);
-      } else if (
-        isApiError(error) &&
-        ['FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE'].includes(error.code ?? '')
-      ) {
-        showToast('JPG, JPEG, PNG, WEBP 형식의 5MB 이하 사진만 업로드할 수 있어요.');
       }
-      // 확정되지 않은 오류 안내 문구는 추가하지 않고 재시도 가능한 오류 상태로 표시합니다.
-      setFailed(true);
-    } finally {
-      lock.current = false;
-      setPreparing(false);
+    },
+    retry: false,
+    gcTime: 0,
+  });
+  const [blocked, setBlocked] = useState(false);
+  const isSubmitting = mutation.isPending || isNavigating;
+  const canComplete =
+    isRestored && hasInvitation && !isSubmitting && (status === 'member' || status === 'guest');
+  const handleComplete = () => {
+    if (!canComplete) return;
+    const result = pendingResult ?? readCreateEventResult();
+    if (result) {
+      setPendingResult(result);
+      preserveResult(result);
+      return;
     }
+    if (draft.reminder && !draft.reminder.reminderAt) {
+      router.push(getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')));
+      return;
+    }
+    const request = getCreateEventRequest(draft, status === 'member');
+    if (!request) return;
+    // 동기 가드가 같은 렌더 안의 연속 클릭과 새로고침 후 재생성을 함께 막습니다.
+    if (!beginCreateEventAttempt()) {
+      setBlocked(true);
+      return;
+    }
+    setBlocked(false);
+    mutation.mutate({
+      request,
+      userType: status === 'member' ? 'member' : 'light',
+      usedAi: draft.usedAi === true,
+    });
   };
-  const busy = preparing || mutation.isPending || isNavigating;
+  const fieldErrors =
+    isApiError(mutation.error) && mutation.error.code === 'VALIDATION_FAILED'
+      ? mutation.error.errors
+      : [];
 
   return {
     invitation: isRestored ? invitation : null,
     eventType: draft.eventType,
-    hasReminder: draft.reminder !== null,
+    hasReminder: Boolean(draft.reminder?.reminderAt),
     status,
-    fieldErrors,
-    failed,
-    isNavigating: busy,
-    canComplete: canComplete && !busy,
-    handleComplete: () => void handleComplete(),
+    fieldErrors: Array.from(
+      new Map(
+        fieldErrors.map((error) => [JSON.stringify([error.field, error.message]), error]),
+      ).values(),
+    ),
+    failed: mutation.isError || blocked,
+    isSubmitting,
+    canComplete,
+    handleComplete,
     handleBack: () => router.push(getPreviewBackPath(searchParams.get('from'))),
     handleReminder: () =>
       router.push(getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from'))),

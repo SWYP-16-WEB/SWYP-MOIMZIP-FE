@@ -1,4 +1,5 @@
-import type { CreateEventRequest } from '../api/createEvent';
+import type { CreateEventRequest } from '@/entities/event';
+
 import type { CreateEventDraft } from './createEventDraft';
 
 // 화면용 날짜·사진 URL·항목 id·추천 이력을 요청 본문에서 제외합니다.

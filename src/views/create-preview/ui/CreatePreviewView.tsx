@@ -23,7 +23,7 @@ export const CreatePreviewView = () => {
     eventType,
     hasReminder,
     status,
-    isNavigating,
+    isSubmitting,
     canComplete,
     handleComplete,
     handleBack,
@@ -33,8 +33,8 @@ export const CreatePreviewView = () => {
 
   return (
     <>
-      <Header left={<HeaderBackButton onClick={handleBack} disabled={isNavigating} />} />
-      <main className='flex flex-1 flex-col' aria-busy={!invitation || isNavigating}>
+      <Header left={<HeaderBackButton onClick={handleBack} disabled={isSubmitting} />} />
+      <main className='flex flex-1 flex-col' aria-busy={!invitation || isSubmitting}>
         <PageTitle>초대장을 확인해주세요</PageTitle>
         {status === 'error' ? (
           <div className='mb-[1.2rem] text-center caption-rg-12'>
@@ -67,13 +67,13 @@ export const CreatePreviewView = () => {
               type='button'
               variant='lime'
               onClick={handleReminder}
-              disabled={!invitation || isNavigating}
+              disabled={!invitation || isSubmitting}
             >
               {hasReminder ? '게스트 리마인드 알림 수정하기' : '게스트 리마인드 알림 설정하기'}
             </TextButton>
             <div role={failed ? 'alert' : undefined}>
               {fieldErrors.map(({ field, message }) => (
-                <p key={field} className='caption-rg-12 text-text-error'>
+                <p key={JSON.stringify([field, message])} className='caption-rg-12 text-text-error'>
                   {message}
                 </p>
               ))}

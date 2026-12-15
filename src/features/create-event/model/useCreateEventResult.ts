@@ -1,5 +1,6 @@
 'use client';
 
+import { useAtom } from 'jotai';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import {
@@ -9,13 +10,16 @@ import {
   getCreateEventResultState,
   INITIAL_RESULT_STATE,
   refreshCreateEventResult,
+  saveCreateEventResult,
   subscribeCreateEventResult,
 } from './createEventResult';
+import { clearCreateEventAttempt, pendingCreateEventResultAtom } from './createEventSubmission';
 
 interface UseCreateEventResultOptions {
   enabled?: boolean;
   clearOnUnmount?: boolean;
   onClearError?: () => void;
+  onCleared?: () => boolean;
 }
 
 const subscribeNothing = () => () => {};
@@ -26,7 +30,9 @@ export const useCreateEventResult = ({
   enabled = true,
   clearOnUnmount = false,
   onClearError,
+  onCleared,
 }: UseCreateEventResultOptions = {}) => {
+  const [pendingResult, setPendingResult] = useAtom(pendingCreateEventResultAtom);
   const state = useSyncExternalStore(
     enabled ? subscribeCreateEventResult : subscribeNothing,
     enabled ? getCreateEventResultState : getDisabledState,
@@ -37,15 +43,18 @@ export const useCreateEventResult = ({
   if (state.status !== 'unavailable' && state !== lastReadableState) {
     setLastReadableState(state);
   }
-  const result =
-    enabled && state.status === 'unavailable' ? lastReadableState.result : state.result;
+  const result = enabled
+    ? (pendingResult ?? (state.status === 'unavailable' ? lastReadableState.result : state.result))
+    : null;
   const ownedResultRef = useRef<CreateEventResult | null>(null);
   const activeRef = useRef(false);
   const onClearErrorRef = useRef(onClearError);
+  const onClearedRef = useRef(onCleared);
 
   useEffect(() => {
     onClearErrorRef.current = onClearError;
-  }, [onClearError]);
+    onClearedRef.current = onCleared;
+  }, [onClearError, onCleared]);
 
   useEffect(() => {
     ownedResultRef.current = enabled && clearOnUnmount ? result : null;
@@ -58,15 +67,32 @@ export const useCreateEventResult = ({
       activeRef.current = false;
       queueMicrotask(() => {
         if (!activeRef.current && ownedResultRef.current) {
-          const cleared = clearCreateEventResult(ownedResultRef.current);
+          const owned = ownedResultRef.current;
+          const current = getCreateEventResultState().result;
+          if (
+            current &&
+            (current.eventId !== owned.eventId ||
+              current.shareCode !== owned.shareCode ||
+              current.hostCode !== owned.hostCode)
+          )
+            return;
+          const cleared = clearCreateEventResult(owned);
           if (!cleared) onClearErrorRef.current?.();
+          else if (onClearedRef.current?.() === false) onClearErrorRef.current?.();
+          else {
+            clearCreateEventAttempt();
+            setPendingResult((pending) => (pending?.eventId === owned.eventId ? null : pending));
+          }
         }
       });
     };
-  }, []);
+  }, [setPendingResult]);
 
   const handleRetry = () => {
-    if (enabled) refreshCreateEventResult();
+    if (enabled) {
+      if (pendingResult) saveCreateEventResult(pendingResult);
+      refreshCreateEventResult();
+    }
   };
 
   return { ...state, result, retry: handleRetry };
