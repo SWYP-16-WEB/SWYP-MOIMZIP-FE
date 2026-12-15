@@ -1,5 +1,5 @@
 import type { Invitation } from '@/entities/event';
-import type { CreateEventDraft, CreateEventResult } from '@/features/create-event';
+import type { CreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
 // 빈 draft를 임의의 예시 초대장으로 대체하지 않습니다.
@@ -30,10 +30,3 @@ export const getPreviewInvitation = (
 
 export const getPreviewBackPath = (from: string | null) =>
   from === 'checklist' ? ROUTES.createChecklist : ROUTES.createOption;
-
-// 실제 초대장 조회·공유에 사용할 수 없는 퍼블리싱용 응답입니다.
-export const getMockCreateEventResult = (isMember: boolean): CreateEventResult => ({
-  eventId: 97,
-  shareCode: 'preview0000000000097',
-  hostCode: isMember ? null : 'ABCDEFGHJKLMNPQR',
-});

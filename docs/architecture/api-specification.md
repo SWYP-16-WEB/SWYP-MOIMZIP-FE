@@ -321,14 +321,14 @@
 - `PUT {uploadUrl}`, 본문은 파일 그대로
 - `Content-Type` 헤더는 위에서 보낸 `contentType`과 같게
 - S3가 거절하면 이 문서의 에러 형식(JSON)이 아닌 응답이 옴
-- 올린 파일은 이벤트 만들기(API-01)에서 서버가 다시 확인할 예정. 지금은 API-01이 `photoKey`를 받지 않음
+- S3 PUT 성공 후 API-01·05에 `photoKey`를 보내면 서버가 파일을 확인합니다.
 - `uploadUrl`은 5분 동안만 쓸 수 있음. 받은 뒤 바로 올림
-- 올린 사진을 하루 안에 이벤트에 쓰지 않으면 지워짐. 그 뒤에는 다시 올려야 함
+- 미연결 사진 자동 정리는 현재 서버 main에서 구현이 확인되지 않았습니다. 업로드 URL의 5분 유효 기간과 사진 보관 기간은 별개입니다.
 - HEIC는 받지 않음. 화면이 파일 선택의 `accept`로 JPEG로 올리게 하고, `.heic` 원본은 화면이 막음
-- 같은 IP에서 최근 10분 동안 20번까지 받음. 넘으면 429 `TOO_MANY_ATTEMPTS` (구현 전)
+- 같은 IP에서 최근 10분 동안 20번까지 받음. 넘으면 429 `TOO_MANY_ATTEMPTS` (최신 Notion 명세, 2026-12-15 확인)
 - 입력 오류나 발급 실패로 끝난 요청도 횟수에 넣음. 429로 거절된 요청은 넣지 않아 기다리는 시간이 늘지 않음
 - 횟수는 서버 메모리에 두어 서버가 다시 켜지면 초기화됨
-- 보류 이유: 요청·응답 모양이 프론트엔드 합의 전, 올리기 전에 화면에서 크기를 줄이는지 미정, 서버가 방문자의 IP를 읽는 방법 확인 전
+- 운영 프록시 IP 식별은 확인 필요합니다. 원문: https://app.notion.com/p/7ff7d37692d6831694b201cc954d4293
 - 화면은 사진 크기를 줄이지 않고 원본을 올림. 5MB를 넘으면 요청하기 전에 막고 토스트로 안내 (2026-12-08 확정)
 
 ### API-02 AI 체크리스트 생성·재생성
@@ -395,7 +395,7 @@
 - `POST /api/v1/events`
 - 화면: 피그마 3-4의 「초대장 완성하기」. 보내는 값은 3-1, 3-2, 7-1~7-3, 2-3에서 입력한 것
 - 권한: **공개** 또는 **회원** / CSRF 토큰 필요
-- 문서 상태: 제안 / 검토 제안: 보류
+- 기준: Notion API 명세서 최종본 V2 (1), API-01 (2026-12-15 확인)
 - 에러: `VALIDATION_FAILED`, `UNAUTHENTICATED`, `USER_NOT_FOUND`, `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`
 
 **요청**
@@ -410,7 +410,7 @@
 | `rsvpDeadline`                 | date     | 선택     | 응답 마감일. 오늘부터 고를 수 있음. 없으면 행사 당일까지 응답                    |
 | `settlementInfo`               | string   | 선택     | 정산 정보                                                                        |
 | `fee`                          | number   | 선택     | 참가비(원). 1~9,999,999의 정수                                                   |
-| `photoKey`                     | string   | 선택     | 사진 올리기(API-19)가 준 값. 지금은 받지 않고 보내도 무시함                      |
+| `photoKey`                     | string   | 선택     | S3 업로드를 완료한 API-19의 사진 키                                              |
 | `checklistItems`               | array    | 선택     | 체크리스트. 회원만. 50개까지                                                     |
 | `checklistItems[].content`     | string   | **필수** | 항목명                                                                           |
 | `checklistItems[].memo`        | string   | 선택     | 메모                                                                             |
@@ -467,13 +467,14 @@
 - 로그인한 요청이면 회원 호스트의 이벤트, 로그인하지 않은 요청이면 라이트 호스트의 이벤트가 됨
 - `hostCode`는 라이트 호스트일 때만, 이 응답에서 한 번만 줌. 다시 받을 수 없으므로 화면이 이때 보여 줘야 함
 - 이벤트, 체크리스트, 리마인드를 한 번에 저장함. `reminder` 값이 잘못되면 이벤트도 만들어지지 않고 `VALIDATION_FAILED`
-- `photoKey`는 지금 받지 않음. 받게 되면 서버가 S3의 파일을 확인함. 5MB를 넘으면 `FILE_TOO_LARGE`, jpg·png·webp가 아니면 `UNSUPPORTED_FILE_TYPE`, 올라간 파일이 없거나, 사진 올리기(API-19)가 준 값이 아니거나, 이미 다른 이벤트에 쓴 값이면 `VALIDATION_FAILED`(걸린 항목 `photoKey`)
+- S3 업로드 완료 후 API-19의 `photoKey`를 보냅니다. 없거나 잘못됐거나 재사용한 키는 `VALIDATION_FAILED`(`errors[].field`: `photoKey`)입니다.
 - `eventType` 값: `BIRTHDAY` 생일, `HOUSE_PARTY` 홈파티·집들이, `GRADUATION` 졸업전시회·졸업식, `BRIDAL_SHOWER` 브라이덜 샤워, `CLUB` 동호회, `FAREWELL_WELCOME` 송별회·환영회, `FIRST_BIRTHDAY` 돌잔치, `STUDY_SEMINAR` 스터디·세미나, `RECITAL` 발표회, `YEAR_END_PARTY` 연말파티, `CHRISTMAS_PARTY` 크리스마스 파티, `CUSTOM` 직접 입력
 - `eventAt`은 지금보다 뒤여야 함. 화면이 시작 시간을 `HH:mm` 또는 시간 선택기로 검증한 뒤 날짜와 합쳐 `+09:00`을 포함한 ISO-8601로 바꿔 보냄 (2026-12-08 확정)
-- 401 `UNAUTHENTICATED`가 오는 경우: 서버가 모르는 세션 쿠키가 실린 요청(서버가 그 쿠키를 지우므로 다시 보내면 라이트 호스트로 만들어짐), 로그인하지 않고 `checklistItems`를 보낸 요청
+- 무효 세션 또는 비회원의 비어 있지 않은 체크리스트는 401 `UNAUTHENTICATED`입니다. 회원 세션 만료를 라이트 호스트 생성으로 자동 재전송하지 않습니다.
 - `fee`가 0, 음수, 소수, 천만 이상이면 `VALIDATION_FAILED`
 - 라이트 호스트도 CSRF 토큰을 실음
-- 보류 이유: 사진(`photoKey`)을 아직 받지 않음
+- XSRF 쿠키는 첫 요청부터 헤더에 전달합니다. 토큰 없는 첫 요청이 `CSRF_TOKEN_INVALID`이고 응답 후 쿠키가 발급됐다면 같은 요청을 한 번 재시도합니다.
+- 원문: https://app.notion.com/p/8607d37692d682a3bb3281a8feed4303
 
 ### API-14 리마인드 설정 (PUT)
 

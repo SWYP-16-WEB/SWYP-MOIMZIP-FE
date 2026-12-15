@@ -17,6 +17,8 @@ import { useCreatePreview } from '../model/useCreatePreview';
 
 export const CreatePreviewView = () => {
   const {
+    fieldErrors,
+    failed,
     invitation,
     eventType,
     hasReminder,
@@ -69,7 +71,20 @@ export const CreatePreviewView = () => {
             >
               {hasReminder ? '게스트 리마인드 알림 수정하기' : '게스트 리마인드 알림 설정하기'}
             </TextButton>
-            <FooterButton type='button' disabled={!canComplete} onClick={handleComplete}>
+            <div role={failed ? 'alert' : undefined}>
+              {fieldErrors.map(({ field, message }) => (
+                <p key={field} className='caption-rg-12 text-text-error'>
+                  {message}
+                </p>
+              ))}
+            </div>
+            <FooterButton
+              type='button'
+              data-state={failed ? 'error' : undefined}
+              className={failed ? 'border-text-error text-text-error' : undefined}
+              disabled={!canComplete}
+              onClick={handleComplete}
+            >
               초대장 완성하기
             </FooterButton>
           </Footer>

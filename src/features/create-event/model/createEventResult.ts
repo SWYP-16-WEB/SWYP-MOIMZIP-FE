@@ -1,6 +1,6 @@
 import { isHostCodeFormat } from '@/entities/event';
 
-// API-01의 생성 결과입니다. 퍼블리싱 단계에서는 명시적인 목업 값을 사용합니다.
+// API-01 생성 성공 응답입니다. 관리 코드는 공유 완료 전까지만 보관합니다.
 export type CreateEventResult = {
   eventId: number;
   shareCode: string;

@@ -18,6 +18,7 @@ export {
   saveEventReminder,
   saveHostReminder,
 } from './api/reminder';
+export { uploadCreationPhoto } from './api/uploadCreationPhoto';
 export type {
   ChecklistItem,
   ChecklistItemRequest,

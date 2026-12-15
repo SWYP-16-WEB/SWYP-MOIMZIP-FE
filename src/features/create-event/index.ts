@@ -1,3 +1,4 @@
+export { createEvent } from './api/createEvent';
 export type { CreateEventAnalyticsInput } from './model/createEventAnalytics';
 export { trackCreateEventSuccess } from './model/createEventAnalytics';
 export type {
@@ -9,6 +10,7 @@ export {
   clearCreateEventLoginEntry,
   getCreateEventLoginReturnPath,
 } from './model/createEventLogin';
+export { getCreateEventRequest } from './model/createEventRequest';
 export type { CreateEventResult } from './model/createEventResult';
 export {
   clearCreateEventResult,
