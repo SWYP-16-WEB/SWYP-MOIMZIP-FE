@@ -35,35 +35,39 @@ export const createChecklistController = ({
     updateItems((items) => items.map((item) => (item.itemId === updated.itemId ? updated : item)));
   };
 
+  const mergeItems = (items: ChecklistItem[], startedAt: number) => {
+    // 조회 중 확정된 체크도 보존합니다. 이미 삭제 확인된 항목은 오래된 응답으로 복구하지 않습니다.
+    updateItems((current) =>
+      items
+        .filter((item) => !deleted.has(item.itemId))
+        .map((item) => {
+          const latest = current.find((currentItem) => currentItem.itemId === item.itemId);
+          const queued = pending.get(item.itemId);
+          const saved = latest && (revisions.get(item.itemId) ?? 0) > startedAt ? latest : item;
+          return queued
+            ? { ...saved, isDone: readOnly ? queued.confirmed.isDone : queued.desired }
+            : saved;
+        })
+        // 조회를 시작한 뒤 새로 저장된 항목도 오래된 목록 때문에 사라지지 않게 합니다.
+        .concat(
+          current.filter(
+            (item) =>
+              !deleted.has(item.itemId) &&
+              (revisions.get(item.itemId) ?? 0) > startedAt &&
+              !items.some((loaded) => loaded.itemId === item.itemId),
+          ),
+        ),
+    );
+  };
+  const getRevision = () => revision;
+
   const refreshItems = async () => {
     const sequence = ++refreshSequence;
     const startedAt = revision;
     try {
       const items = await loadItems();
       if (sequence !== refreshSequence) return;
-      // 조회 중 확정된 체크도 보존합니다. 이미 삭제 확인된 항목은 오래된 응답으로 복구하지 않습니다.
-      updateItems((current) =>
-        items
-          .filter((item) => !deleted.has(item.itemId))
-          .map((item) => {
-            const latest = current.find((currentItem) => currentItem.itemId === item.itemId);
-            const queued = pending.get(item.itemId);
-            return queued
-              ? { ...item, isDone: readOnly ? queued.confirmed.isDone : queued.desired }
-              : latest && (revisions.get(item.itemId) ?? 0) > startedAt
-                ? latest
-                : item;
-          })
-          // 조회를 시작한 뒤 새로 저장된 항목도 오래된 목록 때문에 사라지지 않게 합니다.
-          .concat(
-            current.filter(
-              (item) =>
-                !deleted.has(item.itemId) &&
-                (revisions.get(item.itemId) ?? 0) > startedAt &&
-                !items.some((loaded) => loaded.itemId === item.itemId),
-            ),
-          ),
-      );
+      mergeItems(items, startedAt);
     } catch (error) {
       notifyError(getChecklistNotice(error));
     }
@@ -158,6 +162,8 @@ export const createChecklistController = ({
 
   return {
     toggle,
+    mergeItems,
+    getRevision,
     subscribe,
     subscribeErrors,
     getReadOnly,

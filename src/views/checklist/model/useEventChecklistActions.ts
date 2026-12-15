@@ -1,6 +1,11 @@
 'use client';
 
-import { type QueryClient, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  type QueryKey,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import {
@@ -22,16 +27,22 @@ import { getChecklistErrorCode } from './checklistErrors';
 // 배열 queryKey는 렌더마다 새 객체이므로, queryCache.build가 재사용하는 Query 인스턴스를 키로 씁니다.
 // WeakMap은 Query GC 뒤 컨트롤러를 함께 수거하며, 같은 eventId의 새 Query에 이전 상태를 물려주지 않습니다.
 const controllers = new WeakMap<object, ReturnType<typeof createChecklistController>>();
-const getController = (queryClient: QueryClient, eventId: string) => {
-  const queryKey = checklistQueryKey(eventId);
+const getController = (
+  queryClient: QueryClient,
+  eventId: string,
+  saveItem: (itemId: number, isDone: boolean) => Promise<ChecklistItem>,
+) => {
+  const queryKey: QueryKey = checklistQueryKey(eventId);
   const query = queryClient.getQueryCache().build(queryClient, { queryKey });
   const cached = controllers.get(query);
   if (cached) return cached;
   const controller = createChecklistController({
     getItems: () => queryClient.getQueryData<ChecklistItem[]>(queryKey) ?? [],
-    updateItems: (update) =>
-      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) => update(items ?? [])),
-    saveItem: (itemId, isDone) => updateChecklistItem(eventId, itemId, { isDone }),
+    updateItems: (update) => {
+      if (queryClient.getQueryCache().find({ queryKey, exact: true }) !== query) return;
+      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) => update(items ?? []));
+    },
+    saveItem,
     loadItems: async () => (await getEventChecklist(eventId)).items,
   });
   controllers.set(query, controller);
@@ -41,7 +52,31 @@ const getServerReadOnly = () => false;
 
 export const useEventChecklistActions = (eventId: string) => {
   const queryClient = useQueryClient();
-  const controller = useMemo(() => getController(queryClient, eventId), [queryClient, eventId]);
+  const { mutateAsync: saveToggle } = useMutation({
+    mutationKey: [...checklistQueryKey(eventId), 'toggle'],
+    retry: false,
+    mutationFn: ({
+      eventId: targetEventId,
+      itemId,
+      isDone,
+    }: {
+      eventId: string;
+      itemId: number;
+      isDone: boolean;
+    }) => updateChecklistItem(targetEventId, itemId, { isDone }),
+  });
+  const { mutateAsync: saveItem } = useMutation({
+    mutationKey: [...checklistQueryKey(eventId), 'write'],
+    retry: false,
+    mutationFn: (action: () => Promise<void>) => action(),
+  });
+  const controller = useMemo(
+    () =>
+      getController(queryClient, eventId, (itemId, isDone) =>
+        saveToggle({ eventId, itemId, isDone }),
+      ),
+    [queryClient, eventId, saveToggle],
+  );
   const { showToast } = useToast();
   const isReadOnly = useSyncExternalStore(
     controller.subscribe,
@@ -59,7 +94,7 @@ export const useEventChecklistActions = (eventId: string) => {
     try {
       if (itemId !== undefined) await controller.waitForItem(itemId);
       if (controller.getReadOnly()) return false;
-      await action();
+      await saveItem(action);
       return true;
     } catch (error) {
       // 입력 오류는 폼이 해당 필드에 연결합니다. 다른 오류 안내는 컨트롤러가 담당합니다.
@@ -90,5 +125,13 @@ export const useEventChecklistActions = (eventId: string) => {
       controller.removeItem(Number(key));
     }, Number(key));
 
-  return { handleToggle, isReadOnly, handleCreateItem, handleUpdateItem, handleDeleteItem };
+  return {
+    handleToggle,
+    isReadOnly,
+    handleCreateItem,
+    handleUpdateItem,
+    handleDeleteItem,
+    mergeItems: controller.mergeItems,
+    getRevision: controller.getRevision,
+  };
 };

@@ -1,37 +1,25 @@
 'use client';
 
-import { hashKey, type QueryKey, useQuery } from '@tanstack/react-query';
+import { type QueryFunctionContext, type QueryKey, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
 import { useToast } from '@/shared/ui';
 
-import { getChecklistErrorCode, getChecklistNotice } from './checklistErrors';
-import { ChecklistLoadError } from './checklistLoadError';
+import { getChecklistNotice, hasChecklistAccessError } from './checklistErrors';
 
-// 생성 요청은 자동 재시도·포커스·재마운트로 반복하지 않습니다.
+// 조회만 수행합니다. 빈 목록에 대한 생성 여부는 호출부에서 결정합니다.
 export const useChecklistLoad = <T>({
   queryKey,
   queryFn,
 }: {
   queryKey: QueryKey;
-  queryFn: () => Promise<T>;
+  queryFn: (context: QueryFunctionContext) => Promise<T>;
 }) => {
-  const queryHash = hashKey(queryKey);
-  const previousFailure = useRef({ queryHash, count: 0 });
   const retrying = useRef(false);
   const { showToast } = useToast();
   const query = useQuery({
     queryKey,
-    queryFn: async () => {
-      try {
-        return await queryFn();
-      } catch (error) {
-        throw new ChecklistLoadError(
-          error,
-          previousFailure.current.queryHash === queryHash ? previousFailure.current.count : 0,
-        );
-      }
-    },
+    queryFn,
     retry: false,
     retryOnMount: false,
     staleTime: Infinity,
@@ -39,20 +27,16 @@ export const useChecklistLoad = <T>({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  const code = getChecklistErrorCode(query.error);
   const notice = getChecklistNotice(query.error);
-  const generationFailures =
-    query.error instanceof ChecklistLoadError ? query.error.generationFailures : 0;
 
   useEffect(() => {
     if (notice) showToast(notice);
   }, [notice, query.errorUpdatedAt, showToast]);
 
-  const canRetry = code !== 'EVENT_ENDED' && generationFailures < 2;
+  const canRetry = !hasChecklistAccessError(query.error);
   const handleRetry = () => {
     if (!canRetry || query.isFetching || retrying.current) return;
     retrying.current = true;
-    previousFailure.current = { queryHash, count: generationFailures };
     void query.refetch().finally(() => {
       retrying.current = false;
     });
@@ -60,13 +44,11 @@ export const useChecklistLoad = <T>({
 
   return {
     data: query.data,
+    error: query.error,
     isLoading: query.isPending || query.isFetching,
     isError: query.isError,
     handleRetry,
     canRetry,
-    errorMessage:
-      generationFailures >= 2
-        ? '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.'
-        : (notice ?? ''),
+    errorMessage: notice ?? '',
   };
 };
