@@ -18,6 +18,8 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
     dayOptions,
     isPending,
     hasSaveError,
+    invalidFields,
+    isDisabled,
     handleChange,
     handleTitleChange,
     handleTitleKeyDown,
@@ -31,11 +33,12 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
           value={values.days}
           onChange={(days) => handleChange({ days })}
         />
-        <ReminderTimeField values={values} disabled={isPending} onChange={handleChange} />
+        <ReminderTimeField values={values} disabled={isDisabled} onChange={handleChange} />
         <ReminderMessageField
           title={values.title}
+          invalidFields={invalidFields}
           message={values.message}
-          disabled={isPending}
+          disabled={isDisabled}
           onTitleChange={handleTitleChange}
           onTitleKeyDown={handleTitleKeyDown}
           onMessageChange={(message) => handleChange({ message })}
@@ -49,7 +52,7 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
       >
         <FooterButton
           type='submit'
-          disabled={isPending}
+          disabled={isDisabled}
           className={cn(hasSaveError && 'border-text-error text-text-error')}
         >
           {hasSaveError ? '다시 시도' : '확인'}

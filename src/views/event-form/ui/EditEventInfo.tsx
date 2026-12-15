@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
 
 import type { EventDetail } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
@@ -14,35 +13,24 @@ import { EventPhotoAction } from './EventPhotoAction';
 
 interface EditEventFormProps {
   event: EventDetail;
-  retryAction: ReactNode;
 }
 
-const EditEventForm = ({ event, retryAction }: EditEventFormProps) => {
+const EditEventForm = ({ event }: EditEventFormProps) => {
   const form = useEditEvent(event);
   return (
     <>
-      {retryAction}
       <EventForm
         mode='edit'
         values={form.values}
         originalValues={form.originalValues}
         eventType={event.eventType}
         disabled={form.saving}
-        submitDisabled={form.uploadingPhoto}
-        submitFailed={form.hasSubmitError}
-        invalidFields={form.invalidFields}
+        canSubmit={form.canSubmit}
         onChange={form.handleChange}
         onBack={form.handleBack}
         onSubmit={form.handleSubmit}
         photoAction={
-          <EventPhotoAction
-            hasPhoto={form.hasPhoto}
-            disabled={form.saving || form.uploadingPhoto}
-            uploading={form.uploadingPhoto}
-            failed={form.photoUploadFailed}
-            onSelect={form.handleSelectPhoto}
-            onRemove={form.handleRemovePhoto}
-          />
+          <EventPhotoAction photo={form.photo} disabled={form.saving || form.photo.isUploading} />
         }
       />
       <Popup
@@ -72,27 +60,26 @@ interface EditEventInfoProps {
 export const EditEventInfo = ({ eventId }: EditEventInfoProps) => {
   const router = useRouter();
   const query = useEditEventDetail(eventId);
-  const retryAction =
-    query.isError && !query.leaving ? (
-      <IconButton
-        aria-label='다시 불러오기'
-        variant='plain'
-        icon={<span className='title-b-24'>↻</span>}
-        disabled={query.isFetching}
-        onClick={() => {
-          void query.refetch();
-        }}
-      />
-    ) : null;
-  if (query.data && !query.leaving)
-    return <EditEventForm key={eventId} event={query.data} retryAction={retryAction} />;
+  if (query.data && !query.leaving) return <EditEventForm key={eventId} event={query.data} />;
   return (
     <>
       <Header left={<HeaderBackButton onClick={() => router.replace(ROUTES.event(eventId))} />} />
       <main className='flex flex-1 flex-col' aria-busy={query.isFetching}>
         <PageTitle>초대장 수정하기</PageTitle>
-        {/* 확정되지 않은 조회 실패 문구는 추가하지 않고 재시도 동작을 제공합니다. */}
-        <div className='flex flex-1 items-center justify-center'>{retryAction}</div>
+        {/* TODO: 기획·디자인 확정 후 로딩 안내와 조회 실패 문구·텍스트 재시도 버튼을 API 연동 시 적용합니다. */}
+        <div className='flex flex-1 items-center justify-center'>
+          {query.isError && !query.leaving ? (
+            <IconButton
+              aria-label='다시 불러오기'
+              variant='plain'
+              icon={<span className='title-b-24'>↻</span>}
+              disabled={query.isFetching}
+              onClick={() => {
+                void query.refetch();
+              }}
+            />
+          ) : null}
+        </div>
       </main>
     </>
   );

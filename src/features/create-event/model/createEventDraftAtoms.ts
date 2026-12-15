@@ -6,7 +6,6 @@ import {
   createInitialDraft,
 } from './createEventDraft';
 import { clearCreateEventLoginEntry, prepareCreateEventLogin } from './createEventLogin';
-import { clearCreateEventPhotoAtom } from './createEventPhotoAtoms';
 import { copyDraft, mergeDraft, readDraft, removeDraft, writeDraft } from './draftStorage';
 
 const draftStateAtom = atom({
@@ -90,11 +89,11 @@ export const updateCreateEventDraftAtom = atom(null, (get, set, update: CreateEv
 
 export const clearCreateEventDraftAtom = atom(null, (_get, set) => {
   clearCreateEventLoginEntry();
-  set(clearCreateEventPhotoAtom);
   const storageAvailable = removeDraft();
   set(storageRestoreStateAtom, storageAvailable ? 'restored' : 'cleared');
   set(pendingPatchAtom, {});
   set(draftStateAtom, { draft: createInitialDraft(), isRestored: true, storageAvailable });
+  return storageAvailable;
 });
 
 // 복원 실패 중 쌓인 변경분을 기존 저장값과 병합한 뒤에만 전체 초안을 저장합니다.

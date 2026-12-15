@@ -41,6 +41,7 @@ export const useChecklistItemEditor = ({
   const [values, setValues] = useState(createChecklistItemForm);
   const [invalidField, setInvalidField] = useState<ChecklistItemFormField | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [hasSubmitError, setHasSubmitError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const pending = useRef(false);
   const active = useRef(false);
@@ -60,6 +61,7 @@ export const useChecklistItemEditor = ({
   }, [invalidField, isPending]);
 
   const handleAdd = () => {
+    if (pending.current) return;
     if (readOnly) {
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
@@ -67,9 +69,11 @@ export const useChecklistItemEditor = ({
     if (items.length >= MAX_CHECKLIST_ITEMS) return;
     setValues(createChecklistItemForm());
     setInvalidField(null);
+    setHasSubmitError(false);
     setTarget({ mode: 'create' });
   };
   const handleEdit = (key: string) => {
+    if (pending.current) return;
     if (readOnly) {
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
@@ -81,6 +85,7 @@ export const useChecklistItemEditor = ({
     }
     setValues(createChecklistItemForm(item));
     setInvalidField(null);
+    setHasSubmitError(false);
     setTarget({ mode: 'edit', key });
   };
   const handleClose = () => {
@@ -90,6 +95,7 @@ export const useChecklistItemEditor = ({
     if (pending.current || readOnly) return;
     setValues((previous) => ({ ...previous, ...patch }));
     setInvalidField(null);
+    setHasSubmitError(false);
   };
   const showInputError = (error: {
     field: ChecklistItemFormField | null;
@@ -105,14 +111,19 @@ export const useChecklistItemEditor = ({
     if (pending.current || readOnly) return;
     pending.current = true;
     setIsPending(true);
+    setHasSubmitError(false);
     try {
       const saved = await action();
       // 생성 중에는 draft, 생성 후에는 저장 요청이 성공한 경우만 집계합니다.
       if (saved)
         trackEvent('interact_checklist', { action_type: actionType, entry_point: entryPoint });
-      if (active.current && saved) setTarget(null);
+      if (active.current) {
+        setHasSubmitError(!saved);
+        if (saved) setTarget(null);
+      }
     } catch (error) {
       if (active.current) {
+        setHasSubmitError(true);
         const inputError = getChecklistItemSubmitError(error);
         if (inputError) showInputError(inputError);
       }
@@ -142,10 +153,13 @@ export const useChecklistItemEditor = ({
   return {
     formRef,
     target:
-      target?.mode === 'edit' && !items.some((item) => item.key === target.key) ? null : target,
+      target?.mode === 'edit' && !isPending && !items.some((item) => item.key === target.key)
+        ? null
+        : target,
     values,
     invalidField,
     isPending,
+    hasSubmitError,
     handleAdd,
     handleEdit,
     handleClose,

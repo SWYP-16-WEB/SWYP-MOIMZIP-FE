@@ -27,10 +27,10 @@ interface EventFormProps {
   values: EventFormValues;
   originalValues?: EventFormValues;
   eventType: EventType | null;
+  // 입력칸 잠금입니다.
   disabled?: boolean;
-  submitDisabled?: boolean;
-  submitFailed?: boolean;
-  invalidFields?: (keyof EventFormValues)[];
+  // 저장·업로드 중 여부 등 화면 훅이 계산한 제출 가능 여부입니다. 입력값 검증은 폼이 합칩니다.
+  canSubmit: boolean;
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -43,9 +43,7 @@ export const EventForm = ({
   originalValues,
   eventType,
   disabled = false,
-  submitDisabled = false,
-  submitFailed = false,
-  invalidFields = [],
+  canSubmit,
   photoAction,
   onChange,
   onSubmit,
@@ -61,8 +59,7 @@ export const EventForm = ({
     now ?? new Date(0),
     mode === 'edit' ? originalValues : undefined,
   );
-  const canSubmit =
-    !disabled && !submitDisabled && Boolean(now) && !Object.values(errors).some(Boolean);
+  const submittable = canSubmit && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
@@ -75,14 +72,14 @@ export const EventForm = ({
   const inputProps = (field: keyof EventFormValues) => ({
     id: fieldId(field),
     disabled,
-    invalid: invalidFields.includes(field) || Boolean(fieldError(field)),
+    invalid: Boolean(fieldError(field)),
     'aria-describedby': fieldMessage(field) ? `${fieldId(field)}-error` : undefined,
     onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
   });
 
   return (
     <>
-      <Header left={<HeaderBackButton onClick={onBack} disabled={disabled} />} />
+      <Header left={<HeaderBackButton onClick={onBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>{mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}</PageTitle>
         <section
@@ -104,7 +101,7 @@ export const EventForm = ({
             <form
               id={formId}
               noValidate
-              aria-busy={disabled}
+              aria-busy={!canSubmit}
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
                 FIELD_FOOTER_SCROLL_MARGIN,
@@ -130,7 +127,7 @@ export const EventForm = ({
                   );
                   return;
                 }
-                if (!disabled && !submitDisabled) onSubmit();
+                if (canSubmit) onSubmit();
               }}
             >
               <EventFormField
@@ -159,7 +156,7 @@ export const EventForm = ({
                 minDate={today}
                 disabled={disabled || !now}
                 open={calendar === 'date'}
-                invalid={invalidFields.includes('date') || Boolean(fieldError('date'))}
+                invalid={Boolean(fieldError('date'))}
                 error={fieldMessage('date')}
                 onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
                 onChange={(date) => {
@@ -241,9 +238,7 @@ export const EventForm = ({
                 maxDate={values.date ?? undefined}
                 disabled={disabled || !now || Boolean(errors.date)}
                 open={calendar === 'rsvpDeadline'}
-                invalid={
-                  invalidFields.includes('rsvpDeadline') || Boolean(fieldError('rsvpDeadline'))
-                }
+                invalid={Boolean(fieldError('rsvpDeadline'))}
                 error={fieldMessage('rsvpDeadline')}
                 onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
                 onChange={(rsvpDeadline) => {
@@ -254,16 +249,12 @@ export const EventForm = ({
             </form>
           </Envelope>
         </section>
-        <Footer fixed data-state={submitFailed ? 'error' : undefined}>
+        <Footer fixed>
           <FooterButton
             type='submit'
             form={formId}
-            disabled={!canSubmit}
-            aria-invalid={submitFailed || undefined}
-            className={cn(
-              'disabled:opacity-100',
-              submitFailed && 'border-text-error text-text-error',
-            )}
+            disabled={!submittable}
+            className='disabled:opacity-100'
           >
             다음
           </FooterButton>

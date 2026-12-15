@@ -27,6 +27,7 @@ interface RsvpsRedirect {
 /*
  * 참석현황(API-08·10) 실패 중 다시 요청해도 소용없어 화면을 떠나야 하는 경우입니다. 4-2와 2-3이 같은 기준을 씁니다.
  * - 라이트 호스트: 관리 코드 401은 세션 만료가 아니므로 재로그인으로 보내지 않고 1-1로 보냅니다.
+ *   API-14 라이트 경로의 404는 안내 후, 403은 안내 없이 1-1로 보냅니다. (API-10은 두 코드를 주지 않음)
  * - 회원: 수정 화면(API-05)과 같이 404는 안내 후, 403은 안내 없이 회원 홈으로 보냅니다.
  */
 export const getRsvpsRedirect = (error: unknown, viewer: RsvpsViewer): RsvpsRedirect | null => {
@@ -35,6 +36,8 @@ export const getRsvpsRedirect = (error: unknown, viewer: RsvpsViewer): RsvpsRedi
     if (code === 'HOST_CODE_INVALID')
       return { href: ROUTES.landing, message: MESSAGE.hostCodeInvalid };
     if (code === 'EVENT_EXPIRED') return { href: ROUTES.landing, message: MESSAGE.eventExpired };
+    if (code === 'EVENT_NOT_FOUND') return { href: ROUTES.landing, message: MESSAGE.eventNotFound };
+    if (code === 'FORBIDDEN') return { href: ROUTES.landing, message: null };
     return null;
   }
   if (code === 'EVENT_EXPIRED') return { href: ROUTES.memberHome, message: MESSAGE.eventExpired };

@@ -30,6 +30,7 @@ interface ChecklistScreenProps extends ChecklistItemActions {
   errorMessage: string;
   canRetry: boolean;
   readOnly?: boolean;
+  unavailable?: boolean;
   completeLabel?: string;
   onToggle: (key: string, isDone: boolean) => void;
   onRetry: () => void;
@@ -46,6 +47,7 @@ export const ChecklistScreen = ({
   errorMessage,
   canRetry,
   readOnly = false,
+  unavailable = false,
   completeLabel = '전체 완료하기',
   onCreateItem,
   onUpdateItem,
@@ -55,16 +57,18 @@ export const ChecklistScreen = ({
   onBack,
   onComplete,
 }: ChecklistScreenProps) => {
+  // 종료(읽기 전용)와 접근 불가 모두 입력을 막습니다. 안내 문구는 종료일 때만 표시합니다.
+  const isLocked = readOnly || unavailable;
   const editor = useChecklistItemEditor({
     items,
-    readOnly,
+    readOnly: isLocked,
     entryPoint,
     onCreateItem,
     onUpdateItem,
     onDeleteItem,
   });
   const handleToggle = (key: string, isDone: boolean) => {
-    if (readOnly || !items.some((item) => item.key === key && item.isDone !== isDone)) return;
+    if (isLocked || !items.some((item) => item.key === key && item.isDone !== isDone)) return;
     onToggle(key, isDone);
     trackEvent('interact_checklist', { action_type: 'check_toggle', entry_point: entryPoint });
   };
@@ -109,7 +113,7 @@ export const ChecklistScreen = ({
           {showItems ? (
             <ChecklistList
               items={items}
-              disabled={readOnly}
+              disabled={isLocked}
               onToggle={handleToggle}
               onEdit={editor.handleEdit}
             />
@@ -122,11 +126,21 @@ export const ChecklistScreen = ({
               onRetry={onRetry}
             />
           )}
+          {showItems && error ? (
+            <ChecklistStatus
+              loading={false}
+              error
+              errorMessage={errorMessage}
+              canRetry={canRetry}
+              onRetry={onRetry}
+            />
+          ) : null}
         </section>
         <TextButton
           variant='lime'
           className='mt-[1.9rem] mb-[1.9rem] shrink-0 self-center'
-          aria-disabled={readOnly}
+          aria-disabled={isLocked || editor.isPending}
+          disabled={editor.isPending || unavailable}
           onClick={editor.handleAdd}
         >
           항목 추가하기
@@ -135,7 +149,7 @@ export const ChecklistScreen = ({
           <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
         </Footer>
       </main>
-      <ChecklistItemSheet editor={editor} readOnly={readOnly} entryPoint={entryPoint} />
+      <ChecklistItemSheet editor={editor} readOnly={isLocked} entryPoint={entryPoint} />
     </ChecklistSurface>
   );
 };

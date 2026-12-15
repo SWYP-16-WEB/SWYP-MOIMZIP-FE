@@ -13,6 +13,7 @@ export { getReminderAction, REMINDER_ACTION_LABEL } from './model/reminderAction
 export type { RsvpsViewer } from './model/rsvpsFailure';
 export {
   getRsvpsErrorMessage,
+  getRsvpsRedirect,
   hasRetryableRsvpsError,
   useRsvpsRedirect,
 } from './model/rsvpsFailure';
