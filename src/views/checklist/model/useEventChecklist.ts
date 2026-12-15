@@ -119,31 +119,46 @@ export const useEventChecklist = (eventId: string) => {
       generate();
   }, [needsGeneration, latest, queryClient, generateKey, generate]);
 
+  // 항목별로 서버에 저장된 완료 상태입니다. 연속 체크 중간 선택은 보내지 않고 마지막 선택만 저장합니다.
+  const savedDone = useRef(new Map<number, boolean>());
+  const setItemDone = (itemId: number, isDone: boolean) =>
+    queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
+      items?.map((item) => (item.itemId === itemId ? { ...item, isDone } : item)),
+    );
   const toggle = useMutation({
     mutationKey: toggleKey,
     scope,
-    mutationFn: ({ itemId, isDone }: { itemId: number; isDone: boolean }) =>
-      updateChecklistItem(eventId, itemId, { isDone }),
-    // 화면에는 바로 반영하고, 저장은 같은 scope의 앞선 요청이 끝난 뒤 순서대로 보냅니다.
-    onMutate: async ({ itemId, isDone }) => {
-      await queryClient.cancelQueries({ queryKey, exact: true });
-      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
-        items?.map((item) => (item.itemId === itemId ? { ...item, isDone } : item)),
-      );
+    // 같은 scope의 앞선 저장이 끝난 뒤 실행됩니다. 그사이 바뀐 최신 선택을 캐시에서 읽어 보내고,
+    // 서버 값과 같으면 요청하지 않습니다.
+    mutationFn: async ({ itemId }: { itemId: number; isDone: boolean }) => {
+      const latest = queryClient
+        .getQueryData<ChecklistItem[]>(queryKey)
+        ?.find((item) => item.itemId === itemId);
+      if (!latest || latest.isDone === savedDone.current.get(itemId)) return null;
+      const updated = await updateChecklistItem(eventId, itemId, { isDone: latest.isDone });
+      savedDone.current.set(itemId, updated.isDone);
+      return updated;
     },
-    onError: (error, { itemId, isDone }) => {
-      // 그사이 다른 선택으로 바뀐 항목은 되돌리지 않습니다.
-      queryClient.setQueryData<ChecklistItem[]>(queryKey, (items) =>
-        items?.map((item) =>
-          item.itemId === itemId && item.isDone === isDone ? { ...item, isDone: !isDone } : item,
-        ),
-      );
+    // 화면에는 바로 반영합니다.
+    onMutate: async ({ itemId, isDone }) => {
+      const current = queryClient
+        .getQueryData<ChecklistItem[]>(queryKey)
+        ?.find((item) => item.itemId === itemId);
+      if (current && !savedDone.current.has(itemId)) savedDone.current.set(itemId, current.isDone);
+      await queryClient.cancelQueries({ queryKey, exact: true });
+      setItemDone(itemId, isDone);
+    },
+    onError: (error, { itemId }) => {
+      // 마지막으로 저장된 값으로 되돌립니다. 대기 중인 같은 항목의 선택도 함께 취소됩니다.
+      const saved = savedDone.current.get(itemId);
+      if (saved !== undefined) setItemDone(itemId, saved);
       handleWriteError(error, itemId);
     },
     onSettled: () => {
       // 마지막 체크 저장이 끝난 뒤에만 서버 목록으로 맞춰 중간 응답이 화면을 되돌리지 않게 합니다.
-      if (queryClient.isMutating({ mutationKey: toggleKey }) === 1)
-        void queryClient.invalidateQueries({ queryKey, exact: true });
+      if (queryClient.isMutating({ mutationKey: toggleKey }) !== 1) return;
+      savedDone.current.clear();
+      void queryClient.invalidateQueries({ queryKey, exact: true });
     },
   });
   const createItem = useMutation({
