@@ -231,6 +231,7 @@ export default function HomePage() {
 - **초대장 수정(API-05) 목업:** API-05 연동 전까지 `updateEvent`는 목업이며, 수정 전 값은 실제 상세(API-09)에서 읽습니다. 저장 결과는 상세 캐시에만 반영되어 새로고침하면 실제 값으로 돌아갑니다.
 - **5-3 이메일:** 마이페이지 기본정보로 저장·조회만 하고, MVP에서는 발송에 쓰지 않습니다. (API-12·20)
 - **5-3 탈퇴:** API-16 `DELETE` 한 번으로 끝나고 세션도 지워집니다. 카카오 재로그인은 없습니다. 502 `WITHDRAWAL_FAILED`면 다시 시도하게 합니다.
+- **5-3 내 정보 수정:** API-20 성공 응답으로 me 캐시를 바꾸고 조회 화면으로 돌아갑니다. 400 `VALIDATION_FAILED`는 `errors[].field`(`nickname`·`email`·`settlementInfo`) 중 첫 입력칸을 표시하고 화면 검사와 같은 문구로 안내합니다. 401은 공통 처리와 `MemberGuard`, 그 외 실패는 저장 실패 토스트입니다.
 
 ### 4-2 참석 현황 화면 처리
 
@@ -317,6 +318,7 @@ export default function HomePage() {
 - [x] 응답 인터셉터: `CSRF_TOKEN_INVALID`는 새 `XSRF-TOKEN` 쿠키가 발급됐을 때만 1회 재시도, 에러를 `ApiError`(`{ status, code, message, errors }`)로 정규화. CSRF 헤더는 값을 바꾸는 요청마다 쿠키에서 읽어 설정
 - [ ] Vercel 프로젝트 환경변수에 `BACKEND_URL` 추가 (Production은 배포 주소의 `/api` 응답으로 확인, 2026-12-14. Preview 미확인)
 - [x] `getMe()` 내부를 API-12 요청으로 교체 (401 → `null`), `mockAuth.ts` 삭제, `.env.example`의 `NEXT_PUBLIC_MOCK_AUTH` 삭제
+- [x] 내 정보 수정(API-20)·로그아웃(API-21)·탈퇴(API-16) 목업을 실제 요청으로 교체
 - [x] 로그아웃(API-21)·탈퇴(API-16) 성공, `UNAUTHENTICATED`·`USER_NOT_FOUND` 수신 시 `queryClient.setQueryData(meQueryKey, null)` (로그아웃·탈퇴 성공은 `features/auth`의 `useEndSession`이 캐시를 모두 비우고 1-1로 이동. 그 외 API의 세션 만료는 [TanStack Query 공통 처리](#tanstack-query-공통-처리))
 - [x] `/login/callback` 화면 구현, 1-5에서 `/login?error=...` 토스트 처리
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기 (API-10 적용 완료, API-14 남음)
