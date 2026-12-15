@@ -8,12 +8,12 @@ import {
   clearCreateEventLoginEntry,
   type CreateEventDraft,
   useCreateEventDraft,
-  useCreateEventPhoto,
 } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import { type EventFormValues, getEventFormErrors } from '../model/eventForm';
+import { useEventPhotoUpload } from '../model/useEventPhotoUpload';
 import { EventForm } from './EventForm';
 import { EventPhotoAction } from './EventPhotoAction';
 
@@ -32,7 +32,7 @@ export const CreateEventInfo = () => {
   const auth = useAuth();
   const { draft, isRestored, storageAvailable, updateDraft } = useCreateEventDraft();
   const { showToast } = useToast();
-  const { photo, selectPhoto } = useCreateEventPhoto();
+  const photoUpload = useEventPhotoUpload();
 
   useEffect(() => {
     clearCreateEventLoginEntry();
@@ -81,9 +81,14 @@ export const CreateEventInfo = () => {
         values={values}
         eventType={draft.eventType}
         disabled={!isRestored}
+        submitDisabled={photoUpload.isPending}
         onChange={handleChange}
-        onBack={() => router.push(ROUTES.createType)}
+        onBack={() => {
+          photoUpload.cancel();
+          router.push(ROUTES.createType);
+        }}
         onSubmit={() => {
+          if (photoUpload.isPending) return;
           const errors = getEventFormErrors(values, new Date());
           const error = Object.values(errors).find(Boolean);
           if (error) {
@@ -98,14 +103,18 @@ export const CreateEventInfo = () => {
         }}
         photoAction={
           <EventPhotoAction
-            hasPhoto={Boolean(photo || draft.photoUrl)}
-            onSelect={(file) => {
-              updateDraft({ photoKey: null, photoUrl: null });
-              selectPhoto(file);
+            hasPhoto={Boolean(draft.photoUrl)}
+            uploading={photoUpload.isPending}
+            failed={photoUpload.isError}
+            onSelect={async (file) => {
+              const uploaded = await photoUpload.upload(file);
+              if (!uploaded) return false;
+              updateDraft(uploaded);
+              return true;
             }}
-            disabled={!isRestored}
+            disabled={!isRestored || photoUpload.isPending}
             onRemove={() => {
-              selectPhoto(null);
+              photoUpload.reset();
               updateDraft({ photoKey: null, photoUrl: null });
             }}
           />

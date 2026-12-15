@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useToast } from '@/shared/ui';
 
@@ -8,23 +8,30 @@ import { getPhotoError } from './photoValidation';
 
 export const useEventPhoto = (
   hasPhoto: boolean,
-  onSelect: (file: File) => void,
+  onSelect: (file: File) => Promise<boolean>,
   onRemove: () => void,
 ) => {
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const inputRef = useRef<HTMLInputElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { showToast } = useToast();
 
-  const handleSelect = (file: File | undefined) => {
+  const handleSelect = async (file: File | undefined) => {
     if (!file) return;
     const error = getPhotoError(file);
     if (error) {
       showToast(error);
       return;
     }
-    onSelect(file);
     setMenuOpen(false);
-    showToast('사진이 첨부되었어요.');
+    const succeeded = await onSelect(file);
+    if (active.current && succeeded) showToast('사진이 첨부되었어요.');
   };
 
   const handleRemove = () => {

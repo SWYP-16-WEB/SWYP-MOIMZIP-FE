@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
-import { uploadCreationPhoto } from '@/entities/event';
 import { meQueryKey, useAuth } from '@/entities/user';
 import {
   createEvent,
@@ -13,7 +12,6 @@ import {
   saveCreateEventResult,
   trackCreateEventSuccess,
   useCreateEventDraft,
-  useCreateEventPhoto,
 } from '@/features/create-event';
 import { isApiError, isSessionError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
@@ -24,8 +22,7 @@ import { getPreviewBackPath, getPreviewInvitation } from './createPreview';
 export const useCreatePreview = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { draft, isRestored, updateDraft } = useCreateEventDraft();
-  const { photo, selectPhoto } = useCreateEventPhoto();
+  const { draft, isRestored } = useCreateEventDraft();
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -34,7 +31,7 @@ export const useCreatePreview = () => {
   const lock = useRef(false);
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
-  const invitation = getPreviewInvitation(draft, photo?.url ?? null);
+  const invitation = getPreviewInvitation(draft);
   const hasInvitation = invitation !== null;
   const canComplete = isRestored && hasInvitation && (status === 'member' || status === 'guest');
 
@@ -73,14 +70,7 @@ export const useCreatePreview = () => {
     try {
       let result = mutation.data;
       if (!result) {
-        let submitted = draft;
-        if (photo) {
-          const uploaded = await uploadCreationPhoto(photo.file);
-          submitted = { ...draft, ...uploaded };
-          updateDraft(uploaded);
-          selectPhoto(null);
-        }
-        const request = getCreateEventRequest(submitted, status === 'member');
+        const request = getCreateEventRequest(draft, status === 'member');
         if (!request) {
           setFailed(true);
           return;
@@ -88,7 +78,7 @@ export const useCreatePreview = () => {
         result = await mutation.mutateAsync({
           request,
           userType: status === 'member' ? 'member' : 'light',
-          usedAi: submitted.usedAi === true,
+          usedAi: draft.usedAi === true,
         });
       }
       if (!saveCreateEventResult(result)) {

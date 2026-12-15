@@ -3,10 +3,7 @@ import type { CreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
 // 빈 draft를 임의의 예시 초대장으로 대체하지 않습니다.
-export const getPreviewInvitation = (
-  draft: CreateEventDraft,
-  localPhotoUrl: string | null,
-): Invitation | null => {
+export const getPreviewInvitation = (draft: CreateEventDraft): Invitation | null => {
   if (
     !draft.eventType ||
     !draft.title.trim() ||
@@ -21,7 +18,7 @@ export const getPreviewInvitation = (
     title: draft.title,
     eventAt: draft.eventAt,
     place: draft.place,
-    photoUrl: localPhotoUrl ?? draft.photoUrl,
+    photoUrl: draft.photoUrl,
     fee: draft.fee,
     settlementInfo: draft.settlementInfo,
     edited: false,

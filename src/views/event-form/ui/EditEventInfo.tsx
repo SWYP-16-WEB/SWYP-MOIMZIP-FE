@@ -25,13 +25,16 @@ const EditEventForm = ({ event }: EditEventFormProps) => {
         originalValues={form.originalValues}
         eventType={event.eventType}
         disabled={form.saving}
+        submitDisabled={form.uploadingPhoto}
         onChange={form.handleChange}
         onBack={form.handleBack}
         onSubmit={form.handleSubmit}
         photoAction={
           <EventPhotoAction
             hasPhoto={form.hasPhoto}
-            disabled={form.saving}
+            disabled={form.saving || form.uploadingPhoto}
+            uploading={form.uploadingPhoto}
+            failed={form.photoUploadFailed}
             onSelect={form.handleSelectPhoto}
             onRemove={form.handleRemovePhoto}
           />

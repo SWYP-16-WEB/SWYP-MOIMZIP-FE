@@ -19,5 +19,4 @@ export {
 } from './model/createEventResult';
 export { getCreateEventReturnPath } from './model/createEventRoutes';
 export { useCreateEventDraft } from './model/useCreateEventDraft';
-export { useCreateEventPhoto } from './model/useCreateEventPhoto';
 export { useCreateEventResult } from './model/useCreateEventResult';

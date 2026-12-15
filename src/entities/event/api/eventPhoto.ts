@@ -1,21 +1,30 @@
-// API-19 → S3 업로드 연동 전 사진 목업. API-05에는 파일 대신 이 키만 전달합니다.
-const photos = new Map<string, string>();
+import axios from 'axios';
 
-export const uploadEventPhoto = (file: File): Promise<{ photoKey: string; photoUrl: string }> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error('사진을 읽지 못했습니다.'));
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') {
-        reject(new Error('사진을 읽지 못했습니다.'));
-        return;
-      }
-      const photoKey = `mock-photo-${crypto.randomUUID()}`;
-      photos.set(photoKey, reader.result);
-      resolve({ photoKey, photoUrl: reader.result });
-    };
-    reader.readAsDataURL(file);
-  });
+import { axiosInstance } from '@/shared/api/axiosInstance';
+
+export type UploadedEventPhoto = { photoKey: string; photoUrl: string };
+type PhotoUpload = UploadedEventPhoto & { uploadUrl: string };
+
+// API-05 목업이 업로드된 원격 주소를 표시하는 동안만 사용합니다. 실제 수정 연동 시 제거합니다.
+const mockPhotoUrls = new Map<string, string>();
+
+// API-19 사진 업로드 주소 발급 (POST /api/v1/images), 이후 S3에 원본을 직접 PUT합니다.
+export const uploadEventPhoto = (file: File, signal?: AbortSignal): Promise<UploadedEventPhoto> =>
+  axiosInstance
+    .post<PhotoUpload>('/v1/images', { contentType: file.type, size: file.size }, { signal })
+    .then(({ data }) =>
+      // 서비스 쿠키·CSRF 헤더를 S3에 전달하지 않습니다.
+      axios
+        .put(data.uploadUrl, file, {
+          headers: { 'Content-Type': file.type },
+          withCredentials: false,
+          signal,
+        })
+        .then(() => {
+          mockPhotoUrls.set(data.photoKey, data.photoUrl);
+          return { photoKey: data.photoKey, photoUrl: data.photoUrl };
+        }),
+    );
 
 export const getMockEventPhotoUrl = (photoKey: string | null) =>
-  photoKey ? (photos.get(photoKey) ?? null) : null;
+  photoKey ? (mockPhotoUrls.get(photoKey) ?? null) : null;

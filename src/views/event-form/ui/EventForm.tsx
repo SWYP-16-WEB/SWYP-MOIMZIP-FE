@@ -28,6 +28,7 @@ interface EventFormProps {
   originalValues?: EventFormValues;
   eventType: EventType | null;
   disabled?: boolean;
+  submitDisabled?: boolean;
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -40,6 +41,7 @@ export const EventForm = ({
   originalValues,
   eventType,
   disabled = false,
+  submitDisabled = false,
   photoAction,
   onChange,
   onSubmit,
@@ -55,7 +57,8 @@ export const EventForm = ({
     now ?? new Date(0),
     mode === 'edit' ? originalValues : undefined,
   );
-  const canSubmit = !disabled && Boolean(now) && !Object.values(errors).some(Boolean);
+  const canSubmit =
+    !disabled && !submitDisabled && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
@@ -97,7 +100,7 @@ export const EventForm = ({
             <form
               id={formId}
               noValidate
-              aria-busy={disabled}
+              aria-busy={disabled || submitDisabled}
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
                 FIELD_FOOTER_SCROLL_MARGIN,
@@ -123,7 +126,7 @@ export const EventForm = ({
                   );
                   return;
                 }
-                if (!disabled) onSubmit();
+                if (!disabled && !submitDisabled) onSubmit();
               }}
             >
               <EventFormField

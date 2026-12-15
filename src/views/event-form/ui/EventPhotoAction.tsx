@@ -9,14 +9,18 @@ import { useEventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
   hasPhoto: boolean;
-  onSelect: (file: File) => void;
+  onSelect: (file: File) => Promise<boolean>;
   disabled: boolean;
+  uploading?: boolean;
+  failed?: boolean;
   onRemove: () => void;
 }
 
 export const EventPhotoAction = ({
   hasPhoto,
   disabled,
+  uploading = false,
+  failed = false,
   onSelect,
   onRemove,
 }: EventPhotoActionProps) => {
@@ -42,7 +46,7 @@ export const EventPhotoAction = ({
         aria-label='대표 사진 선택'
         disabled={disabled}
         onChange={(event) => {
-          handleSelect(event.currentTarget.files?.[0]);
+          void handleSelect(event.currentTarget.files?.[0]);
           event.currentTarget.value = '';
         }}
       />
@@ -53,6 +57,10 @@ export const EventPhotoAction = ({
           aria-haspopup={hasPhoto ? 'menu' : undefined}
           aria-expanded={hasPhoto ? menuOpen : undefined}
           aria-controls={menuOpen ? menuId : undefined}
+          aria-busy={uploading}
+          aria-invalid={failed || undefined}
+          className={failed ? 'text-text-error' : undefined}
+          data-state={failed ? 'error' : undefined}
           selected={hasPhoto}
           disabled={disabled}
           onClick={handlePhotoClick}
