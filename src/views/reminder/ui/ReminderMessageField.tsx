@@ -2,14 +2,14 @@ import type { KeyboardEventHandler } from 'react';
 
 import { TextFieldInput } from '@/shared/ui';
 
-import { REMINDER_LIMITS } from '../model/reminderForm';
+import { REMINDER_LIMITS, type ReminderField } from '../model/reminderForm';
 import { ReminderSection } from './ReminderSection';
 
 interface ReminderMessageFieldProps {
   title: string;
   message: string;
   disabled: boolean;
-  invalidFields?: string[];
+  invalidFields?: ReminderField[];
   onTitleChange: (title: string) => void;
   onTitleKeyDown: KeyboardEventHandler<HTMLTextAreaElement>;
   onMessageChange: (message: string) => void;
