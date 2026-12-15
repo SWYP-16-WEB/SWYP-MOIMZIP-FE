@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { ApiError } from '@/shared/api/apiError';
+
 import { getCreateFormValues, getDraftPatch } from './createEventForm';
+import { getEditFieldFailure } from './editEventForm';
 import { type EventFormValues, getEventAt, getEventFormErrors, getToday } from './eventForm';
 import { getPhotoError } from './photoValidation';
 import { getClockDelay } from './useEventFormClock';
@@ -139,4 +142,35 @@ test('초안의 일시와 선택값을 폼 값으로 바꾼다', () => {
   assert.equal(formValues.time, '18:30');
   assert.equal(formValues.fee, '10000');
   assert.equal(formValues.settlementInfo, '');
+});
+
+const apiError = (code: string, errors: { field: string; message: string }[] = []) =>
+  new ApiError({ status: 400, code, message: code, errors });
+
+test('수정 저장의 입력 오류는 폼 입력칸과 서버 문구로 바꾸고 알 수 없는 필드는 무시한다', () => {
+  assert.deepEqual(
+    getEditFieldFailure(
+      apiError('VALIDATION_FAILED', [
+        { field: 'toString', message: '무시' },
+        { field: 'eventAt', message: '일시 오류' },
+        { field: 'fee', message: '참가비 오류' },
+      ]),
+    ),
+    { fields: ['date', 'time', 'fee'], message: '일시 오류', resetPhoto: false },
+  );
+  assert.equal(
+    getEditFieldFailure(apiError('VALIDATION_FAILED', [{ field: 'x', message: 'x' }])),
+    null,
+  );
+  assert.equal(getEditFieldFailure(apiError('EVENT_ENDED')), null);
+});
+
+test('수정 저장에서 새 사진이 거부되면 원래 사진으로 되돌린다', () => {
+  assert.deepEqual(
+    getEditFieldFailure(
+      apiError('VALIDATION_FAILED', [{ field: 'photoKey', message: '사진 오류' }]),
+    ),
+    { fields: [], message: '사진 오류', resetPhoto: true },
+  );
+  assert.equal(getEditFieldFailure(apiError('FILE_TOO_LARGE'))?.resetPhoto, true);
 });

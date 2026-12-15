@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 import { eventDetailQueryOptions, hasEventEnded, hasEventIdFormat } from '@/entities/event';
+import { isSessionError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -40,6 +41,7 @@ export const useEditEventDetail = (eventId: string) => {
     isError: query.isError,
     isFetching: query.isFetching,
     refetch: query.refetch,
-    leaving: Boolean(destination),
+    // 세션 만료(401)는 MemberGuard가 로그인 화면으로 보내므로 다시 불러오기를 띄우지 않습니다.
+    leaving: Boolean(destination) || isSessionError(query.error),
   };
 };

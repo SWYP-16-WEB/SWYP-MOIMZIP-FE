@@ -31,6 +31,8 @@ interface EventFormProps {
   disabled?: boolean;
   // 저장·업로드 중 여부 등 화면 훅이 계산한 제출 가능 여부입니다. 입력값 검증은 폼이 합칩니다.
   canSubmit: boolean;
+  // 서버가 거부한 입력칸(수정 API-05의 VALIDATION_FAILED). 화면 검사 결과와 함께 표시합니다.
+  invalidFields?: (keyof EventFormValues)[];
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -44,6 +46,7 @@ export const EventForm = ({
   eventType,
   disabled = false,
   canSubmit,
+  invalidFields = [],
   photoAction,
   onChange,
   onSubmit,
@@ -66,13 +69,15 @@ export const EventForm = ({
     touched[field] || ((field === 'date' || field === 'rsvpDeadline') && values[field])
       ? errors[field]
       : undefined;
+  const isInvalid = (field: keyof EventFormValues) =>
+    invalidFields.includes(field) || Boolean(fieldError(field));
   // 수정 모드에는 명세에 없는 인라인 문구를 새로 노출하지 않습니다.
   const fieldMessage = (field: keyof EventFormValues) =>
     mode === 'create' ? fieldError(field) : undefined;
   const inputProps = (field: keyof EventFormValues) => ({
     id: fieldId(field),
     disabled,
-    invalid: Boolean(fieldError(field)),
+    invalid: isInvalid(field),
     'aria-describedby': fieldMessage(field) ? `${fieldId(field)}-error` : undefined,
     onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
   });
@@ -156,7 +161,7 @@ export const EventForm = ({
                 minDate={today}
                 disabled={disabled || !now}
                 open={calendar === 'date'}
-                invalid={Boolean(fieldError('date'))}
+                invalid={isInvalid('date')}
                 error={fieldMessage('date')}
                 onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
                 onChange={(date) => {
@@ -238,7 +243,7 @@ export const EventForm = ({
                 maxDate={values.date ?? undefined}
                 disabled={disabled || !now || Boolean(errors.date)}
                 open={calendar === 'rsvpDeadline'}
-                invalid={Boolean(fieldError('rsvpDeadline'))}
+                invalid={isInvalid('rsvpDeadline')}
                 error={fieldMessage('rsvpDeadline')}
                 onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
                 onChange={(rsvpDeadline) => {
