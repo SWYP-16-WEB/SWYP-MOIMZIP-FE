@@ -101,12 +101,15 @@ export const EventForm = ({
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
                 FIELD_FOOTER_SCROLL_MARGIN,
-                // 열린 캘린더(약 24rem)가 내지 밖으로 잘리거나 봉투 앞면(내지 하단 위 26.923cqw)에 가리지 않도록 내지를 늘립니다.
-                calendar && 'pb-[calc(24rem+26.923cqw)]',
+                // 마지막 입력칸은 봉투 앞면 위에 남기고, 캘린더는 별도 시트에서 표시합니다.
+                'pb-[26.923cqw]',
               )}
               // 브라우저는 포커스한 입력칸이 화면 안에 있으면 스크롤하지 않아, 고정 버튼 뒤에 있는 입력칸이 그대로 가려집니다.
               // scroll-margin을 반영하는 scrollIntoView로 버튼 위까지 올립니다. (이미 버튼 위에 있으면 움직이지 않습니다)
-              onFocus={(event) => event.target.scrollIntoView({ block: 'nearest' })}
+              onFocus={(event) => {
+                if (event.target instanceof HTMLInputElement)
+                  event.target.scrollIntoView({ block: 'nearest' });
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 const currentErrors = getEventFormErrors(

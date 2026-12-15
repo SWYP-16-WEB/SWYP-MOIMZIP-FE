@@ -16,6 +16,7 @@ interface SheetDragOptions {
 interface SheetDragGesture {
   pointerId: number;
   startY: number;
+  height: number;
   distance: number;
   hasMoved: boolean;
   handle: HTMLButtonElement;
@@ -38,11 +39,14 @@ export const useSheetDrag = ({ dialogRef, open, enabled, onDismiss }: SheetDragO
   useLayoutEffect(() => resetDrag, [resetDrag, open, enabled]);
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     if (!enabled || !open || !event.isPrimary || event.button !== 0 || gestureRef.current) return;
     suppressClickRef.current = false;
     gestureRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
+      height: dialog.getBoundingClientRect().height,
       distance: 0,
       hasMoved: false,
       handle: event.currentTarget,
@@ -56,7 +60,7 @@ export const useSheetDrag = ({ dialogRef, open, enabled, onDismiss }: SheetDragO
     if (!gesture || gesture.pointerId !== event.pointerId || !dialog) return;
     const displacement = event.clientY - gesture.startY;
     gesture.hasMoved ||= Math.abs(displacement) > CLICK_TOLERANCE;
-    gesture.distance = Math.min(Math.max(0, displacement), dialog.getBoundingClientRect().height);
+    gesture.distance = Math.min(Math.max(0, displacement), gesture.height);
     if (!gesture.hasMoved) return;
     dialog.setAttribute('data-dragging', '');
     dialog.style.setProperty('--sheet-drag-offset', `${gesture.distance}px`);
@@ -69,8 +73,7 @@ export const useSheetDrag = ({ dialogRef, open, enabled, onDismiss }: SheetDragO
     // 손을 뗄 때의 마지막 좌표까지 반영합니다.
     handlePointerMove(event);
     suppressClickRef.current = gesture.hasMoved;
-    const shouldDismiss =
-      gesture.distance >= dialog.getBoundingClientRect().height * DISMISS_DISTANCE_RATIO;
+    const shouldDismiss = gesture.distance >= gesture.height * DISMISS_DISTANCE_RATIO;
     resetDrag();
     if (enabled && shouldDismiss) onDismiss();
   };
