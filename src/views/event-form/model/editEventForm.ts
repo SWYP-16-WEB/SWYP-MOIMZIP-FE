@@ -1,5 +1,4 @@
 import type { EventDetail, UpdateEventRequest } from '@/entities/event';
-import { isApiError } from '@/shared/api/apiError';
 
 import { type EventFormValues, getEventAt } from './eventForm';
 
@@ -35,16 +34,19 @@ export const getUpdateEventRequest = (
   };
 };
 
-// 조회·저장 모두 같은 확정 문구와 복귀 정책을 사용합니다.
-export const getEditEventFailure = (error: unknown) => {
-  const code = isApiError(error) ? error.code : null;
-  if (code === 'EVENT_ENDED')
-    return { destination: 'event', message: '종료된 이벤트는 수정할 수 없어요.' } as const;
-  if (code === 'EVENT_NOT_FOUND')
-    return {
-      destination: 'home',
-      message: '존재하지 않거나 보관 기간이 만료된 이벤트예요.',
-    } as const;
-  if (code === 'FORBIDDEN') return { destination: 'home', message: null } as const;
-  return null;
+export { getEventFailure as getEditEventFailure } from '@/entities/event';
+
+// 서버 필드명을 폼 필드로 변환하며 응답의 알 수 없는 필드는 무시합니다.
+const EDIT_ERROR_FIELDS: Record<string, (keyof EventFormValues)[] | undefined> = {
+  title: ['title'],
+  eventAt: ['date', 'time'],
+  place: ['place'],
+  rsvpDeadline: ['rsvpDeadline'],
+  settlementInfo: ['settlementInfo'],
+  fee: ['fee'],
 };
+
+export const getEditInvalidFields = (errors: { field: string }[]) =>
+  errors.flatMap(({ field }) =>
+    Object.hasOwn(EDIT_ERROR_FIELDS, field) ? (EDIT_ERROR_FIELDS[field] ?? []) : [],
+  );

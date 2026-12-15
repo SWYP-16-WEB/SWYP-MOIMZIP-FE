@@ -28,6 +28,9 @@ interface EventFormProps {
   originalValues?: EventFormValues;
   eventType: EventType | null;
   disabled?: boolean;
+  submitDisabled?: boolean;
+  submitFailed?: boolean;
+  invalidFields?: (keyof EventFormValues)[];
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -40,6 +43,9 @@ export const EventForm = ({
   originalValues,
   eventType,
   disabled = false,
+  submitDisabled = false,
+  submitFailed = false,
+  invalidFields = [],
   photoAction,
   onChange,
   onSubmit,
@@ -55,7 +61,8 @@ export const EventForm = ({
     now ?? new Date(0),
     mode === 'edit' ? originalValues : undefined,
   );
-  const canSubmit = !disabled && Boolean(now) && !Object.values(errors).some(Boolean);
+  const canSubmit =
+    !disabled && !submitDisabled && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
@@ -68,14 +75,14 @@ export const EventForm = ({
   const inputProps = (field: keyof EventFormValues) => ({
     id: fieldId(field),
     disabled,
-    invalid: Boolean(fieldError(field)),
+    invalid: invalidFields.includes(field) || Boolean(fieldError(field)),
     'aria-describedby': fieldMessage(field) ? `${fieldId(field)}-error` : undefined,
     onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
   });
 
   return (
     <>
-      <Header left={<HeaderBackButton onClick={onBack} />} />
+      <Header left={<HeaderBackButton onClick={onBack} disabled={disabled} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>{mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}</PageTitle>
         <section
@@ -123,7 +130,7 @@ export const EventForm = ({
                   );
                   return;
                 }
-                if (!disabled) onSubmit();
+                if (!disabled && !submitDisabled) onSubmit();
               }}
             >
               <EventFormField
@@ -152,7 +159,7 @@ export const EventForm = ({
                 minDate={today}
                 disabled={disabled || !now}
                 open={calendar === 'date'}
-                invalid={Boolean(fieldError('date'))}
+                invalid={invalidFields.includes('date') || Boolean(fieldError('date'))}
                 error={fieldMessage('date')}
                 onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
                 onChange={(date) => {
@@ -234,7 +241,9 @@ export const EventForm = ({
                 maxDate={values.date ?? undefined}
                 disabled={disabled || !now || Boolean(errors.date)}
                 open={calendar === 'rsvpDeadline'}
-                invalid={Boolean(fieldError('rsvpDeadline'))}
+                invalid={
+                  invalidFields.includes('rsvpDeadline') || Boolean(fieldError('rsvpDeadline'))
+                }
                 error={fieldMessage('rsvpDeadline')}
                 onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
                 onChange={(rsvpDeadline) => {
@@ -245,12 +254,16 @@ export const EventForm = ({
             </form>
           </Envelope>
         </section>
-        <Footer fixed>
+        <Footer fixed data-state={submitFailed ? 'error' : undefined}>
           <FooterButton
             type='submit'
             form={formId}
             disabled={!canSubmit}
-            className='disabled:opacity-100'
+            aria-invalid={submitFailed || undefined}
+            className={cn(
+              'disabled:opacity-100',
+              submitFailed && 'border-text-error text-text-error',
+            )}
           >
             다음
           </FooterButton>
