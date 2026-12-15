@@ -218,6 +218,7 @@ export default function HomePage() {
 - **3-2 수정 모드:** API-05로 `eventAt`을 바꾸면 보내기 전 리마인드가 취소되고, 마감일이 새 행사일보다 늦으면 지워집니다. 응답에 따로 표시하지 않으므로 화면이 수정 전후 `eventAt`을 비교해 토스트를 띄웁니다.
 - 생성 초안의 행사 일시를 변경하면 기존 리마인드는 비웁니다. 2-3은 재조회 중 입력을 유지하고 실패 시 재시도를 제공합니다. 조회·저장 실패의 새 안내 문구는 PM 확정 전까지 추가하지 않습니다.
 - **5-2 내 모임 정렬:** API-09를 `status` 없이 불러 행사일(`eventAt`) 최신순으로 보여 줍니다. (기능명세 5-2-1의 "생성일 최신순"은 v6.1에서 이 기준으로 맞춰질 예정)
+- **5-1·5-2 목록 조회:** `entities/event`의 API-09 목록(`getMyEvents`)을 5-1은 `myEventsQueryOptions({ size: 3 })`, 5-2는 `myEventsInfiniteQueryOptions()`(기본 `size` 10)로 부릅니다. 5-2는 목록 끝이 보이면 `hasNext` 기준으로 다음 페이지를 불러오고, 다음 페이지 실패 시 자동 재요청 없이 [다시 불러오기]를 보여 줍니다. 첫 조회 실패(네트워크 오류·5xx 등)는 「이벤트를 불러오지 못했어요.」와 [다시 불러오기], 401은 `MemberGuard`가 처리합니다. 빈 목록은 「아직 만든 모임이 없어요. 첫 초대장을 만들어 볼까요?」입니다. 초대장 수정 성공 시 `['events']` 무효화로 목록도 다시 불러옵니다.
 - **2-1 게스트 이메일:** 선택 입력이고, 값을 넣으면 이메일 형식과 80자 이하를 검사합니다. (API-07)
 - **3-2 시작 시간:** 화면이 24시간제 정형 입력(`HH:mm` 또는 시간·분 선택기)으로 검증한 뒤 날짜와 합쳐 ISO-8601(`+09:00`) `eventAt`으로 보냅니다.
 - **3-2 사진 크기:** 올리기 전에 화면에서 크기를 줄이지 않습니다. 5MB를 넘으면 토스트로 막고 원본을 그대로 올립니다.
@@ -321,6 +322,7 @@ export default function HomePage() {
 - [ ] 관리 코드 sessionStorage 규칙(4-1 보관·삭제, `/host/rsvps` 직접 진입 시 1-1(적용 완료)) 적용, API-10·API-14 라이트 호스트 경로에 `X-Host-Code` 헤더 싣기 (API-10 적용 완료, API-14 남음)
 - [x] API-08·10 요청 함수·query 훅을 `entities/response/api`에 만들어 4-2 view에 연결하고 `mockRsvps.ts` 삭제
 - [x] API-09 상세 `getEventDetail`을 실제 요청으로 바꿔 6-1·1-3에 연결하고 `mockEventDetail.ts`·`mockPastEvent.ts` 삭제
+- [x] API-09 목록 `getMyEvents`를 5-1(`size=3`)·5-2(`hasNext` 무한 스크롤)에 연결하고 `mockHomeEvents.ts`·`mockMyEvents.ts` 삭제
 - [ ] 409 `REMINDER_*`·`EVENT_ENDED`, 410 `EVENT_EXPIRED` 처리 ([행사 시각에 따라 바뀌는 것](#행사-시각에-따라-바뀌는-것))
 - [ ] 실제 배포 주소에서 쿠키 전달과 아이폰 Safari·카카오톡 인앱 브라우저 로그인 유지 확인
   - [x] `XSRF-TOKEN`: 운영 주소(`www.moimzip.kr`)에서 비로그인 API-12 401 응답의 `Set-Cookie`가 rewrites를 거쳐 전달되고, 쿠키 없는 첫 POST가 403 → 재시도 204로 성공 (2026-12-14, API-21)

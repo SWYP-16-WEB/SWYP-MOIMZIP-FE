@@ -1,20 +1,29 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-
 import { EVENT_STATUS_META, EventCard } from '@/entities/event';
-import { ListCardBadge, PageIntro } from '@/shared/ui';
+import { ListCardBadge, PageIntro, TextButton } from '@/shared/ui';
 
-import { getMockMyEvents } from '../model/mockMyEvents';
+import { useMyEventsQuery } from '../model/useMyEventsQuery';
 
 const STATUS_LEGEND = [EVENT_STATUS_META.IN_PROGRESS, EVENT_STATUS_META.DONE];
+const MESSAGE_CLASS_NAME =
+  'flex flex-1 fade-in flex-col items-center justify-center gap-[1.2rem] text-center body-md-14 break-keep text-text-white/70';
 
 export const MyEventsView = () => {
-  const searchParams = useSearchParams();
-  const events = getMockMyEvents(searchParams.get('events'));
+  const {
+    events,
+    isLoaded,
+    isInitialError,
+    isNextPageError,
+    hasNextPage,
+    isFetching,
+    refetch,
+    fetchNextPage,
+    loadMoreRef,
+  } = useMyEventsQuery();
 
   return (
-    <main className='flex h-[calc(100dvh-13.5rem)] flex-col'>
+    <main className='flex h-[calc(100dvh-13.5rem)] flex-col' aria-busy={!isLoaded && isFetching}>
       <PageIntro
         title='나의 이벤트 보관함'
         description='진행중인 이벤트를 누르면 초대장을 수정할 수 있어요.'
@@ -37,11 +46,36 @@ export const MyEventsView = () => {
                 <EventCard event={event} />
               </li>
             ))}
+            {hasNextPage ? (
+              <li ref={loadMoreRef} className='flex justify-center py-[1rem]'>
+                {isNextPageError ? (
+                  <div role='alert' className='flex flex-col items-center gap-[1rem]'>
+                    <p className='body-md-14 text-text-white/70'>이벤트를 불러오지 못했어요.</p>
+                    <TextButton disabled={isFetching} onClick={() => void fetchNextPage()}>
+                      다시 불러오기
+                    </TextButton>
+                  </div>
+                ) : (
+                  <span role='status' className='sr-only'>
+                    이벤트를 더 불러오는 중이에요.
+                  </span>
+                )}
+              </li>
+            ) : null}
           </ul>
         </>
+      ) : isInitialError ? (
+        <div role='alert' className={MESSAGE_CLASS_NAME}>
+          <p>이벤트를 불러오지 못했어요.</p>
+          <TextButton disabled={isFetching} onClick={() => void refetch()}>
+            다시 불러오기
+          </TextButton>
+        </div>
+      ) : isLoaded ? (
+        <p className={MESSAGE_CLASS_NAME}>아직 만든 모임이 없어요. 첫 초대장을 만들어 볼까요?</p>
       ) : (
-        <p className='flex flex-1 fade-in items-center justify-center text-center body-md-14 break-keep text-text-white/70'>
-          아직 만든 모임이 없어요. 첫 초대장을 만들어 볼까요?
+        <p role='status' className='sr-only'>
+          이벤트를 불러오는 중이에요.
         </p>
       )}
     </main>
