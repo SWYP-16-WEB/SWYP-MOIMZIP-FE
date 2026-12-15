@@ -41,7 +41,13 @@ export type { EventType } from './model/eventType';
 export { EVENT_TYPES } from './model/eventType';
 export { EVENT_TYPE_META } from './model/eventTypeMeta';
 export { formatEventAt, formatFee, getDirectionParticle } from './model/formatInvitation';
-export { getHostCode, isHostCodeFormat, saveHostCode } from './model/hostCode';
+export {
+  clearHostCode,
+  getHostCode,
+  isHostCodeFormat,
+  normalizeHostCode,
+  saveHostCode,
+} from './model/hostCode';
 export type { GuestInvitation, Invitation } from './model/invitation';
 export type { EventReminder } from './model/reminder';
 export { EventCard } from './ui/EventCard';
