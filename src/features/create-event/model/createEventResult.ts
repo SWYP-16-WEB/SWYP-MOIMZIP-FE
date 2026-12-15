@@ -1,11 +1,6 @@
+import type { CreateEventResult } from '@/entities/event';
 import { isHostCodeFormat } from '@/entities/event';
-
-// API-01의 생성 결과입니다. 퍼블리싱 단계에서는 명시적인 목업 값을 사용합니다.
-export type CreateEventResult = {
-  eventId: number;
-  shareCode: string;
-  hostCode: string | null;
-};
+export type { CreateEventResult } from '@/entities/event';
 
 // 명세에 없는 고정 길이 제한을 두지 않고, URL 경로 안전성만 검사합니다.
 const hasPublicShareCode = (value: unknown): value is string => {

@@ -92,8 +92,8 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
   // OS 선택기의 임시 blob/data URL은 로그인 왕복 후 복원할 수 없습니다.
   photoUrl: hasRemotePhotoUrl(draft.photoUrl) ? draft.photoUrl : null,
   checklistItems: copyChecklistItems(draft.checklistItems),
-  checklistInitialized: draft.checklistInitialized ?? draft.checklistItems.length > 0,
   usedAi: draft.usedAi === true,
+  checklistInitialized: draft.checklistInitialized ?? draft.checklistItems.length > 0,
   reminder: draft.reminder
     ? {
         reminderAt: draft.reminder.reminderAt,
