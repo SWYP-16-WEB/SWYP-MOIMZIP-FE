@@ -32,7 +32,6 @@ yarn-error.log*
 
 # 환경 파일의 실제 값은 커밋하지 않습니다.
 .env*
-env.local
 !.env.example
 
 # vercel
