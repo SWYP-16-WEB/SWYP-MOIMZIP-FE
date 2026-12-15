@@ -35,6 +35,7 @@ export interface CreateEventDraft {
   checklistItems: CreateEventChecklistItem[];
   // 화면용 생성 이력입니다. 모두 삭제한 빈 목록을 새로고침해도 다시 추천하지 않습니다. API 본문에는 제외합니다.
   checklistInitialized?: boolean;
+  usedAi?: boolean;
   reminder: CreateEventReminder | null;
 }
 
@@ -54,5 +55,6 @@ export const createInitialDraft = (): CreateEventDraft => ({
   photoUrl: null,
   checklistItems: [],
   checklistInitialized: false,
+  usedAi: false,
   reminder: null,
 });

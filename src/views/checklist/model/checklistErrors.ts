@@ -17,3 +17,9 @@ export const getChecklistNotice = (error: unknown): string | null => {
     ? CHECKLIST_ERROR_MESSAGES[code as keyof typeof CHECKLIST_ERROR_MESSAGES]
     : null;
 };
+
+// 재시도로 해결되지 않는 접근 오류는 쓰기와 재시도를 중단합니다.
+export const hasChecklistAccessError = (error: unknown) =>
+  ['EVENT_ENDED', 'EVENT_NOT_FOUND', 'FORBIDDEN', 'UNAUTHENTICATED'].includes(
+    getChecklistErrorCode(error) ?? '',
+  );
