@@ -25,9 +25,9 @@ export type ReminderTarget =
 interface ReminderTargetApi {
   viewer: RsvpsViewer;
   reminderQueryKey: QueryKey;
-  getReminder: () => Promise<EventReminder | null>;
+  getReminder: (signal?: AbortSignal) => Promise<EventReminder | null>;
   saveReminder: (reminder: EventReminder) => Promise<EventReminder>;
-  // 행사 시각은 API-14 응답에 없으므로 4-2와 같은 참석현황(API-08·10)에서 읽습니다. 4-2에서 들어오면 캐시를 씁니다.
+  // 행사 시각은 API-08·10에서 읽습니다. 회원은 4-2 캐시를 재사용하고 라이트는 화면별로 분리합니다.
   rsvpsQueryKey: QueryKey;
   getRsvps: () => Promise<EventRsvps>;
   backHref: string;
@@ -42,7 +42,7 @@ export const getReminderTargetApi = (
     ? {
         viewer: 'member',
         reminderQueryKey: reminderQueryKey(target.eventId),
-        getReminder: () => getEventReminder(target.eventId),
+        getReminder: (signal) => getEventReminder(target.eventId, signal),
         saveReminder: (reminder) => saveEventReminder(target.eventId, reminder),
         rsvpsQueryKey: eventRsvpsQueryKey(target.eventId),
         getRsvps: () => getEventRsvps(target.eventId),
@@ -51,7 +51,7 @@ export const getReminderTargetApi = (
     : {
         viewer: 'host',
         reminderQueryKey: ['host', 'reminder', hostScope],
-        getReminder: () => getHostReminder(target.hostCode),
+        getReminder: (signal) => getHostReminder(target.hostCode, signal),
         saveReminder: (reminder) => saveHostReminder(target.hostCode, reminder),
         rsvpsQueryKey: hostRsvpsQueryKey,
         getRsvps: () => getHostRsvps(target.hostCode),

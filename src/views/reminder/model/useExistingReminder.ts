@@ -2,11 +2,11 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useRef } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
 
 import { clearHostCode } from '@/entities/event';
-import { hasRetryableRsvpsError, useRsvpsRedirect } from '@/entities/response';
-import { ApiError } from '@/shared/api/apiError';
+import { getRsvpsRedirect, hasRetryableRsvpsError, useRsvpsRedirect } from '@/entities/response';
+import { ApiError, isSessionError } from '@/shared/api/apiError';
 
 import { getReminderTargetApi, type ReminderTarget } from './reminderTarget';
 import { useLeaveWhenEventStarts } from './useLeaveWhenEventStarts';
@@ -16,14 +16,13 @@ const hasReminderConflict = (error: unknown) =>
   error.code !== null &&
   ['REMINDER_CLOSED', 'REMINDER_ALREADY_SENT', 'REMINDER_DISPATCH_STARTED'].includes(error.code);
 
-// 2-3 기존 리마인드 수정. 리마인드(API-14)와 행사 시각이 담긴 참석현황(API-08·10)을 동시에 불러옵니다.
+// API-14에 행사 시각이 없어 API-08·10을 함께 조회해 예약 가능 기간을 확인합니다.
 export const useExistingReminder = (target: ReminderTarget) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const hostScope = useId();
-  const api = getReminderTargetApi(target, hostScope);
+  const api = useMemo(() => getReminderTargetApi(target, hostScope), [target, hostScope]);
   const { backHref } = api;
-
   const active = useRef(false);
   useEffect(() => {
     active.current = true;
@@ -34,62 +33,97 @@ export const useExistingReminder = (target: ReminderTarget) => {
 
   const reminderQuery = useQuery({
     queryKey: api.reminderQueryKey,
-    queryFn: api.getReminder,
+    queryFn: ({ signal }) => api.getReminder(signal),
+    gcTime: api.viewer === 'host' ? 0 : undefined,
     retry: false,
     retryOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  const rsvpsQuery = useQuery({ queryKey: api.rsvpsQueryKey, queryFn: api.getRsvps });
+  const rsvpsQuery = useQuery({
+    // 라이트 호스트는 코드를 키에 넣지 않고 화면별로 분리해 다른 코드의 캐시를 쓰지 않습니다.
+    queryKey: api.viewer === 'host' ? [...api.rsvpsQueryKey, hostScope] : api.rsvpsQueryKey,
+    queryFn: api.getRsvps,
+    gcTime: api.viewer === 'host' ? 0 : undefined,
+    retry: false,
+    retryOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
 
-  // 참석현황을 다시 불러와도 소용없는 실패면 4-2와 같이 안내 후 이동합니다. (라이트 호스트는 저장된 코드 삭제)
-  useRsvpsRedirect(rsvpsQuery.error, api.viewer, api.viewer === 'host' ? clearHostCode : undefined);
-
-  // 수정할 수 없게 되면(행사 시작, 409) 4-2로 돌아가 바뀐 상태를 다시 그립니다.
-  const leave = () => {
+  const refreshAndLeave = useCallback(() => {
+    // router.refresh만으로 TanStack Query 캐시가 갱신되지는 않습니다.
+    void queryClient.invalidateQueries({ queryKey: api.rsvpsQueryKey, refetchType: 'none' });
     router.replace(backHref);
-    router.refresh();
-  };
-  useLeaveWhenEventStarts(rsvpsQuery.data?.eventAt, backHref);
-  useEffect(() => {
-    if (!hasReminderConflict(reminderQuery.error)) return;
-    router.replace(backHref);
-    router.refresh();
-  }, [reminderQuery.error, backHref, router]);
+  }, [queryClient, api.rsvpsQueryKey, backHref, router]);
 
   const mutation = useMutation({
     mutationKey: [...api.reminderQueryKey, 'save'],
     mutationFn: api.saveReminder,
     retry: false,
-    onSuccess: (reminder) => {
-      queryClient.setQueryData(api.reminderQueryKey, reminder);
-      // 4-2의 reminderStatus가 바뀌므로 참석현황을 다시 불러오게 합니다.
-      void queryClient.invalidateQueries({ queryKey: api.rsvpsQueryKey });
-      if (active.current) leave();
+    onMutate: () => ({
+      query: queryClient.getQueryCache().find({ queryKey: api.reminderQueryKey, exact: true }),
+    }),
+    onSuccess: async (reminder, _variables, context) => {
+      await queryClient.cancelQueries({ queryKey: api.reminderQueryKey, exact: true });
+      // 로그아웃 등으로 삭제한 캐시를 늦은 저장 응답으로 복구하지 않습니다.
+      if (
+        context?.query &&
+        queryClient.getQueryCache().find({ queryKey: api.reminderQueryKey, exact: true }) ===
+          context.query
+      )
+        queryClient.setQueryData(api.reminderQueryKey, reminder);
+      if (active.current) refreshAndLeave();
+      else void queryClient.invalidateQueries({ queryKey: api.rsvpsQueryKey });
     },
     onError: (error) => {
-      if (!hasReminderConflict(error)) return;
+      // 브라우저 뒤로 가기로 이미 이탈했어도 현재 참석현황의 버튼을 갱신합니다.
+      if (active.current || !hasReminderConflict(error)) return;
       void queryClient.invalidateQueries({ queryKey: api.reminderQueryKey, refetchType: 'none' });
       void queryClient.invalidateQueries({ queryKey: api.rsvpsQueryKey });
-      if (active.current) leave();
     },
   });
+  const errors = [reminderQuery.error, rsvpsQuery.error, mutation.error];
+  const redirectError = errors.find((error) => getRsvpsRedirect(error, api.viewer));
+  useRsvpsRedirect(redirectError, api.viewer, api.viewer === 'host' ? clearHostCode : undefined);
+  const conflict = errors.find(hasReminderConflict);
+  const hasSessionError = errors.some(isSessionError);
+  useLeaveWhenEventStarts(
+    redirectError || hasSessionError ? undefined : rsvpsQuery.data?.eventAt,
+    refreshAndLeave,
+  );
+  useEffect(() => {
+    // 코드 만료·권한 오류의 이동을 리마인드 충돌 이동으로 덮어쓰지 않습니다.
+    if (!conflict || redirectError || hasSessionError) return;
+    void queryClient.invalidateQueries({ queryKey: api.reminderQueryKey, refetchType: 'none' });
+    refreshAndLeave();
+  }, [
+    conflict,
+    redirectError,
+    hasSessionError,
+    queryClient,
+    api.reminderQueryKey,
+    refreshAndLeave,
+  ]);
 
+  const isBlocked = Boolean(redirectError || conflict) || hasSessionError;
   const isLoadError =
-    reminderQuery.isError ||
-    (rsvpsQuery.isError && hasRetryableRsvpsError(rsvpsQuery.error, api.viewer));
-
-  // 실패한 요청만 다시 보냅니다. (라이트 호스트 참석현황은 실패가 관리 코드 시도 횟수에 들어갑니다)
+    !isBlocked &&
+    [reminderQuery.error, rsvpsQuery.error].some(
+      (error) => error && !hasReminderConflict(error) && hasRetryableRsvpsError(error, api.viewer),
+    );
+  // 실패한 요청만 수동으로 다시 조회합니다. 관리 코드 요청은 자동 재시도하지 않습니다.
   const retry = () => {
-    if (reminderQuery.isError) void reminderQuery.refetch();
-    if (rsvpsQuery.isError) void rsvpsQuery.refetch();
+    if (isBlocked) return;
+    if (reminderQuery.isError && !reminderQuery.isFetching) void reminderQuery.refetch();
+    if (rsvpsQuery.isError && !rsvpsQuery.isFetching) void rsvpsQuery.refetch();
   };
-
   return {
     eventAt: rsvpsQuery.data?.eventAt,
     reminder: reminderQuery.data,
     isFetching: reminderQuery.isFetching || rsvpsQuery.isFetching,
     isLoadError,
+    isBlocked,
     retry,
     handleBack: () => router.replace(backHref),
     handleSave: mutation.mutateAsync,
