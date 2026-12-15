@@ -20,6 +20,12 @@ export type { UploadedEventPhoto } from './api/eventPhoto';
 export { uploadEventPhoto } from './api/eventPhoto';
 export { getInvitation, invitationQueryKey } from './api/invitation';
 export {
+  getMyEvents,
+  myEventsInfiniteQueryOptions,
+  myEventsQueryKey,
+  myEventsQueryOptions,
+} from './api/myEvents';
+export {
   eventReminderQueryOptions,
   getEventReminder,
   getHostReminder,
