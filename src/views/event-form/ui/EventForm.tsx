@@ -27,8 +27,10 @@ interface EventFormProps {
   values: EventFormValues;
   originalValues?: EventFormValues;
   eventType: EventType | null;
+  // 입력칸 잠금입니다.
   disabled?: boolean;
-  submitDisabled?: boolean;
+  // 저장·업로드 중 여부 등 화면 훅이 계산한 제출 가능 여부입니다. 입력값 검증은 폼이 합칩니다.
+  canSubmit: boolean;
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -41,7 +43,7 @@ export const EventForm = ({
   originalValues,
   eventType,
   disabled = false,
-  submitDisabled = false,
+  canSubmit,
   photoAction,
   onChange,
   onSubmit,
@@ -57,8 +59,7 @@ export const EventForm = ({
     now ?? new Date(0),
     mode === 'edit' ? originalValues : undefined,
   );
-  const canSubmit =
-    !disabled && !submitDisabled && Boolean(now) && !Object.values(errors).some(Boolean);
+  const submittable = canSubmit && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
@@ -100,7 +101,7 @@ export const EventForm = ({
             <form
               id={formId}
               noValidate
-              aria-busy={disabled || submitDisabled}
+              aria-busy={!canSubmit}
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
                 FIELD_FOOTER_SCROLL_MARGIN,
@@ -126,7 +127,7 @@ export const EventForm = ({
                   );
                   return;
                 }
-                if (!disabled && !submitDisabled) onSubmit();
+                if (canSubmit) onSubmit();
               }}
             >
               <EventFormField
@@ -252,7 +253,7 @@ export const EventForm = ({
           <FooterButton
             type='submit'
             form={formId}
-            disabled={!canSubmit}
+            disabled={!submittable}
             className='disabled:opacity-100'
           >
             다음

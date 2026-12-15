@@ -5,34 +5,26 @@ import { useId, useRef } from 'react';
 import { CameraIcon, PlusIcon, SmallXIcon } from '@/shared/assets';
 import { ActionMenu, IconButton } from '@/shared/ui';
 
-import { useEventPhoto } from '../model/useEventPhoto';
+import type { EventPhoto } from '../model/useEventPhoto';
 
 interface EventPhotoActionProps {
-  hasPhoto: boolean;
-  onSelect: (file: File) => Promise<boolean>;
+  photo: EventPhoto;
   disabled: boolean;
-  uploading?: boolean;
-  failed?: boolean;
-  onRemove: () => void;
 }
 
-export const EventPhotoAction = ({
-  hasPhoto,
-  disabled,
-  uploading = false,
-  failed = false,
-  onSelect,
-  onRemove,
-}: EventPhotoActionProps) => {
+// 사진 상태와 동작은 useEventPhoto가 맡고, 이 컴포넌트는 버튼·메뉴만 그립니다.
+export const EventPhotoAction = ({ photo, disabled }: EventPhotoActionProps) => {
   const {
     inputRef,
+    hasPhoto,
+    status,
     menuOpen,
     closeMenu,
     openPicker,
     handlePhotoClick,
     handleSelect,
     handleRemove,
-  } = useEventPhoto(hasPhoto, onSelect, onRemove);
+  } = photo;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
@@ -46,7 +38,7 @@ export const EventPhotoAction = ({
         aria-label='대표 사진 선택'
         disabled={disabled}
         onChange={(event) => {
-          void handleSelect(event.currentTarget.files?.[0]);
+          handleSelect(event.currentTarget.files?.[0]);
           event.currentTarget.value = '';
         }}
       />
@@ -57,10 +49,9 @@ export const EventPhotoAction = ({
           aria-haspopup={hasPhoto ? 'menu' : undefined}
           aria-expanded={hasPhoto ? menuOpen : undefined}
           aria-controls={menuOpen ? menuId : undefined}
-          aria-busy={uploading}
-          aria-invalid={failed || undefined}
-          className={failed ? 'text-text-error' : undefined}
-          data-state={failed ? 'error' : undefined}
+          aria-busy={status === 'uploading'}
+          aria-invalid={status === 'error' || undefined}
+          className={status === 'error' ? 'text-text-error' : undefined}
           selected={hasPhoto}
           disabled={disabled}
           onClick={handlePhotoClick}
