@@ -11,6 +11,7 @@ interface PastEventViewProps {
   event: EventDetail;
 }
 
+// 1-3 지난 이벤트의 추억 (완료된 이벤트 상세, API-09 status DONE)
 export const PastEventView = ({ event }: PastEventViewProps) => {
   const router = useRouter();
   const eventTypeMeta = EVENT_TYPE_META[event.eventType];

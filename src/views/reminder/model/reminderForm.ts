@@ -1,4 +1,5 @@
 import type { EventReminder } from '@/entities/event';
+import { isApiError } from '@/shared/api/apiError';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -16,6 +17,15 @@ export const REMINDER_MESSAGES = {
   required: '발송 일시와 보낼 문구를 모두 입력해 주세요.',
   time: '현재 시각 이후, 행사 시작 전으로만 설정할 수 있어요.',
 } as const;
+
+export type ReminderField = keyof EventReminder;
+const REMINDER_FIELDS: readonly ReminderField[] = ['reminderAt', 'title', 'message'];
+
+// 서버 VALIDATION_FAILED의 errors[].field 중 리마인드 입력칸만 고릅니다. 같은 필드가 여러 번 와도 한 번만 담깁니다.
+export const getInvalidReminderFields = (error: unknown): ReminderField[] =>
+  isApiError(error) && error.code === 'VALIDATION_FAILED'
+    ? REMINDER_FIELDS.filter((field) => error.errors.some((item) => item.field === field))
+    : [];
 
 export interface ReminderFormValues {
   days: number | null;
@@ -57,12 +67,12 @@ export const getReminderSubmission = (
   eventAt: string,
   now: number,
 ):
-  | { reminder: EventReminder; error?: never }
+  | { reminder: EventReminder; daysBefore: (typeof REMINDER_DAYS)[number]; error?: never }
   | { reminder?: never; error: keyof typeof REMINDER_MESSAGES } => {
   const { days, meridiem, hour, minute, title, message } = values;
+  const daysBefore = REMINDER_DAYS.find((day) => day === days);
+  if (daysBefore === undefined) return { error: 'required' };
   const hasDateTime =
-    days !== null &&
-    REMINDER_DAYS.some((day) => day === days) &&
     (meridiem === 'AM' || meridiem === 'PM') &&
     hour !== null &&
     REMINDER_HOURS.some((option) => option.value === hour) &&
@@ -74,9 +84,9 @@ export const getReminderSubmission = (
     message.length <= REMINDER_LIMITS.message;
   if (!hasDateTime || !hasMessage) return { error: 'required' };
   const hours = (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0);
-  const timestamp = getReminderDay(eventAt, days) + hours * HOUR + Number(minute) * MINUTE;
+  const timestamp = getReminderDay(eventAt, daysBefore) + hours * HOUR + Number(minute) * MINUTE;
   if (!Number.isFinite(timestamp) || timestamp <= now || timestamp >= Date.parse(eventAt))
     return { error: 'time' };
   const date = new Date(timestamp + KST_OFFSET).toISOString().slice(0, 19);
-  return { reminder: { reminderAt: `${date}+09:00`, title, message } };
+  return { reminder: { reminderAt: `${date}+09:00`, title, message }, daysBefore };
 };

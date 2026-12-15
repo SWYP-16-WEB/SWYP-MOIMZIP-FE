@@ -14,6 +14,15 @@ export interface ProfileFormValues {
 
 export type ProfileFormField = keyof ProfileFormValues;
 
+const PROFILE_FIELD_ERROR_MESSAGES = {
+  nickname: `이름은 ${NICKNAME_MAX_LENGTH}자 이내로 입력해주세요.`,
+  email: '이메일 형식을 확인해주세요.',
+  settlementInfo: `정산정보는 ${SETTLEMENT_INFO_MAX_LENGTH}자 이내로 입력해주세요.`,
+} as const satisfies Record<ProfileFormField, string>;
+
+const isProfileFormField = (field: string): field is ProfileFormField =>
+  Object.hasOwn(PROFILE_FIELD_ERROR_MESSAGES, field);
+
 export const getProfileFormValues = (user: User): ProfileFormValues => ({
   nickname: user.nickname,
   email: user.email ?? '',
@@ -34,18 +43,24 @@ export const getProfileFormError = (
 
   if (!nickname) return { field: 'nickname', message: '이름을 입력해주세요.' };
   if (nickname.length > NICKNAME_MAX_LENGTH) {
-    return { field: 'nickname', message: `이름은 ${NICKNAME_MAX_LENGTH}자 이내로 입력해주세요.` };
+    return { field: 'nickname', message: PROFILE_FIELD_ERROR_MESSAGES.nickname };
   }
   if (email && (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email))) {
-    return { field: 'email', message: '이메일 형식을 확인해주세요.' };
+    return { field: 'email', message: PROFILE_FIELD_ERROR_MESSAGES.email };
   }
   if (settlementInfo.length > SETTLEMENT_INFO_MAX_LENGTH) {
-    return {
-      field: 'settlementInfo',
-      message: `정산정보는 ${SETTLEMENT_INFO_MAX_LENGTH}자 이내로 입력해주세요.`,
-    };
+    return { field: 'settlementInfo', message: PROFILE_FIELD_ERROR_MESSAGES.settlementInfo };
   }
   return null;
+};
+
+// 서버 VALIDATION_FAILED(API-20)의 errors[].field 중 첫 입력칸을 화면 검사와 같은 문구로 안내합니다.
+// 이름이 비어 있으면 [완료]를 누를 수 없으므로, 서버가 이름을 거부하는 경우는 길이 초과로 봅니다.
+export const getServerProfileFormError = (
+  errors: { field: string }[],
+): { field: ProfileFormField; message: string } | null => {
+  const field = errors.map((error) => error.field).find(isProfileFormField);
+  return field ? { field, message: PROFILE_FIELD_ERROR_MESSAGES[field] } : null;
 };
 
 // 저장했을 때 실제로 바뀌는 값이 있는지 봅니다. 앞뒤 공백만 바꾼 것은 바뀐 것으로 보지 않습니다.

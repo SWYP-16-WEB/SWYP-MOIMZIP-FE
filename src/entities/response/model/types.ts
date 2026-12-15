@@ -6,7 +6,7 @@ export type Attendance = 'ATTENDING' | 'DECLINED';
 export type ReminderStatus = 'NONE' | 'PENDING' | 'SENT';
 
 export interface Rsvp {
-  // 응답 ID. 명세에 추가 요청 중이라 타입은 회신 후 확정합니다. (2026-12-09 BE 문의)
+  // 응답 ID (int64). 명단 key로 씁니다. (2026-12-15 BE OpenAPI 반영 확인)
   rsvpId: number;
   name: string;
   // 게스트가 넣지 않았으면 null

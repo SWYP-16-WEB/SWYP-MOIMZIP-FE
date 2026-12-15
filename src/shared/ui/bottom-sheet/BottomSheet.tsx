@@ -38,6 +38,8 @@ interface BottomSheetProps extends BottomSheetElementProps {
   dismissible?: boolean;
   size?: BottomSheetSize;
   contentClassName?: string;
+  handleClassName?: string;
+  footerClassName?: string;
 }
 
 export const BottomSheet = ({
@@ -52,6 +54,8 @@ export const BottomSheet = ({
   size = 'content',
   className,
   contentClassName,
+  handleClassName,
+  footerClassName,
   ...props
 }: BottomSheetProps) => {
   const dialogRef = useBottomSheet(open, onClose, initialFocusRef, dismissible);
@@ -98,12 +102,19 @@ export const BottomSheet = ({
         <ButtonBase
           aria-label='바텀시트 닫기'
           {...dragHandlers}
-          className='w-full shrink-0 cursor-grab touch-none items-start pt-[1.2rem] pb-[1.3rem] select-none focus-visible:outline-offset-[-0.3rem] active:cursor-grabbing'
+          className={cn(
+            'w-full shrink-0 cursor-grab touch-none items-start pt-[1.2rem] pb-[1.3rem] select-none focus-visible:outline-offset-[-0.3rem] active:cursor-grabbing',
+            handleClassName,
+          )}
         >
           {handle}
         </ButtonBase>
       ) : (
-        <div className='flex shrink-0 justify-center pt-[1.2rem] pb-[1.3rem]'>{handle}</div>
+        <div
+          className={cn('flex shrink-0 justify-center pt-[1.2rem] pb-[1.3rem]', handleClassName)}
+        >
+          {handle}
+        </div>
       )}
       <div
         className={cn(
@@ -115,7 +126,12 @@ export const BottomSheet = ({
         {children}
       </div>
       {footer && (
-        <div className='shrink-0 px-[2rem] pt-[2rem] pb-[max(3.5rem,env(safe-area-inset-bottom))]'>
+        <div
+          className={cn(
+            'shrink-0 px-[2rem] pt-[2rem] pb-[max(3.5rem,env(safe-area-inset-bottom))]',
+            footerClassName,
+          )}
+        >
           {footer}
         </div>
       )}

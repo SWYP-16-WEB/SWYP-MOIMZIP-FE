@@ -20,13 +20,19 @@ import { type EventFormValues, getEventFormErrors, getToday } from '../model/eve
 import { useEventFormClock } from '../model/useEventFormClock';
 import { EventDateField } from './EventDateField';
 import { EventFormField } from './EventFormField';
+import { FIELD_FOOTER_SCROLL_MARGIN } from './footerScrollMargin';
 
 interface EventFormProps {
   mode: 'create' | 'edit';
   values: EventFormValues;
   originalValues?: EventFormValues;
   eventType: EventType | null;
+  // 입력칸 잠금입니다.
   disabled?: boolean;
+  // 저장·업로드 중 여부 등 화면 훅이 계산한 제출 가능 여부입니다. 입력값 검증은 폼이 합칩니다.
+  canSubmit: boolean;
+  // 서버가 거부한 입력칸(수정 API-05의 VALIDATION_FAILED). 화면 검사 결과와 함께 표시합니다.
+  invalidFields?: (keyof EventFormValues)[];
   photoAction: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
@@ -39,6 +45,8 @@ export const EventForm = ({
   originalValues,
   eventType,
   disabled = false,
+  canSubmit,
+  invalidFields = [],
   photoAction,
   onChange,
   onSubmit,
@@ -54,20 +62,22 @@ export const EventForm = ({
     now ?? new Date(0),
     mode === 'edit' ? originalValues : undefined,
   );
-  const canSubmit = !disabled && Boolean(now) && !Object.values(errors).some(Boolean);
+  const submittable = canSubmit && Boolean(now) && !Object.values(errors).some(Boolean);
   const eventTypeMeta = EVENT_TYPE_META[eventType ?? 'CUSTOM'];
   const fieldId = (field: keyof EventFormValues) => `${formId}-${field}`;
   const fieldError = (field: keyof EventFormValues) =>
     touched[field] || ((field === 'date' || field === 'rsvpDeadline') && values[field])
       ? errors[field]
       : undefined;
+  const isInvalid = (field: keyof EventFormValues) =>
+    invalidFields.includes(field) || Boolean(fieldError(field));
   // 수정 모드에는 명세에 없는 인라인 문구를 새로 노출하지 않습니다.
   const fieldMessage = (field: keyof EventFormValues) =>
     mode === 'create' ? fieldError(field) : undefined;
   const inputProps = (field: keyof EventFormValues) => ({
     id: fieldId(field),
     disabled,
-    invalid: Boolean(fieldError(field)),
+    invalid: isInvalid(field),
     'aria-describedby': fieldMessage(field) ? `${fieldId(field)}-error` : undefined,
     onBlur: () => setTouched((current) => ({ ...current, [field]: true })),
   });
@@ -90,17 +100,25 @@ export const EventForm = ({
                 className='size-full object-contain'
               />
             }
-            scrollable
-            className='flex-1 basis-0'
+            growable
+            className='flex-1'
           >
             <form
               id={formId}
               noValidate
-              aria-busy={disabled}
+              aria-busy={!canSubmit}
               className={cn(
                 'flex shrink-0 flex-col gap-0 px-[7.949cqw] pt-[5.897cqw]',
-                calendar && 'pb-[30rem]',
+                FIELD_FOOTER_SCROLL_MARGIN,
+                // 마지막 입력칸은 봉투 앞면 위에 남기고, 캘린더는 별도 시트에서 표시합니다.
+                'pb-[26.923cqw]',
               )}
+              // 브라우저는 포커스한 입력칸이 화면 안에 있으면 스크롤하지 않아, 고정 버튼 뒤에 있는 입력칸이 그대로 가려집니다.
+              // scroll-margin을 반영하는 scrollIntoView로 버튼 위까지 올립니다. (이미 버튼 위에 있으면 움직이지 않습니다)
+              onFocus={(event) => {
+                if (event.target instanceof HTMLInputElement)
+                  event.target.scrollIntoView({ block: 'nearest' });
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 const currentErrors = getEventFormErrors(
@@ -114,7 +132,7 @@ export const EventForm = ({
                   );
                   return;
                 }
-                if (!disabled) onSubmit();
+                if (canSubmit) onSubmit();
               }}
             >
               <EventFormField
@@ -143,7 +161,7 @@ export const EventForm = ({
                 minDate={today}
                 disabled={disabled || !now}
                 open={calendar === 'date'}
-                invalid={Boolean(fieldError('date'))}
+                invalid={isInvalid('date')}
                 error={fieldMessage('date')}
                 onToggle={() => setCalendar(calendar === 'date' ? null : 'date')}
                 onChange={(date) => {
@@ -225,7 +243,7 @@ export const EventForm = ({
                 maxDate={values.date ?? undefined}
                 disabled={disabled || !now || Boolean(errors.date)}
                 open={calendar === 'rsvpDeadline'}
-                invalid={Boolean(fieldError('rsvpDeadline'))}
+                invalid={isInvalid('rsvpDeadline')}
                 error={fieldMessage('rsvpDeadline')}
                 onToggle={() => setCalendar(calendar === 'rsvpDeadline' ? null : 'rsvpDeadline')}
                 onChange={(rsvpDeadline) => {
@@ -236,11 +254,11 @@ export const EventForm = ({
             </form>
           </Envelope>
         </section>
-        <Footer className='relative z-40'>
+        <Footer fixed>
           <FooterButton
             type='submit'
             form={formId}
-            disabled={!canSubmit}
+            disabled={!submittable}
             className='disabled:opacity-100'
           >
             다음

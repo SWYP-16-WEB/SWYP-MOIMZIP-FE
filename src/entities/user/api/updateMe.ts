@@ -1,6 +1,9 @@
+import { axiosInstance } from '@/shared/api/axiosInstance';
+
 import type { UpdateMeRequest, User } from '../model/types';
 
-// API-20 내 정보 수정 (PUT /api/v1/users/me). 바뀐 내 정보를 반환합니다.
-// 서버 API가 아직 없어 보낸 값을 그대로 돌려줍니다. (내 정보 조회 API-12와 함께 연동)
-// 연동 시 이 함수 내부만 axiosInstance 요청으로 바꿉니다. CSRF 헤더는 인터셉터가 붙입니다.
-export const updateMe = async (request: UpdateMeRequest): Promise<User> => ({ ...request });
+// API-20 내 정보 수정 (PUT /api/v1/users/me). 바뀐 내 정보(API-12와 같은 모양)를 반환합니다. CSRF 헤더는 인터셉터가 붙입니다.
+export const updateMe = async (request: UpdateMeRequest): Promise<User> => {
+  const { data } = await axiosInstance.put<User>('/v1/users/me', request);
+  return data;
+};

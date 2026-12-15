@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { type ChecklistItemRequest, MAX_CHECKLIST_ITEMS } from '@/entities/event';
+import { type GaEventParams, trackEvent } from '@/shared/analytics';
 import { useToast } from '@/shared/ui';
 
 import { CHECKLIST_ENDED_MESSAGE } from './checklistErrors';
@@ -24,12 +25,14 @@ export interface ChecklistItemActions {
 interface UseChecklistItemEditorOptions extends ChecklistItemActions {
   items: ChecklistEditorItem[];
   readOnly: boolean;
+  entryPoint: GaEventParams['interact_checklist']['entry_point'];
 }
 type EditingTarget = { mode: 'create' } | { mode: 'edit'; key: string };
 
 export const useChecklistItemEditor = ({
   items,
   readOnly,
+  entryPoint,
   onCreateItem,
   onUpdateItem,
   onDeleteItem,
@@ -38,6 +41,7 @@ export const useChecklistItemEditor = ({
   const [values, setValues] = useState(createChecklistItemForm);
   const [invalidField, setInvalidField] = useState<ChecklistItemFormField | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [hasSubmitError, setHasSubmitError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const pending = useRef(false);
   const active = useRef(false);
@@ -57,6 +61,7 @@ export const useChecklistItemEditor = ({
   }, [invalidField, isPending]);
 
   const handleAdd = () => {
+    if (pending.current) return;
     if (readOnly) {
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
@@ -64,9 +69,11 @@ export const useChecklistItemEditor = ({
     if (items.length >= MAX_CHECKLIST_ITEMS) return;
     setValues(createChecklistItemForm());
     setInvalidField(null);
+    setHasSubmitError(false);
     setTarget({ mode: 'create' });
   };
   const handleEdit = (key: string) => {
+    if (pending.current) return;
     if (readOnly) {
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
@@ -78,6 +85,7 @@ export const useChecklistItemEditor = ({
     }
     setValues(createChecklistItemForm(item));
     setInvalidField(null);
+    setHasSubmitError(false);
     setTarget({ mode: 'edit', key });
   };
   const handleClose = () => {
@@ -87,6 +95,7 @@ export const useChecklistItemEditor = ({
     if (pending.current || readOnly) return;
     setValues((previous) => ({ ...previous, ...patch }));
     setInvalidField(null);
+    setHasSubmitError(false);
   };
   const showInputError = (error: {
     field: ChecklistItemFormField | null;
@@ -95,15 +104,26 @@ export const useChecklistItemEditor = ({
     setInvalidField(error.field);
     if (error.message) showToast(error.message);
   };
-  const runAction = async (action: () => boolean | Promise<boolean>) => {
+  const runAction = async (
+    action: () => boolean | Promise<boolean>,
+    actionType: 'add_item' | 'edit_item' | 'delete_item',
+  ) => {
     if (pending.current || readOnly) return;
     pending.current = true;
     setIsPending(true);
+    setHasSubmitError(false);
     try {
       const saved = await action();
-      if (active.current && saved) setTarget(null);
+      // 생성 중에는 draft, 생성 후에는 저장 요청이 성공한 경우만 집계합니다.
+      if (saved)
+        trackEvent('interact_checklist', { action_type: actionType, entry_point: entryPoint });
+      if (active.current) {
+        setHasSubmitError(!saved);
+        if (saved) setTarget(null);
+      }
     } catch (error) {
       if (active.current) {
+        setHasSubmitError(true);
         const inputError = getChecklistItemSubmitError(error);
         if (inputError) showInputError(inputError);
       }
@@ -121,21 +141,25 @@ export const useChecklistItemEditor = ({
       return;
     }
     const fields = getChecklistItemRequest(values);
-    void runAction(() =>
-      target.mode === 'create' ? onCreateItem(fields) : onUpdateItem(target.key, fields),
+    void runAction(
+      () => (target.mode === 'create' ? onCreateItem(fields) : onUpdateItem(target.key, fields)),
+      target.mode === 'create' ? 'add_item' : 'edit_item',
     );
   };
   const handleDelete = () => {
-    if (target?.mode === 'edit') void runAction(() => onDeleteItem(target.key));
+    if (target?.mode === 'edit') void runAction(() => onDeleteItem(target.key), 'delete_item');
   };
 
   return {
     formRef,
     target:
-      target?.mode === 'edit' && !items.some((item) => item.key === target.key) ? null : target,
+      target?.mode === 'edit' && !isPending && !items.some((item) => item.key === target.key)
+        ? null
+        : target,
     values,
     invalidField,
     isPending,
+    hasSubmitError,
     handleAdd,
     handleEdit,
     handleClose,

@@ -51,14 +51,15 @@ PR(`develop`, `main` 대상)마다 `pnpm format:check` → `pnpm lint` → `pnpm
 
 ## 스크립트
 
-| 스크립트            | 설명                                     |
-| ------------------- | ---------------------------------------- |
-| `pnpm lint`         | ESLint 검사                              |
-| `pnpm lint:fix`     | ESLint 자동 수정                         |
-| `pnpm format`       | Prettier로 전체 파일 포맷                |
-| `pnpm format:check` | 포맷 위반 여부만 검사 (CI용)             |
-| `pnpm build:icons`  | SVG → React 아이콘 컴포넌트 생성         |
-| `pnpm barrels`      | `shared/ui`, `shared/layout` barrel 생성 |
+| 스크립트            | 설명                                      |
+| ------------------- | ----------------------------------------- |
+| `pnpm lint`         | ESLint 검사                               |
+| `pnpm lint:fix`     | ESLint 자동 수정                          |
+| `pnpm format`       | Prettier로 전체 파일 포맷                 |
+| `pnpm format:check` | 포맷 위반 여부만 검사 (CI용)              |
+| `pnpm build:icons`  | SVG → React 아이콘 컴포넌트 생성          |
+| `pnpm barrels`      | `shared/ui`, `shared/layout` barrel 생성  |
+| `pnpm generate:api` | 백엔드 OpenAPI 문서 → 요청·응답 타입 생성 |
 
 ## 아이콘 (SVGR)
 
@@ -80,6 +81,12 @@ import { HomeIcon } from '@/shared/assets';
 
 <HomeIcon className='text-primary' width={20} height={20} />;
 ```
+
+## API 타입 생성 (swagger-typescript-api)
+
+- `pnpm generate:api`는 `.env.local`의 `BACKEND_URL`로 `${BACKEND_URL}/v3/api-docs`를 읽어 `src/shared/api/generated/apiTypes.ts`를 만듭니다. 다른 문서를 쓰려면 `API_DOCS_URL=<주소> pnpm generate:api`로 넘깁니다.
+- 타입만 생성하고 요청 클라이언트는 만들지 않습니다. 본문이 없는 응답(204)은 `void`로 바꿉니다.
+- 빌드 때 자동 실행하지 않습니다. 백엔드 API가 바뀌었을 때 직접 실행하고, 생성 파일을 함께 커밋합니다. 사용 기준은 [서버 연동 가이드](../architecture/server-integration.md#tanstack-query-공통-처리)를 따릅니다.
 
 ## Barrel Export
 

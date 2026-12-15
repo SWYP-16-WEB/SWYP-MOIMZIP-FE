@@ -1,12 +1,15 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useSetAtom } from 'jotai';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useTransition } from 'react';
 
 import { getHomePath, meQueryKey, useAuth } from '@/entities/user';
 import {
+  clearCreateEventAttempt,
   clearCreateEventResult,
+  pendingCreateEventResultAtom,
   useCreateEventDraft,
   useCreateEventResult,
 } from '@/features/create-event';
@@ -22,7 +25,8 @@ export const useCreateShare = () => {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { status } = useAuth();
-  const { draft, isRestored } = useCreateEventDraft();
+  const { draft, isRestored, clearDraft } = useCreateEventDraft();
+  const setPendingResult = useSetAtom(pendingCreateEventResultAtom);
   const { showToast } = useToast();
   const [isNavigating, startTransition] = useTransition();
   const handleClearError = useCallback(() => {
@@ -37,6 +41,7 @@ export const useCreateShare = () => {
     enabled: !isPreview,
     clearOnUnmount: true,
     onClearError: handleClearError,
+    onCleared: clearDraft,
   });
   const result = isPreview ? getMockCreateShareResult(status === 'member') : savedResult;
   const invitation = isPreview
@@ -49,6 +54,9 @@ export const useCreateShare = () => {
   const { isPending, handleCopyLink, handleCopyHostCode, handleShare } = useShareInvitation({
     url,
     title: invitation?.title ?? '모임 초대장',
+    photoUrl: invitation?.photoUrl,
+    screenName: '4-1',
+    userType: status === 'member' ? 'member' : status === 'guest' ? 'light' : undefined,
     hostCode: result?.hostCode,
   });
   const disabled = isNavigating || isPending;
@@ -59,6 +67,14 @@ export const useCreateShare = () => {
     if (!isPreview && !clearCreateEventResult(result)) {
       showToast('완성 정보를 정리하지 못했어요. 다시 시도해주세요.');
       return;
+    }
+    if (!isPreview) {
+      if (!clearDraft()) {
+        showToast('완성 정보를 정리하지 못했어요. 다시 시도해주세요.');
+        return;
+      }
+      clearCreateEventAttempt();
+      setPendingResult(null);
     }
     startTransition(() => router.replace(getHomePath(status)));
   };

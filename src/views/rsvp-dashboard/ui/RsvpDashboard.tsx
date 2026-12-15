@@ -11,7 +11,7 @@ import {
   RsvpCard,
   RsvpCountCard,
 } from '@/entities/response';
-import { Footer, FooterButton, PageIntro } from '@/shared/ui';
+import { Footer, FooterButton, PageIntro, ResultMessage } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
 import { RsvpDashboardHeader } from './RsvpDashboardHeader';
@@ -28,6 +28,27 @@ export const RsvpDashboardLoading = () => (
       <p role='status' className='sr-only'>
         참석 현황을 불러오는 중이에요.
       </p>
+    </main>
+  </>
+);
+
+interface RsvpDashboardErrorProps {
+  message: string;
+  isRetrying: boolean;
+  onRetry: () => void;
+}
+
+// 다시 불러와 볼 수 있는 실패(네트워크 오류·5xx·429 등). 이동이 필요한 에러는 각 view가 처리합니다.
+export const RsvpDashboardError = ({ message, isRetrying, onRetry }: RsvpDashboardErrorProps) => (
+  <>
+    <RsvpDashboardHeader />
+    <main className='flex flex-1 flex-col' aria-busy={isRetrying}>
+      <ResultMessage role='alert' title={message} />
+      <Footer>
+        <FooterButton disabled={isRetrying} onClick={onRetry}>
+          다시 불러오기
+        </FooterButton>
+      </Footer>
     </main>
   </>
 );
