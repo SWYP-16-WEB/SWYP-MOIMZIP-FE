@@ -1,10 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { ApiError } from '@/shared/api/apiError';
 import { axiosInstance } from '@/shared/api/axiosInstance';
 
-import { type EventDetail, hasEventEnded, type UpdateEventRequest } from '../model/eventDetail';
-import { getMockEventPhotoUrl } from './eventPhoto';
+import type { EventDetail, UpdateEventRequest } from '../model/eventDetail';
 
 export const eventDetailQueryKey = (eventId: string) => ['events', eventId, 'detail'] as const;
 
@@ -22,43 +20,15 @@ export const eventDetailQueryOptions = (eventId: string) =>
     queryFn: () => getEventDetail(eventId),
   });
 
-// 아래는 API-05 초대장 수정 연동 전 목업입니다. 수정 전 값은 실제 상세(API-09)에서 읽고, 수정 결과는 새로고침하면 사라집니다.
-const updatedEvents = new Map<string, EventDetail>();
-const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 350));
-const fail = (code: string | null): never => {
-  throw new ApiError({ code, status: null, message: code ?? 'Mock request failed', errors: [] });
-};
-// 개발용 분기: ?edit=save-error
-const isSaveErrorScenario = () =>
-  process.env.NODE_ENV === 'development' &&
-  typeof window !== 'undefined' &&
-  new URLSearchParams(window.location.search).get('edit') === 'save-error';
-
+// API-05 초대장 수정 (PUT /api/v1/events/{eventId}). 선택값도 항상 함께 보내며, null은 삭제입니다.
+// 응답은 상세(API-09)와 같은 모양이라 상세 캐시에 그대로 넣습니다. CSRF 헤더는 공용 인터셉터가 붙입니다.
 export const updateEvent = async (
   eventId: string,
-  request: UpdateEventRequest,
+  { title, eventAt, place, rsvpDeadline, settlementInfo, fee, photoKey }: UpdateEventRequest,
 ): Promise<EventDetail> => {
-  await wait();
-  if (isSaveErrorScenario()) return fail(null);
-  const current = updatedEvents.get(eventId) ?? (await getEventDetail(eventId));
-  if (hasEventEnded(current.eventAt)) return fail('EVENT_ENDED');
-  const changed = Date.parse(current.eventAt) !== Date.parse(request.eventAt);
-  if (changed && Date.parse(request.eventAt) <= Date.now()) return fail('VALIDATION_FAILED');
-  const photoUrl =
-    request.photoKey === current.photoKey
-      ? current.photoUrl
-      : getMockEventPhotoUrl(request.photoKey);
-  const updated: EventDetail = {
-    ...current,
-    ...request,
-    photoUrl,
-    edited: true,
-    attendingCount: null,
-    rsvpDeadline:
-      changed && request.rsvpDeadline && request.rsvpDeadline > request.eventAt.slice(0, 10)
-        ? null
-        : request.rsvpDeadline,
-  };
-  updatedEvents.set(eventId, updated);
-  return { ...updated };
+  const { data } = await axiosInstance.put<EventDetail>(
+    `/v1/events/${encodeURIComponent(eventId)}`,
+    { title, eventAt, place, rsvpDeadline, settlementInfo, fee, photoKey },
+  );
+  return data;
 };
