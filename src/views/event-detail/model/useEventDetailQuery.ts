@@ -4,16 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
-import { eventDetailQueryOptions } from '@/entities/event';
+import { eventDetailQueryOptions, hasEventIdFormat } from '@/entities/event';
 import { isApiError, isSessionError } from '@/shared/api/apiError';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 const EVENT_NOT_FOUND_MESSAGE = '존재하지 않거나 보관 기간이 만료된 이벤트예요.';
-
-// 이벤트 id는 양의 정수입니다. 형식이 틀리거나 너무 큰 값은 요청 없이 없는 이벤트로 처리합니다.
-const hasEventIdFormat = (eventId: string) =>
-  /^[1-9]\d*$/.test(eventId) && Number.isSafeInteger(Number(eventId));
 
 // 다시 요청해도 소용없는 실패는 회원 홈(5-1)으로 보냅니다. 기준은 초대장 수정 화면(API-05)과 같습니다.
 // 404는 안내 후, 403(남의 이벤트)은 안내 없이 이동합니다. message가 null이면 안내하지 않습니다.

@@ -21,6 +21,10 @@ export type UpdateEventRequest = Pick<
   'title' | 'eventAt' | 'place' | 'rsvpDeadline' | 'settlementInfo' | 'fee' | 'photoKey'
 >;
 
+// 이벤트 id는 양의 정수입니다. 형식이 틀리거나 너무 큰 값은 요청 없이 없는 이벤트로 처리할 때 씁니다.
+export const hasEventIdFormat = (eventId: string) =>
+  /^[1-9]\d*$/.test(eventId) && Number.isSafeInteger(Number(eventId));
+
 const getKstDate = (now = new Date()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
 
