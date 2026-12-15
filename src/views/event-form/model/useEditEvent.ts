@@ -9,13 +9,14 @@ import {
   eventDetailQueryKey,
   updateEvent,
   type UpdateEventRequest,
-  uploadEventPhoto,
+  type UploadedEventPhoto,
 } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import { getEditEventFailure, getEditFormValues, getUpdateEventRequest } from './editEventForm';
 import { type EventFormValues, getEventFormErrors } from './eventForm';
+import { useEventPhoto } from './useEventPhoto';
 
 export const useEditEvent = (event: EventDetail) => {
   const router = useRouter();
@@ -25,7 +26,7 @@ export const useEditEvent = (event: EventDetail) => {
   const [original] = useState(event);
   const originalValues = getEditFormValues(original);
   const [values, setValues] = useState(originalValues);
-  const [photo, setPhoto] = useState<File | 'keep' | 'remove'>('keep');
+  const [photo, setPhoto] = useState<UploadedEventPhoto | 'keep' | 'remove'>('keep');
   const [leaveOpen, setLeaveOpen] = useState(false);
   const eventId = String(original.eventId);
   const hasChanges =
@@ -34,8 +35,15 @@ export const useEditEvent = (event: EventDetail) => {
       (key) =>
         values[key as keyof EventFormValues] !== originalValues[key as keyof EventFormValues],
     );
-  const hasPhoto = photo === 'keep' ? Boolean(original.photoUrl) : photo !== 'remove';
-  const leave = () => router.replace(ROUTES.event(eventId));
+  const photoAction = useEventPhoto({
+    hasPhoto: photo === 'keep' ? Boolean(original.photoUrl) : photo !== 'remove',
+    onUploaded: setPhoto,
+    onRemove: () => setPhoto('remove'),
+  });
+  const leave = () => {
+    photoAction.cancel();
+    router.replace(ROUTES.event(eventId));
+  };
   const handleBack = () => (hasChanges ? setLeaveOpen(true) : leave());
   const handleCancelLeave = () => setLeaveOpen(false);
   const handleConfirmLeave = () => {
@@ -44,17 +52,10 @@ export const useEditEvent = (event: EventDetail) => {
   };
   const handleChange = (patch: Partial<EventFormValues>) =>
     setValues((current) => ({ ...current, ...patch }));
-  const handleSelectPhoto = (file: File) => setPhoto(file);
-  const handleRemovePhoto = () => setPhoto('remove');
   // 조회가 다시 실행되어도 저장되지 않도록 API-05는 별도 mutation으로 실행합니다.
   const mutation = useMutation({
     mutationKey: [...eventDetailQueryKey(eventId), 'update'],
-    mutationFn: ({ request, file }: { request: UpdateEventRequest; file: File | null }) =>
-      file
-        ? uploadEventPhoto(file).then(({ photoKey }) =>
-            updateEvent(eventId, { ...request, photoKey }),
-          )
-        : updateEvent(eventId, request),
+    mutationFn: (request: UpdateEventRequest) => updateEvent(eventId, request),
     retry: false,
     onSuccess: (updated) => {
       // 상세 응답은 즉시 갱신하고 목록 등 다른 이벤트 캐시는 다음 조회 때 갱신합니다.
@@ -82,13 +83,14 @@ export const useEditEvent = (event: EventDetail) => {
   const handleSubmit = () => {
     if (
       mutation.isPending ||
+      photoAction.isUploading ||
       Object.values(getEventFormErrors(values, new Date(), originalValues)).some(Boolean)
     )
       return;
     const request = getUpdateEventRequest(values, original, photo === 'remove');
     if (!request) return;
     mutation.mutate(
-      { request, file: typeof photo === 'string' ? null : photo },
+      { ...request, photoKey: typeof photo === 'string' ? request.photoKey : photo.photoKey },
       { onSuccess: handleSaveSuccess, onError: handleSaveError },
     );
   };
@@ -96,12 +98,11 @@ export const useEditEvent = (event: EventDetail) => {
     values,
     originalValues,
     saving: mutation.isPending,
+    canSubmit: !mutation.isPending && !photoAction.isUploading,
+    photo: photoAction,
     handleBack,
     handleSubmit,
     handleChange,
-    hasPhoto,
-    handleSelectPhoto,
-    handleRemovePhoto,
     leaveOpen,
     handleCancelLeave,
     handleConfirmLeave,

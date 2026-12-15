@@ -43,8 +43,11 @@ axiosInstance.interceptors.response.use(
     const isCsrfInvalid = getApiErrorCode(error) === 'CSRF_TOKEN_INVALID';
     // 서버가 403 응답으로 새 XSRF-TOKEN을 발급했을 때만 다시 보냅니다. (FE·BE 합의, 기능명세서 예외처리 「인증·CSRF」)
     // 쿠키가 그대로면 다시 보내도 같은 403이므로 바로 실패로 넘깁니다.
+    const currentXsrfToken = getCookie(XSRF_COOKIE_NAME);
     const hasNewXsrfToken =
-      config !== undefined && getCookie(XSRF_COOKIE_NAME) !== (config.sentXsrfToken ?? null);
+      config !== undefined &&
+      Boolean(currentXsrfToken) &&
+      currentXsrfToken !== (config.sentXsrfToken ?? null);
 
     if (config && isCsrfInvalid && hasNewXsrfToken && !config.hasRetriedCsrf) {
       config.hasRetriedCsrf = true;

@@ -21,7 +21,11 @@ export type UpdateEventRequest = Pick<
   'title' | 'eventAt' | 'place' | 'rsvpDeadline' | 'settlementInfo' | 'fee' | 'photoKey'
 >;
 
-export const getKstDate = (now = new Date()) =>
+// 이벤트 id는 양의 정수입니다. 형식이 틀리거나 너무 큰 값은 요청 없이 없는 이벤트로 처리할 때 씁니다.
+export const hasEventIdFormat = (eventId: string) =>
+  /^[1-9]\d*$/.test(eventId) && Number.isSafeInteger(Number(eventId));
+
+const getKstDate = (now = new Date()) =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(now);
 
 // 행사 시작 후에도 당일에는 수정할 수 있고 KST 다음 날부터 종료됩니다.

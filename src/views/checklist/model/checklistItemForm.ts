@@ -1,6 +1,6 @@
 import { CHECKLIST_ITEM_LIMITS, type ChecklistItemRequest } from '@/entities/event';
 
-import { getChecklistErrorCode } from './checklistErrors';
+import { isChecklistValidationError } from './checklistErrors';
 
 export interface ChecklistItemFormValues {
   content: string;
@@ -48,7 +48,7 @@ export const createChecklistItemForm = (item?: ChecklistItemRequest): ChecklistI
 export const getChecklistItemSubmitError = (
   error: unknown,
 ): { field: ChecklistItemFormField | null; message: string | null } | null => {
-  if (getChecklistErrorCode(error) !== 'VALIDATION_FAILED') return null;
+  if (!isChecklistValidationError(error)) return null;
   const errors =
     typeof error === 'object' && error !== null && 'errors' in error ? error.errors : null;
   if (Array.isArray(errors)) {
