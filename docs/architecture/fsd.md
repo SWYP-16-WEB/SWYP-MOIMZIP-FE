@@ -117,7 +117,7 @@ entities/event/
 
 - 화면은 `views/member-home`(5-1)과 `views/my-events`(5-2)이고, 헤더·탭바는 공통 틀 `views/member-tabs`가 그립니다. 목록 카드는 두 화면이 함께 쓰므로 `entities/event`의 `EventCard`(공용 `ListCard`에 유형 아이콘·`yyyy.MM.dd` 날짜·상태 뱃지를 넘김)로 둡니다.
 - 상태 뱃지와 5-2 상단 범례 칩은 `EVENT_STATUS_META`(`IN_PROGRESS` 진행중·lime, `DONE` 완료·secondary)를 함께 씁니다. 범례 칩은 필터가 아니라 `ListCardBadge`를 그대로 보여 주는 안내입니다.
-- API-09 연동 전에는 각 화면 슬라이스의 `model/mock*.ts` 목업을 쓰고, `?events=empty`(빈 상태)·`?events=few`(5-2, 3개)로 상태를 확인합니다. 무한 스크롤(`page`·`hasNext`)은 연동할 때 추가합니다.
+- 목록은 API-09(`entities/event`의 `getMyEvents`)로 조회합니다. 5-1은 `myEventsQueryOptions({ size: 3 })`, 5-2는 `views/my-events/model/useMyEventsQuery`가 `myEventsInfiniteQueryOptions()`로 `hasNext` 기준 무한 스크롤을 합니다.
 - 홈에서 로고를 누르면 이동 대신 공통 스크롤 영역(`data-app-scroll`)을 맨 위로 올립니다. (`features/auth`의 `HomeLogo`)
 
 ### `shared/ui` 후보
