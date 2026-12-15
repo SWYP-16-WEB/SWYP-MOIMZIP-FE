@@ -1,3 +1,5 @@
+import { queryOptions } from '@tanstack/react-query';
+
 import { axiosInstance } from '@/shared/api/axiosInstance';
 
 import type {
@@ -46,6 +48,13 @@ export const getEventChecklist = (
   signal?: AbortSignal,
 ): Promise<ChecklistResponse> =>
   axiosInstance.get<ChecklistResponse>(checklistPath(eventId), { signal }).then(({ data }) => data);
+
+// 생성 후 7-1의 조회와 쓰기 후 갱신이 같은 조회 설정을 씁니다.
+export const checklistQueryOptions = (eventId: string) =>
+  queryOptions({
+    queryKey: checklistQueryKey(eventId),
+    queryFn: ({ signal }) => getEventChecklist(eventId, signal).then(({ items }) => items),
+  });
 
 // API-22 생성·저장 (POST /api/v1/events/{eventId}/checklist/generate). 빈 200도 최종 결과입니다.
 export const generateEventChecklist = (eventId: string): Promise<ChecklistResponse> =>
