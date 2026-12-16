@@ -154,7 +154,7 @@ entities/event/
 화면 뼈대(`Header` → `<main>` → `Footer`)는 공용 레이아웃 컴포넌트로 묶지 않고 각 화면(`views`)이 직접 배치합니다.
 
 - **이유**: 화면마다 제목 아래 내용이 전부 다릅니다(1-1 봉투+폼, 5-1 대시보드, 4-2 참석 목록, 3-2 큰 봉투 폼). 뼈대를 레이아웃이 쥐면 slot에 맞추느라 화면 구조를 비틀게 되고, 레이아웃 이름보다 역할이 커집니다. 그래서 `TitleLayout`(제목+설명+하단 버튼)과 `EnvelopeLayout`(헤더+제목+큰 봉투+하단 버튼)을 없앴습니다.
-- **위치는 부품이 스스로 잡습니다**: `Header`는 화면 맨 위에 붙고(`sticky top-0`), `Footer`는 세로 flex 부모의 맨 아래로 내려가며(`mt-auto`) 아래 여백 3.5rem을 둡니다. 그래서 화면은 순서대로 놓기만 하면 됩니다.
+- **위치는 부품이 스스로 잡습니다**: `Header`는 화면 맨 위에 붙고(`sticky top-0`), `Footer`는 세로 flex 부모의 맨 아래로 내려가며(`mt-auto`) 아래 여백 2rem을 두며, 화면이 스크롤되면 하단에 붙어 있습니다(`sticky bottom-0`). 그래서 화면은 순서대로 놓기만 하면 됩니다.
 - **안내 화면도 같은 뼈대**: 2-1 오류·만료, 2-2 응답 완료, 404도 Header·`<main>`·`Footer`는 화면이 직접 두고, 가운데 아이콘·제목·설명 묶음만 `ResultMessage`로 씁니다.
 
 기본 모양:
@@ -195,30 +195,30 @@ export const SomeView = () => (
   <main className='flex flex-1 flex-col'>
     <PageTitle>초대장을 작성해주세요</PageTitle>
 
-    {/* 봉투는 화면 바닥에서 6.622rem 위에서 끝나고, 하단 영역(8.7rem)과 2.078rem 겹칩니다. */}
-    <section aria-label='초대장 정보' className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'>
+    {/* 봉투는 화면 바닥에서 6.622rem 위에서 끝나고, 하단 영역(7.2rem)과 0.578rem 겹칩니다. */}
+    <section aria-label='초대장 정보' className='mt-[1.3rem] -mb-[0.578rem] flex flex-1 flex-col'>
       <Envelope icon={…} scrollable className='flex-1 basis-0'>
         …
       </Envelope>
     </section>
 
-    {/* 봉투 앞면 위에 버튼이 올라오도록 쌓임 순서를 올립니다. */}
-    <Footer className='relative z-40'>
+    {/* Footer는 기본으로 봉투 앞면 위(z-40)에 그려집니다. */}
+    <Footer>
       <FooterButton>다음</FooterButton>
     </Footer>
   </main>
 </>
 ```
 
-| 값                       | 의미                                                                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `mt-[1.3rem]`            | 봉투 아이콘이 제목 아래 1.3rem에서 시작 (Figma)                                                                                                                                |
-| `-mb-[2.078rem]`         | `Footer` 높이 8.7rem(버튼 5.2rem + 아래 여백 3.5rem, Figma 하단 87px 영역) − 봉투 하단 여백 6.622rem = 2.078rem 만큼 봉투를 하단 영역 쪽으로 내려 겹칩니다.                    |
-| `flex-1 basis-0`         | `scrollable` 봉투가 남는 높이를 채웁니다. 화면이 길면 내지가 위로 늘어나고, 짧으면 내지가 줄어 내지 안에서 스크롤하며, 최소 높이까지 줄어도 부족하면 화면 전체가 스크롤됩니다. |
-| `Footer` `relative z-40` | 봉투 앞면(`z-20`)·아이콘(`z-30`)보다 위에 버튼을 그립니다. (`Header`와 같은 단계)                                                                                              |
+| 값                   | 의미                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mt-[1.3rem]`        | 봉투 아이콘이 제목 아래 1.3rem에서 시작 (Figma)                                                                                                                                |
+| `-mb-[0.578rem]`     | `Footer` 높이 7.2rem(버튼 5.2rem + 아래 여백 2rem) − 봉투 하단 여백 6.622rem = 0.578rem 만큼 봉투를 하단 영역 쪽으로 내려 겹칩니다.                                            |
+| `flex-1 basis-0`     | `scrollable` 봉투가 남는 높이를 채웁니다. 화면이 길면 내지가 위로 늘어나고, 짧으면 내지가 줄어 내지 안에서 스크롤하며, 최소 높이까지 줄어도 부족하면 화면 전체가 스크롤됩니다. |
+| `Footer` 기본 `z-40` | 봉투 앞면(`z-20`)·아이콘(`z-30`)보다 위에 버튼을 그립니다. (`Header`와 같은 단계)                                                                                              |
 
 - `Footer`는 다른 화면과 똑같이 `<main>` 안 맨 아래에 그대로 둡니다. 절대 위치로 띄우지 않으므로 화면 전체가 스크롤될 때도 하단 영역 높이가 스크롤 높이에 포함됩니다.
-- 겹침 값(2.078rem)은 하단 영역이 버튼 한 줄(`FooterButton` 또는 `FooterButtonGroup`, 둘 다 높이 5.2rem)일 때 기준입니다. 버튼 위에 안내 칩 등을 추가해 하단 영역이 높아지면 겹침 값도 다시 계산합니다.
+- 겹침 값(0.578rem)은 하단 영역이 버튼 한 줄(`FooterButton` 또는 `FooterButtonGroup`, 둘 다 높이 5.2rem)일 때 기준입니다. 버튼 위에 안내 칩 등을 추가해 하단 영역이 높아지면 겹침 값도 다시 계산합니다.
 - 작은 봉투 화면(4-1·6-1)은 `Envelope size='small'`을 본문 안에 그대로 둡니다. (화면 높이를 채우거나 하단 영역과 겹치지 않음)
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
@@ -252,7 +252,7 @@ export const SomeView = () => (
 
 - `Header`는 `shared/ui/header`의 배치 전용 컴포넌트입니다. `left`·`center`·`right` 세 칸만 받고, 칸에는 같은 폴더의 부품(`HeaderBackButton`·`HeaderLogo`·`HeaderMyPageButton`)을 넣습니다. 부품의 모양·접근 가능한 이름은 고정하고 누를 때의 동작만 화면에서 넘깁니다(버튼은 `onClick`, 로고는 이동할 주소 `href`). 여러 화면이 같은 조합을 쓰면 그 조합을 `views`·`features`에 작은 헤더 컴포넌트로 만들어 씁니다. Header 아래 화면 제목은 `PageTitle`로 둡니다.
 
-- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. `fixed`를 지정하면 하단에 고정하고 실제 푸터 높이만큼 본문 공간을 확보합니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 아래 여백 3.5rem을 둡니다(Figma 하단 87px 영역). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 화면은 `Footer`를 `<main>` 맨 아래에 직접 둡니다. 큰 봉투 화면처럼 하단 영역이 본문 위에 겹치면 `className='relative z-40'`을 넘깁니다. 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
+- `Footer`는 `shared/ui/footer`의 하단 영역 틀입니다. `fixed`를 지정하면 하단에 고정하고 실제 푸터 높이만큼 본문 공간을 확보합니다. 세로 flex 부모의 맨 아래로 내려가고(`mt-auto`) 버튼·탭바 아래 여백 2rem(안전 영역이 더 크면 안전 영역)을 둡니다. 내용이 길어 화면이 스크롤되면 `sticky bottom-0 z-40`으로 하단에 붙어 있어 CTA 버튼이 항상 보입니다. CTA가 아닌 하단 안내처럼 고정하지 않을 영역은 `className='static'`을 넘깁니다(예: 로그인 안내). 안에는 부품을 넣습니다: 버튼 1개 `FooterButton`(전체 너비 큰 버튼), 버튼 2개 `FooterButtonGroup` 안에 `FooterGroupButton` 두 개(2등분·간격 1.6rem), 탭 내비게이션 `FooterNav`(가운데). 부품은 버튼 속성을 그대로 받아, 폼 밖에서 제출할 때는 `type='submit'`과 `form`을 넘깁니다. 화면은 `Footer`를 `<main>` 맨 아래에 직접 둡니다. 큰 봉투 화면처럼 하단 영역이 본문 위에 겹쳐도 기본 `z-40`으로 버튼이 위에 그려지므로 `relative`를 넘기지 않습니다(`sticky`가 풀립니다). 서버 컴포넌트에서도 쓸 수 있도록 `Footer.Button` 같은 점 표기 대신 이름을 따로 내보냅니다. (`BottomSheet`의 `footer`는 시트 안 버튼 자리로 이 `Footer`와 별개입니다)
 
 - `ResultMessage`는 `shared/ui/result-message`의 안내 화면 가운데 묶음(아이콘 + 제목 + 설명)입니다. 남는 높이를 채우고 그 가운데에 둡니다. Header·`<main>`·`Footer`는 화면이 직접 두며, 문구와 [완료] 이동(`getHomePath`)도 화면에서 정합니다. (2-1 오류·만료, 2-2 응답 완료, 404)
 
