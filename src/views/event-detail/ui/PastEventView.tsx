@@ -26,9 +26,13 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
           aria-label='지난 이벤트'
           className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'
         >
+          {/*
+            내지 안에서 스크롤하면 하단 문구가 봉투 앞면에 가려져, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다.
+            1-3 시안의 봉투 위치(내지 하단부터 봉투 하단까지)는 그대로 두기 위해 growable 대신 내지 높이만 바꿉니다.
+          */}
           <Envelope
-            scrollable
-            className='flex-1 basis-0'
+            className='flex-1'
+            paperClassName='h-auto min-h-[112.821cqw]'
             icon={
               <Image
                 src={eventTypeMeta.image}
@@ -38,15 +42,19 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
               />
             }
           >
-            {/* 참석 인원은 보관 중인 응답의 참석 수이며, 응답이 없으면 0명입니다. */}
+            {/*
+              참석 인원은 보관 중인 응답의 참석 수이며, 응답이 없으면 0명입니다.
+              마지막 문구가 봉투 앞면 위에 오도록 내지 하단부터 앞면 상단까지의 높이(38.172cqw)를 아래 여백으로 둡니다.
+            */}
             <InvitationCard
               invitation={event}
               variant='past'
               attendeeCount={event.attendingCount ?? 0}
+              className='pb-[38.172cqw]'
             />
           </Envelope>
         </section>
-        <Footer className='relative z-40'>
+        <Footer fixed>
           <FooterButton onClick={handleClose}>닫기</FooterButton>
         </Footer>
       </main>
