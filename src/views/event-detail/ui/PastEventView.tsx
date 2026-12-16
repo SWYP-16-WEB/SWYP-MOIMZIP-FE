@@ -24,7 +24,7 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
         <PageTitle>지난 이벤트의 추억이에요</PageTitle>
         <section
           aria-label='지난 이벤트'
-          className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'
+          className='mt-[1.3rem] -mb-[0.578rem] flex flex-1 flex-col'
         >
           {/*
             내지 안에서 스크롤하면 하단 문구가 봉투 앞면에 가려져, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다.

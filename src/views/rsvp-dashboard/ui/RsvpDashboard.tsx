@@ -87,11 +87,11 @@ export const RsvpDashboard = ({ data, reminderHref }: RsvpDashboardProps) => {
             </p>
           ) : (
             <div className='mt-[1.9rem] scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain'>
-              {/* 마지막 카드가 리마인드 버튼(하단 영역 8.7rem) 위로 2rem 떨어져 올라오도록 아래 여백을 둡니다. */}
+              {/* 마지막 카드가 리마인드 버튼(하단 영역 7.2rem) 위로 2rem 떨어져 올라오도록 아래 여백을 둡니다. */}
               <ul
                 className={cn(
                   'flex flex-col gap-[1rem]',
-                  reminderAction ? 'pb-[10.7rem]' : 'pb-[3.5rem]',
+                  reminderAction ? 'pb-[9.2rem]' : 'pb-[3.5rem]',
                 )}
               >
                 {rsvps.map((rsvp) => (
