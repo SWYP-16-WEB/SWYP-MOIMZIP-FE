@@ -16,8 +16,6 @@ interface PageIntroProps extends Omit<ComponentPropsWithRef<'div'>, 'title' | 'c
 export const PageIntro = ({ title, description, className, ...props }: PageIntroProps) => (
   <div {...props} className={cn('mt-[2rem]', className)}>
     <h1 className='flex min-h-[5rem] items-center title-b-24 break-keep'>{title}</h1>
-    {description ? (
-      <p className='mt-[0.5rem] caption-rg-12 font-bold break-keep'>{description}</p>
-    ) : null}
+    {description ? <p className='mt-[0.5rem] caption-rg-12 break-keep'>{description}</p> : null}
   </div>
 );
