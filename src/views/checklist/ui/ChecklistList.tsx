@@ -12,7 +12,7 @@ interface ChecklistListProps {
 }
 
 export const ChecklistList = ({ items, disabled, onToggle, onEdit }: ChecklistListProps) => (
-  <ul className='mt-[1.2rem] flex min-h-0 flex-col gap-[1.3rem] overflow-y-auto px-[0.5rem] pt-[0.5rem] pb-[1.4rem]'>
+  <ul className='mt-[1.2rem] flex flex-col gap-[1.3rem] px-[0.5rem] pt-[0.5rem] pb-[1.4rem]'>
     {items.map((item) => (
       <li key={item.key} className='flex min-h-[2.4rem] shrink-0 items-center gap-[2rem]'>
         <Checkbox
