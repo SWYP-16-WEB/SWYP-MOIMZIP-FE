@@ -4,10 +4,9 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
 import { type UploadedEventPhoto, uploadEventPhoto } from '@/entities/event';
-import { isApiError } from '@/shared/api/apiError';
 import { useToast } from '@/shared/ui';
 
-import { getPhotoError, PHOTO_ERROR_MESSAGE } from './photoValidation';
+import { getPhotoError, getPhotoUploadErrorMessage } from './photoValidation';
 
 export type EventPhotoStatus = 'idle' | 'uploading' | 'error';
 
@@ -60,11 +59,8 @@ export const useEventPhoto = ({ hasPhoto, onUploaded, onRemove }: UseEventPhotoO
         onError: (uploadError) => {
           if (request.signal.aborted) return;
           // 미확정 실패 문구는 추가하지 않습니다. 기존 사진을 유지하고 같은 파일을 다시 선택할 수 있습니다.
-          if (
-            isApiError(uploadError) &&
-            ['FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE'].includes(uploadError.code ?? '')
-          )
-            showToast(PHOTO_ERROR_MESSAGE);
+          const message = getPhotoUploadErrorMessage(uploadError);
+          if (message) showToast(message);
         },
       },
     );

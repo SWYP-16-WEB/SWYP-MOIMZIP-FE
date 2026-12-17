@@ -61,7 +61,10 @@ interface EditEventInfoProps {
 export const EditEventInfo = ({ eventId }: EditEventInfoProps) => {
   const router = useRouter();
   const query = useEditEventDetail(eventId);
-  if (query.data && !query.leaving) return <EditEventForm key={eventId} event={query.data} />;
+  // cacheComponents가 떠난 화면의 state를 보존하므로, [수정하기]로 새로 들어올 때마다(push·replace)
+  // 폼을 다시 만들어 취소한 입력값 대신 저장된 값을 보여 줍니다. 브라우저 앞·뒤 이동은 입력 중인 값을 유지합니다.
+  if (query.data && !query.leaving)
+    return <EditEventForm key={`${eventId}:${router.bfcacheId}`} event={query.data} />;
   return (
     <>
       <Header left={<HeaderBackButton onClick={() => router.replace(ROUTES.event(eventId))} />} />

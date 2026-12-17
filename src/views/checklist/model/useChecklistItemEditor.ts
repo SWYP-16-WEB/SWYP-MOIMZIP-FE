@@ -6,7 +6,11 @@ import { type ChecklistItemRequest, MAX_CHECKLIST_ITEMS } from '@/entities/event
 import { type GaEventParams, trackEvent } from '@/shared/analytics';
 import { useToast } from '@/shared/ui';
 
-import { CHECKLIST_ENDED_MESSAGE } from './checklistErrors';
+import {
+  CHECKLIST_ENDED_MESSAGE,
+  CHECKLIST_LIMIT_MESSAGE,
+  isChecklistLimitError,
+} from './checklistErrors';
 import {
   type ChecklistItemFormField,
   type ChecklistItemFormValues,
@@ -66,7 +70,10 @@ export const useChecklistItemEditor = ({
       showToast(CHECKLIST_ENDED_MESSAGE);
       return;
     }
-    if (items.length >= MAX_CHECKLIST_ITEMS) return;
+    if (items.length >= MAX_CHECKLIST_ITEMS) {
+      showToast(CHECKLIST_LIMIT_MESSAGE);
+      return;
+    }
     setValues(createChecklistItemForm());
     setInvalidField(null);
     setHasSubmitError(false);
@@ -122,6 +129,12 @@ export const useChecklistItemEditor = ({
         if (saved) setTarget(null);
       }
     } catch (error) {
+      // 다른 기기에서 늘어나 서버가 상한으로 막은 경우입니다. 입력값 오류가 아니므로 시트를 닫고 안내합니다.
+      if (actionType === 'add_item' && isChecklistLimitError(error)) {
+        showToast(CHECKLIST_LIMIT_MESSAGE);
+        if (active.current) setTarget(null);
+        return;
+      }
       if (active.current) {
         setHasSubmitError(true);
         const inputError = getChecklistItemSubmitError(error);

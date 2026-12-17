@@ -23,6 +23,11 @@ export const isChecklistItemMissing = (error: unknown) =>
 export const isChecklistValidationError = (error: unknown) =>
   getErrorCode(error) === 'VALIDATION_FAILED';
 
+export const CHECKLIST_LIMIT_MESSAGE = '준비물은 최대 50개까지 추가할 수 있어요.';
+// API-04 항목 추가는 50개 상한을 필드 없는 VALIDATION_FAILED(빈 errors)로 막습니다.
+export const isChecklistLimitError = (error: unknown) =>
+  isApiError(error) && error.code === 'VALIDATION_FAILED' && error.errors.length === 0;
+
 // 다시 요청해도 소용없는 접근 오류는 6-1 상세 조회와 같이 회원 홈(5-1)으로 보냅니다.
 // 404는 안내 후, 403은 안내 없이 이동합니다. 401은 MemberGuard가 로그인 화면으로 보냅니다.
 export const getChecklistRedirect = (error: unknown) => {
