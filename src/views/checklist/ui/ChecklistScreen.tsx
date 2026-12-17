@@ -31,7 +31,6 @@ interface ChecklistScreenProps extends ChecklistItemActions {
   canRetry: boolean;
   readOnly?: boolean;
   unavailable?: boolean;
-  completeLabel?: string;
   onToggle: (key: string, isDone: boolean) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -48,7 +47,6 @@ export const ChecklistScreen = ({
   canRetry,
   readOnly = false,
   unavailable = false,
-  completeLabel = '전체 완료하기',
   onCreateItem,
   onUpdateItem,
   onDeleteItem,
@@ -108,7 +106,7 @@ export const ChecklistScreen = ({
         >
           <div className='flex shrink-0 flex-wrap items-center justify-between gap-x-[0.8rem]'>
             <h2 className='title-sb-20'>준비물 체크리스트</h2>
-            <span className='caption-rg-12 text-text-white/50'>Ai 추천 항목 포함</span>
+            <span className='caption-rg-12 text-text-white/50'>AI 추천 항목 포함</span>
           </div>
           {showItems ? (
             <ChecklistList
@@ -146,7 +144,7 @@ export const ChecklistScreen = ({
           항목 추가하기
         </TextButton>
         <Footer>
-          <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
+          <FooterButton onClick={onComplete}>완료</FooterButton>
         </Footer>
       </main>
       <ChecklistItemSheet editor={editor} readOnly={isLocked} entryPoint={entryPoint} />
