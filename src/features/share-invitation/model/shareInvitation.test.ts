@@ -26,7 +26,7 @@ test('사진이 없으면 공개 링크 기준의 기본 OG 이미지를 2:1 크
     objectType: 'feed',
     content: {
       title: data.title,
-      imageUrl: 'https://example.com/images/og-image.png',
+      imageUrl: 'https://example.com/images/og-image.png?v=2',
       imageWidth: 800,
       imageHeight: 400,
       link: { mobileWebUrl: data.url, webUrl: data.url },
@@ -49,7 +49,7 @@ test('대표 사진은 원격 주소만 사용하고 임시·잘못된 주소는
   ['blob:https://example.com/temp', 'data:image/png;base64,AA', 'invalid'].forEach((photo) => {
     assert.equal(
       createInvitationShareMessage({ ...data, photoUrl: photo }).content.imageUrl,
-      'https://example.com/images/og-image.png',
+      'https://example.com/images/og-image.png?v=2',
     );
   });
 });
