@@ -83,7 +83,8 @@ export const EventForm = ({
   });
 
   return (
-    <>
+    // 3-2는 생성·수정 모두 기본 단색 + 블루 센터 그라디언트 배경입니다(BUG-004).
+    <div className='screen-bg-center flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={onBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>{mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}</PageTitle>
@@ -265,6 +266,6 @@ export const EventForm = ({
           </FooterButton>
         </Footer>
       </main>
-    </>
+    </div>
   );
 };

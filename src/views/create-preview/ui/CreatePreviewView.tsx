@@ -32,7 +32,8 @@ export const CreatePreviewView = () => {
   } = useCreatePreview();
 
   return (
-    <>
+    // 3-4는 기본 단색 배경입니다(BUG-004).
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} disabled={isSubmitting} />} />
       <main className='flex flex-1 flex-col' aria-busy={!invitation || isSubmitting}>
         <PageTitle>초대장을 확인해주세요</PageTitle>
@@ -89,6 +90,6 @@ export const CreatePreviewView = () => {
           </Footer>
         </section>
       </main>
-    </>
+    </div>
   );
 };
