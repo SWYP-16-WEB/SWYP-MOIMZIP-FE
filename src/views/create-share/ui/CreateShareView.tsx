@@ -68,7 +68,8 @@ export const CreateShareView = () => {
                 size='small'
                 className={cn(
                   'my-auto -translate-x-[0.513%]',
-                  result.hostCode ? 'pt-[4rem] pb-[1.7rem]' : 'pt-[6.4rem] pb-[8.6rem]',
+                  // 4-1-3 시안: 제목 아래 15px에 아이콘. 위에서 줄인 만큼 아래에 더해 가운데 정렬 위치를 유지합니다.
+                  result.hostCode ? 'pt-[1.5rem] pb-[4.2rem]' : 'pt-[6.4rem] pb-[8.6rem]',
                 )}
                 icon={
                   <Image

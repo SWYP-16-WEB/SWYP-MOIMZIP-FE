@@ -44,7 +44,7 @@ export const CreatePreviewView = () => {
             </TextButton>
           </div>
         ) : null}
-        <section aria-label='초대장 미리보기' className='relative mt-[1.3rem] flex flex-1 flex-col'>
+        <section aria-label='초대장 미리보기' className='relative mt-[1.5rem] flex flex-1 flex-col'>
           {invitation && eventType ? (
             <Envelope
               scrollable

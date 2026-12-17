@@ -27,7 +27,8 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
   } = form;
   return (
     <form noValidate aria-busy={isPending} onSubmit={handleSubmit} className='flex flex-1 flex-col'>
-      <div className='mt-[5.4rem] flex flex-col gap-[3rem]'>
+      {/* 2-3 시안: 제목 아래 30px(제목 4px 보정 포함 3.4rem) 뒤 첫 설정 박스가 시작됩니다. */}
+      <div className='mt-[3.4rem] flex flex-col gap-[3rem]'>
         <ReminderDayField
           options={dayOptions}
           value={values.days}
