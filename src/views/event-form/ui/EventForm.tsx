@@ -91,7 +91,7 @@ export const EventForm = ({
         <PageTitle>{mode === 'create' ? '초대장을 작성해주세요' : '초대장 수정하기'}</PageTitle>
         <section
           aria-label='초대장 정보'
-          className='mt-[1.3rem] -mb-[2.078rem] flex flex-1 flex-col'
+          className='mt-[1.5rem] -mb-[2.078rem] flex flex-1 flex-col'
         >
           <Envelope
             icon={

@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { AxiosError, type AxiosResponse } from 'axios';
 
 import { ApiError } from '@/shared/api/apiError';
 
 import { getCreateFormValues, getDraftPatch } from './createEventForm';
 import { getEditFieldFailure } from './editEventForm';
 import { type EventFormValues, getEventAt, getEventFormErrors, getToday } from './eventForm';
-import { getPhotoError } from './photoValidation';
+import {
+  getPhotoError,
+  getPhotoUploadErrorMessage,
+  PHOTO_ERROR_MESSAGE,
+  PHOTO_UNAVAILABLE_MESSAGE,
+} from './photoValidation';
 import { getClockDelay } from './useEventFormClock';
 
 const NOW = new Date('2026-12-08T12:00:00+09:00');
@@ -173,4 +179,19 @@ test('수정 저장에서 새 사진이 거부되면 원래 사진으로 되돌�
     { fields: [], message: '사진 오류', resetPhoto: true },
   );
   assert.equal(getEditFieldFailure(apiError('FILE_TOO_LARGE'))?.resetPhoto, true);
+});
+
+test('사진 업로드 실패는 503과 파일 오류에만 확정 문구를 돌려준다', () => {
+  const s3Error = (status: number) =>
+    new AxiosError('S3', 'ERR_BAD_RESPONSE', undefined, undefined, {
+      status,
+    } as AxiosResponse);
+  const api = (status: number, code: string | null) =>
+    new ApiError({ status, code, message: '', errors: [] });
+
+  assert.equal(getPhotoUploadErrorMessage(api(503, null)), PHOTO_UNAVAILABLE_MESSAGE);
+  assert.equal(getPhotoUploadErrorMessage(s3Error(503)), PHOTO_UNAVAILABLE_MESSAGE);
+  assert.equal(getPhotoUploadErrorMessage(api(400, 'FILE_TOO_LARGE')), PHOTO_ERROR_MESSAGE);
+  assert.equal(getPhotoUploadErrorMessage(api(500, null)), '');
+  assert.equal(getPhotoUploadErrorMessage(s3Error(403)), '');
 });
