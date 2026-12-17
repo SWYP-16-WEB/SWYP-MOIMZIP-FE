@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
+import { useLayoutKeyboardOpen } from '@/shared/hooks/useLayoutKeyboardOpen';
 import {
   Envelope,
   Footer,
@@ -56,6 +57,7 @@ export const EventForm = ({
   const [calendar, setCalendar] = useState<'date' | 'rsvpDeadline' | null>(null);
   const [touched, setTouched] = useState<Partial<Record<keyof EventFormValues, boolean>>>({});
   const { now, refreshNow } = useEventFormClock();
+  const keyboardOpen = useLayoutKeyboardOpen();
   const today = now ? getToday(now) : '';
   const errors = getEventFormErrors(
     values,
@@ -254,7 +256,8 @@ export const EventForm = ({
             </form>
           </Envelope>
         </section>
-        <Footer fixed>
+        {/* 키보드가 레이아웃을 줄이는 WebView(Android 카카오톡 인앱)에서는 고정 버튼이 키보드 위로 올라와 입력칸을 가리므로 입력 중에는 숨깁니다. */}
+        <Footer fixed className={keyboardOpen ? 'invisible' : undefined}>
           <FooterButton
             type='submit'
             form={formId}
