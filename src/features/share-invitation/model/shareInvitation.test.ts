@@ -20,13 +20,15 @@ after(() => {
   else process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY = originalKey;
 });
 
-test('사진이 없으면 공개 링크 기준의 기본 OG 이미지를 사용한다', async () => {
+test('사진이 없으면 공개 링크 기준의 기본 OG 이미지를 2:1 크기로 사용한다', async () => {
   const { createInvitationShareMessage } = await import('./shareInvitation');
   assert.deepEqual(createInvitationShareMessage(data), {
     objectType: 'feed',
     content: {
       title: data.title,
       imageUrl: 'https://example.com/images/og-image.png',
+      imageWidth: 800,
+      imageHeight: 400,
       link: { mobileWebUrl: data.url, webUrl: data.url },
     },
   });
@@ -35,7 +37,11 @@ test('사진이 없으면 공개 링크 기준의 기본 OG 이미지를 사용�
 test('대표 사진은 원격 주소만 사용하고 임시·잘못된 주소는 기본 이미지로 대체한다', async () => {
   const { createInvitationShareMessage } = await import('./shareInvitation');
   const photoUrl = 'https://images.example.com/photo.jpg';
-  assert.equal(createInvitationShareMessage({ ...data, photoUrl }).content.imageUrl, photoUrl);
+  const { content } = createInvitationShareMessage({ ...data, photoUrl });
+  assert.equal(content.imageUrl, photoUrl);
+  // 대표 사진도 1:1로 잘리지 않도록 같은 2:1 크기를 보냅니다.
+  assert.equal(content.imageWidth, 800);
+  assert.equal(content.imageHeight, 400);
   assert.equal(
     createInvitationShareMessage({ ...data, photoUrl: '/images/photo.png' }).content.imageUrl,
     'https://example.com/images/photo.png',
@@ -48,7 +54,7 @@ test('대표 사진은 원격 주소만 사용하고 임시·잘못된 주소는
   });
 });
 
-test('SDK를 초기화하고 제목·사진·공개 링크만 동기 전달한다', async () => {
+test('SDK를 초기화하고 제목·사진·사진 크기·공개 링크만 동기 전달한다', async () => {
   const { shareInvitation } = await import('./shareInvitation');
   let initialized = false;
   let shared: KakaoFeedMessage | undefined;
@@ -74,7 +80,13 @@ test('SDK를 초기화하고 제목·사진·공개 링크만 동기 전달한�
   assert.equal(await outcome, 'shared');
   await shareInvitation(data);
   assert.equal(initCount, 1);
-  assert.deepEqual(Object.keys(shared?.content ?? {}).sort(), ['imageUrl', 'link', 'title']);
+  assert.deepEqual(Object.keys(shared?.content ?? {}).sort(), [
+    'imageHeight',
+    'imageUrl',
+    'imageWidth',
+    'link',
+    'title',
+  ]);
 });
 
 test('SDK 미로딩·호출 실패를 공유 성공이나 자동 복사로 바꾸지 않는다', async () => {
