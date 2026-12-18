@@ -72,7 +72,8 @@ export const CreatePreviewView = () => {
             >
               {hasReminder ? '게스트 리마인드 알림 수정하기' : '게스트 리마인드 알림 설정하기'}
             </TextButton>
-            <div role={failed ? 'alert' : undefined}>
+            {/* 오류가 없을 때는 자리를 차지하지 않아 리마인드 버튼과 하단 버튼 사이가 시안대로 1.5rem입니다. */}
+            <div role={failed ? 'alert' : undefined} className='empty:hidden'>
               {fieldErrors.map(({ field, message }) => (
                 <p key={JSON.stringify([field, message])} className='caption-rg-12 text-text-error'>
                   {message}

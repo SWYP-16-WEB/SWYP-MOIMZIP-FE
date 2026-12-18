@@ -45,7 +45,8 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
           onMessageChange={(message) => handleChange({ message })}
         />
       </div>
-      <p className='mt-[2.7rem] caption-rg-12'>이메일을 입력한 참석자에게만 발송돼요.</p>
+      {/* 2-3 시안: 안내 문구는 마지막 설정 박스 아래 45px, 하단 버튼 위 30px입니다. */}
+      <p className='mt-[4.5rem] caption-rg-12'>이메일을 입력한 참석자에게만 발송돼요.</p>
       <Footer
         className='pt-[1.3rem]'
         aria-live='polite'
