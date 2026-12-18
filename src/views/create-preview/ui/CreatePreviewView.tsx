@@ -61,8 +61,8 @@ export const CreatePreviewView = () => {
               <InvitationCard invitation={invitation} />
             </Envelope>
           ) : null}
-          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. */}
-          <Footer className='relative z-40 -mt-[6.3rem]'>
+          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. 버튼 아래 여백(2rem)이 줄어도 봉투 위치는 그대로 두도록 겹침 값을 맞춥니다. */}
+          <Footer className='-mt-[4.8rem]'>
             <TextButton
               type='button'
               variant='lime'
