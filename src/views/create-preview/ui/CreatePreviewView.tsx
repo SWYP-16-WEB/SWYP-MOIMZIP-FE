@@ -46,10 +46,14 @@ export const CreatePreviewView = () => {
           </div>
         ) : null}
         <section aria-label='초대장 미리보기' className='relative mt-[1.5rem] flex flex-1 flex-col'>
+          {/*
+            내지 안에서만 스크롤하면 나머지 영역이 고정되어 읽기 어려워, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다(#182).
+            3-4 시안의 봉투 위치(내지 하단부터 봉투 하단까지)는 그대로 두기 위해 growable 대신 내지 높이만 바꿉니다.
+          */}
           {invitation && eventType ? (
             <Envelope
-              scrollable
-              className='flex-1 basis-0'
+              className='flex-1'
+              paperClassName='h-auto min-h-[112.821cqw]'
               icon={
                 <Image
                   src={EVENT_TYPE_META[eventType].image}
@@ -59,7 +63,8 @@ export const CreatePreviewView = () => {
                 />
               }
             >
-              <InvitationCard invitation={invitation} />
+              {/* 마지막 문구가 봉투 앞면 위에 오도록 내지 하단부터 앞면 상단까지의 높이(38.172cqw)를 아래 여백으로 둡니다. */}
+              <InvitationCard invitation={invitation} className='pb-[38.172cqw]' />
             </Envelope>
           ) : null}
           {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. 버튼 아래 여백(2rem)이 줄어도 봉투 위치는 그대로 두도록 겹침 값을 맞춥니다. */}
