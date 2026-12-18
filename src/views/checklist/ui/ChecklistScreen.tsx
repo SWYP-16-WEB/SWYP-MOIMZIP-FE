@@ -31,7 +31,6 @@ interface ChecklistScreenProps extends ChecklistItemActions {
   canRetry: boolean;
   readOnly?: boolean;
   unavailable?: boolean;
-  completeLabel?: string;
   onToggle: (key: string, isDone: boolean) => void;
   onRetry: () => void;
   onBack: () => void;
@@ -48,7 +47,6 @@ export const ChecklistScreen = ({
   canRetry,
   readOnly = false,
   unavailable = false,
-  completeLabel = '전체 완료하기',
   onCreateItem,
   onUpdateItem,
   onDeleteItem,
@@ -80,7 +78,8 @@ export const ChecklistScreen = ({
   return (
     <ChecklistSurface>
       <Header left={<HeaderBackButton onClick={onBack} />} />
-      <main className='flex h-[calc(100dvh-5rem)] min-h-[59rem] flex-col'>
+      {/* 항목이 많아도 박스 안이 아니라 페이지 전체를 세로로 스크롤합니다(BUG-013). 하단 [완료]는 고정합니다. */}
+      <main className='flex flex-1 flex-col'>
         <PageTitle className='shrink-0'>
           {showLoading
             ? '준비물을 추천하고 있어요'
@@ -98,17 +97,26 @@ export const ChecklistScreen = ({
             className='object-contain'
           />
         </CircularProgress>
-        <p role='status' className='mt-[2.8rem] shrink-0 text-center caption-rg-12'>
+        <TextButton
+          variant='lime'
+          className='mt-[4.2rem] shrink-0 self-center'
+          aria-disabled={isLocked || editor.isPending}
+          disabled={editor.isPending || unavailable}
+          onClick={editor.handleAdd}
+        >
+          항목 추가하기
+        </TextButton>
+        <p role='status' className='mt-[1.5rem] shrink-0 text-center caption-rg-12'>
           {readOnly ? CHECKLIST_ENDED_MESSAGE : '항목 클릭 시 세부사항 수정 가능해요'}
         </p>
         <section
           aria-label='준비물 체크리스트'
           aria-busy={showLoading}
-          className='mt-[1.7rem] flex max-h-[35.8rem] min-h-[12rem] flex-1 flex-col rounded-[1rem] bg-brand-primary/10 px-[1.7rem] pt-[1.4rem]'
+          className='mt-[1.5rem] mb-[1.5rem] flex min-h-[12rem] flex-col rounded-[1rem] bg-brand-primary/10 px-[1.7rem] pt-[1.4rem]'
         >
           <div className='flex shrink-0 flex-wrap items-center justify-between gap-x-[0.8rem]'>
             <h2 className='title-sb-20'>준비물 체크리스트</h2>
-            <span className='caption-rg-12 text-text-white/50'>Ai 추천 항목 포함</span>
+            <span className='caption-rg-12 text-text-white/50'>AI 추천 항목 포함</span>
           </div>
           {showItems ? (
             <ChecklistList
@@ -136,17 +144,8 @@ export const ChecklistScreen = ({
             />
           ) : null}
         </section>
-        <TextButton
-          variant='lime'
-          className='mt-[1.9rem] mb-[1.9rem] shrink-0 self-center'
-          aria-disabled={isLocked || editor.isPending}
-          disabled={editor.isPending || unavailable}
-          onClick={editor.handleAdd}
-        >
-          항목 추가하기
-        </TextButton>
-        <Footer>
-          <FooterButton onClick={onComplete}>{completeLabel}</FooterButton>
+        <Footer fixed>
+          <FooterButton onClick={onComplete}>완료</FooterButton>
         </Footer>
       </main>
       <ChecklistItemSheet editor={editor} readOnly={isLocked} entryPoint={entryPoint} />

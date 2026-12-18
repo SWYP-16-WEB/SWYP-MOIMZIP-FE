@@ -57,14 +57,14 @@ export const EventPhotoAction = ({ photo, disabled }: EventPhotoActionProps) => 
           onClick={handlePhotoClick}
           icon={<CameraIcon className='size-[2rem]' focusable='false' />}
         />
-        {/* 시안에서 메뉴는 제목 입력칸 바로 아래, 입력칸 오른쪽 끝에 맞춰 붙습니다. (LineInput 오른쪽 여백 1.1rem + 테두리 0.15rem, 아래 여백 0.15rem + 테두리 0.15rem) */}
+        {/* 메뉴는 제목 입력칸 아래 0.5rem, 입력칸 오른쪽 끝에 맞춥니다. (LineInput 오른쪽 여백 1.1rem + 테두리 0.15rem, 아래 여백 0.15rem + 테두리 0.15rem) */}
         <ActionMenu
           id={menuId}
           open={menuOpen}
           onClose={closeMenu}
           anchorRef={triggerRef}
           aria-label='대표 사진 관리'
-          className='top-[calc(100%+0.3rem)] -right-[1.25rem]'
+          className='top-[calc(100%+0.8rem)] -right-[1.25rem]'
           items={[
             {
               id: 'change',

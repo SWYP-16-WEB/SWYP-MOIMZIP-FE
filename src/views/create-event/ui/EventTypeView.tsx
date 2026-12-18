@@ -6,6 +6,7 @@ import type { FormEvent } from 'react';
 import { useEffect, useId } from 'react';
 
 import { EVENT_TYPE_META, EVENT_TYPES, type EventType } from '@/entities/event';
+import { useAuth } from '@/entities/user';
 import { clearCreateEventLoginEntry, useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { Footer, FooterButton, Header, HeaderBackButton, PageTitle } from '@/shared/ui';
@@ -14,6 +15,7 @@ import { CategoryCard } from './CategoryCard';
 
 export const EventTypeView = () => {
   const router = useRouter();
+  const auth = useAuth();
   const formId = useId();
   const { draft, isRestored, updateDraft } = useCreateEventDraft();
   const canContinue = isRestored && draft.eventType !== null;
@@ -26,6 +28,11 @@ export const EventTypeView = () => {
     updateDraft((current) => ({ eventType: current.eventType === eventType ? null : eventType }));
   };
 
+  // 3-2에서 돌아온 3-1이 history상 3-2로 되돌아가지 않도록, 뒤로가기는 권한별 홈으로 명시적으로 이동합니다.
+  // 회원 여부를 아직 모르면 1-1로 보내고, 1-1이 로그인 상태를 확인해 5-1로 넘깁니다.
+  const handleBack = () =>
+    router.replace(auth.status === 'member' ? ROUTES.memberHome : ROUTES.landing);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canContinue) return;
@@ -34,7 +41,7 @@ export const EventTypeView = () => {
 
   return (
     <>
-      <Header left={<HeaderBackButton onClick={() => router.back()} />} />
+      <Header left={<HeaderBackButton onClick={handleBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>어떤 이벤트인가요?</PageTitle>
         <form id={formId} onSubmit={handleSubmit} aria-busy={!isRestored}>
