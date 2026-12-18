@@ -32,7 +32,7 @@ export const useEventPhoto = ({ hasPhoto, onUploaded, onRemove }: UseEventPhotoO
   // 화면을 벗어나면 진행 중인 업로드를 취소합니다. mutate 콜백도 언마운트 뒤에는 실행되지 않습니다.
   useEffect(() => () => controller.current?.abort(), []);
 
-  // 실패해도 사진 버튼은 원래 상태(사진 없음 파란 원, 첨부 후 회색 원)로 둡니다. 시안에 실패 상태가 없습니다.
+  // 실패해도 사진 버튼은 원래 상태(미첨부 회색, 첨부 완료 파란색)로 둡니다. 명세에 실패 상태가 없습니다.
   const status: EventPhotoStatus = mutation.isPending ? 'uploading' : 'idle';
 
   const handleSelect = (file: File | undefined) => {
