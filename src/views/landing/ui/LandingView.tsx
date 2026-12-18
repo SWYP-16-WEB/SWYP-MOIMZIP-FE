@@ -50,7 +50,7 @@ export const LandingView = () => {
         {/* 새 이벤트 만들기. 봉투 위·버튼 아래 여백(Figma 기준 1.2rem·5.1rem)을 맞추도록 아래쪽 여백을 더 둡니다. */}
         <section
           aria-label='새 이벤트 만들기'
-          className='flex flex-1 flex-col items-center justify-center pb-[3.9rem]'
+          className='flex flex-1 flex-col items-center justify-center pb-[4.3rem]'
         >
           {/* 이미지(그림자 포함 42.4rem)가 콘텐츠 폭보다 넓으므로 화면 폭까지 넓힌 뒤 좌우 넘침만 잘라 가로 스크롤을 막습니다. */}
           <div className='mx-[-2rem] flex justify-center self-stretch overflow-x-clip'>
