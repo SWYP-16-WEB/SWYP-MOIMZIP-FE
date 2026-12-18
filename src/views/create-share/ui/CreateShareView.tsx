@@ -68,7 +68,9 @@ export const CreateShareView = () => {
                 size='small'
                 className={cn(
                   'my-auto -translate-x-[0.513%]',
-                  result.hostCode ? 'pt-[4rem] pb-[1.7rem]' : 'pt-[6.4rem] pb-[8.6rem]',
+                  // 시안(390×844) 배치: 4-1-3은 아이콘이 제목 아래 15px·안내 문구 위 15px, 4-1은 아이콘이 제목 아래 70px·링크 칸 위 63px입니다.
+                  // 화면이 더 높으면 남는 공간을 위아래에 나눠 가운데에 둡니다.
+                  result.hostCode ? 'pt-[1.5rem] pb-[1.5rem]' : 'pt-[7rem] pb-[6.3rem]',
                 )}
                 icon={
                   <Image
@@ -91,7 +93,8 @@ export const CreateShareView = () => {
               </p>
             )}
           </section>
-          <div className='mb-[3rem] flex shrink-0 flex-col gap-[1.6rem]'>
+          {/* 링크 칸과 하단 버튼 사이에 링크 복사 토스트(4.4rem)가 뜨므로, 6-1처럼 토스트 위아래 간격(1.5rem)까지 더해 7.4rem을 둡니다. */}
+          <div className='mb-[7.4rem] flex shrink-0 flex-col gap-[1.5rem]'>
             {showResultError ? (
               <div className='text-center caption-rg-12'>
                 <p role='alert'>

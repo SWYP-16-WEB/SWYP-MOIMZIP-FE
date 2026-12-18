@@ -4,13 +4,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import type { EventReminder } from '@/entities/event';
+import { useToast } from '@/shared/ui';
 
-import { hasReminderConflict } from './reminderErrors';
+import { getReminderConflictMessage, hasReminderConflict } from './reminderErrors';
 import type { ReminderTargetApi } from './reminderTarget';
 import type { ReminderSaveCallbacks } from './useReminderForm';
 
 export const useSaveReminder = (api: ReminderTargetApi) => {
   const router = useRouter();
+  const { showToast } = useToast();
   const queryClient = useQueryClient();
   const reminderQueryKey = api.reminderQuery.queryKey;
   const mutation = useMutation({
@@ -35,8 +37,13 @@ export const useSaveReminder = (api: ReminderTargetApi) => {
         router.replace(api.backHref);
       },
       onError: (error) => {
-        if (hasReminderConflict(error)) router.replace(api.backHref);
-        else onError(error);
+        const conflictMessage = getReminderConflictMessage(error);
+        if (!conflictMessage) {
+          onError(error);
+          return;
+        }
+        showToast(conflictMessage);
+        router.replace(api.backHref);
       },
     });
   return { save, isPending: mutation.isPending, error: mutation.error };

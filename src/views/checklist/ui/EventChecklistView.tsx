@@ -33,7 +33,6 @@ export const EventChecklistView = ({ eventId }: EventChecklistViewProps) => {
       canRetry={checklist.canRetry}
       readOnly={checklist.isReadOnly}
       unavailable={checklist.isUnavailable}
-      completeLabel='완료'
       onCreateItem={checklist.handleCreateItem}
       onUpdateItem={checklist.handleUpdateItem}
       onDeleteItem={checklist.handleDeleteItem}

@@ -46,7 +46,8 @@ export const useCreateEvent = () => {
 
   const handleBack = () => {
     photo.cancel();
-    router.push(ROUTES.createType);
+    // 3-2를 history에 남기지 않아 브라우저 뒤로가기로도 3-1 ↔ 3-2를 반복하지 않게 합니다.
+    router.replace(ROUTES.createType);
   };
 
   const handleSubmit = () => {

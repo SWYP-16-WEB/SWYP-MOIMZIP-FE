@@ -3,6 +3,8 @@ import { isApiError, isSessionError } from '@/shared/api/apiError';
 const getErrorCode = (error: unknown) => (isApiError(error) ? error.code : null);
 
 export const CHECKLIST_ENDED_MESSAGE = '종료된 이벤트는 수정할 수 없어요.';
+// AI 추천(API-02·22) 1회 실패 안내입니다. 2회 연속 실패하면 AI_UNAVAILABLE_MESSAGE로 바꿉니다. (2026-12-18 기획 확정)
+export const AI_RETRY_MESSAGE = 'AI 추천을 불러오지 못했어요. 다시 시도해 주세요.';
 export const AI_UNAVAILABLE_MESSAGE =
   '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.';
 const EVENT_NOT_FOUND_MESSAGE = '존재하지 않거나 보관 기간이 만료된 이벤트예요.';
@@ -22,6 +24,11 @@ export const isChecklistItemMissing = (error: unknown) =>
   getErrorCode(error) === 'CHECKLIST_ITEM_NOT_FOUND';
 export const isChecklistValidationError = (error: unknown) =>
   getErrorCode(error) === 'VALIDATION_FAILED';
+
+export const CHECKLIST_LIMIT_MESSAGE = '준비물은 최대 50개까지 추가할 수 있어요.';
+// API-04 항목 추가는 50개 상한을 필드 없는 VALIDATION_FAILED(빈 errors)로 막습니다.
+export const isChecklistLimitError = (error: unknown) =>
+  isApiError(error) && error.code === 'VALIDATION_FAILED' && error.errors.length === 0;
 
 // 다시 요청해도 소용없는 접근 오류는 6-1 상세 조회와 같이 회원 홈(5-1)으로 보냅니다.
 // 404는 안내 후, 403은 안내 없이 이동합니다. 401은 MemberGuard가 로그인 화면으로 보냅니다.

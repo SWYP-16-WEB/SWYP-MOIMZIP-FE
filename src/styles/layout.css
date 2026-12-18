@@ -55,6 +55,38 @@
   }
 }
 
+/*
+ * 화면별 배경 (QA 보드 BUG-004 배경 3종). 화면 최상위 요소에 붙이면 공통 좌우 그라디언트를 가린다.
+ * - screen-bg-plain: 기본 단색
+ * - screen-bg-center: 기본 단색 + 블루 센터 그라디언트 (Figma 3-2 Ellipse 2, 빛 중심이 화면 중앙보다 36.5px 아래)
+ */
+@utility screen-bg-plain {
+  isolation: isolate;
+
+  &::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: '';
+    background-color: var(--color-bg-primary);
+  }
+}
+
+@utility screen-bg-center {
+  isolation: isolate;
+
+  &::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: '';
+    background: url('/images/background-glow-center.svg') center calc(50% + 3.65rem) / 77.52rem
+      94.12rem no-repeat var(--color-bg-primary);
+  }
+}
+
 /* 스크롤은 유지하고 스크롤바만 숨긴다. (앱 열 스크롤 영역 등) */
 @utility scrollbar-hide {
   scrollbar-width: none;

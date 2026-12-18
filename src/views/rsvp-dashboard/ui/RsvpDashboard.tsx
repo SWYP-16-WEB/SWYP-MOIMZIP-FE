@@ -62,36 +62,36 @@ export const RsvpDashboard = ({ data, reminderHref }: RsvpDashboardProps) => {
   return (
     <div className='flex h-dvh flex-col'>
       <RsvpDashboardHeader />
-      <main className='relative flex min-h-0 flex-1 flex-col'>
-        <PageIntro title={`${title} 참석현황`} />
-
-        <section aria-label='응답 현황' className='mt-[4.1rem]'>
+      <PageIntro title={`${title} 참석현황`} />
+      {/* 제목 아래와 각 블록 사이를 모두 3rem 띄웁니다. 명단만 남은 높이를 채우고 안쪽에서 스크롤합니다. */}
+      <main className='relative flex min-h-0 flex-1 flex-col gap-[3rem] pt-[3rem]'>
+        <section aria-label='응답 현황'>
           <dl className='grid grid-cols-2 gap-[1.6rem]'>
             <RsvpCountCard label='참석' count={attendingCount} />
             <RsvpCountCard label='불참석' count={declinedCount} />
           </dl>
         </section>
 
-        <section aria-label='응답자 명단' className='mt-[1.8rem] flex min-h-0 flex-1 flex-col'>
-          <ul aria-label='카드 색상 안내' className='flex gap-[0.6rem]'>
-            {ATTENDANCES.map((attendance) => (
-              <li key={attendance} className='flex'>
-                <AttendanceBadge attendance={attendance} />
-              </li>
-            ))}
-          </ul>
+        <ul aria-label='카드 색상 안내' className='flex gap-[0.6rem]'>
+          {ATTENDANCES.map((attendance) => (
+            <li key={attendance} className='flex'>
+              <AttendanceBadge attendance={attendance} />
+            </li>
+          ))}
+        </ul>
 
+        <section aria-label='응답자 명단' className='flex min-h-0 flex-1 flex-col'>
           {rsvps.length === 0 ? (
             <p className='flex flex-1 items-center justify-center py-[4rem] text-center body-md-14 break-keep whitespace-pre-line text-text-white/70'>
               {EMPTY_MESSAGE}
             </p>
           ) : (
-            <div className='mt-[1.9rem] scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain'>
-              {/* 마지막 카드가 리마인드 버튼(하단 영역 8.7rem) 위로 2rem 떨어져 올라오도록 아래 여백을 둡니다. */}
+            <div className='scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+              {/* 마지막 카드가 리마인드 버튼(하단 영역 7.2rem) 위로 2rem 떨어져 올라오도록 아래 여백을 둡니다. */}
               <ul
                 className={cn(
                   'flex flex-col gap-[1rem]',
-                  reminderAction ? 'pb-[10.7rem]' : 'pb-[3.5rem]',
+                  reminderAction ? 'pb-[9.2rem]' : 'pb-[3.5rem]',
                 )}
               >
                 {rsvps.map((rsvp) => (

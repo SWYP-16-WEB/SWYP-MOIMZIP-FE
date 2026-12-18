@@ -2,7 +2,7 @@ import type { EventDetail, UpdateEventRequest } from '@/entities/event';
 import { isApiError } from '@/shared/api/apiError';
 
 import { type EventFormValues, getEventAt } from './eventForm';
-import { PHOTO_ERROR_MESSAGE } from './photoValidation';
+import { PHOTO_ERROR_MESSAGE, PHOTO_FILE_ERROR_CODES } from './photoValidation';
 
 export const getEditFormValues = (event: EventDetail): EventFormValues => ({
   title: event.title,
@@ -62,7 +62,6 @@ const EDIT_ERROR_FIELDS: Partial<Record<string, (keyof EventFormValues)[]>> = {
 };
 const getFormFields = (field: string) =>
   Object.hasOwn(EDIT_ERROR_FIELDS, field) ? (EDIT_ERROR_FIELDS[field] ?? []) : [];
-const PHOTO_FILE_ERROR_CODES = ['FILE_TOO_LARGE', 'UNSUPPORTED_FILE_TYPE'];
 
 interface EditFieldFailure {
   fields: (keyof EventFormValues)[];

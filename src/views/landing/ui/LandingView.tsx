@@ -42,42 +42,41 @@ export const LandingView = () => {
   return (
     <>
       <Header center={<HomeLogo />} right={<HeaderMyPageButton onClick={handleLoginClick} />} />
-      <main className='flex flex-1 flex-col'>
-        <PageIntro
-          title='새로운 이벤트를 만들어보세요'
-          description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
-        />
-        {/* 새 이벤트 만들기 */}
+      <PageIntro
+        title='새로운 이벤트를 만들어보세요'
+        description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
+      />
+      <main className='flex flex-1 flex-col gap-[3rem]'>
+        {/* 새 이벤트 만들기. 봉투 위·버튼 아래 여백(Figma 기준 1.2rem·5.1rem)을 맞추도록 아래쪽 여백을 더 둡니다. */}
         <section
           aria-label='새 이벤트 만들기'
-          className='relative flex flex-1 flex-col items-center justify-center gap-[2rem] pt-[6.6rem] pb-[2.4rem]'
+          className='flex flex-1 flex-col items-center justify-center pb-[4.3rem]'
         >
-          {/* 봉투 뒤의 그림자 */}
-          <span
-            aria-hidden='true'
-            className='pointer-events-none absolute top-1/2 left-1/2 size-[32rem] -translate-1/2 rounded-full bg-bg-primary/8 blur-[2.6rem]'
-          />
-          <Image
-            src={invitationImage}
-            alt=''
-            unoptimized
-            loading='eager'
-            className='relative size-[29.9rem] translate-x-[0.35rem]'
-          />
+          {/* 이미지(그림자 포함 42.4rem)가 콘텐츠 폭보다 넓으므로 화면 폭까지 넓힌 뒤 좌우 넘침만 잘라 가로 스크롤을 막습니다. */}
+          <div className='mx-[-2rem] flex justify-center self-stretch overflow-x-clip'>
+            <Image
+              src={invitationImage}
+              alt=''
+              unoptimized
+              loading='eager'
+              className='size-[42.4rem] max-w-none shrink-0'
+            />
+          </div>
+          {/* 버튼은 이미지의 그림자 영역에 겹쳐 봉투 아래 3rem에 둡니다. */}
           <PrimaryButton
             size='small'
             onClick={() => {
               trackEvent('click_create_event', { user_type: 'light' });
               router.push(ROUTES.createType);
             }}
-            className='rounded-[2.4rem] px-[1.3rem] py-[1.1rem]'
+            className='relative mt-[-4.2rem] rounded-[2.4rem] px-[1.25rem] py-[1.1rem]'
           >
             새 이벤트 만들기
           </PrimaryButton>
         </section>
 
         {/* 비회원 초대장 관리 코드 입력.*/}
-        <section aria-label='관리 코드로 참석 현황 보기' className='pb-[3rem]'>
+        <section aria-label='관리 코드로 참석 현황 보기'>
           <HostCodeForm form={hostCodeForm} />
         </section>
 

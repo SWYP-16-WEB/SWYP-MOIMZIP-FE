@@ -20,6 +20,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import {
+  AI_RETRY_MESSAGE,
   AI_UNAVAILABLE_MESSAGE,
   countAiFailures,
   getChecklistNotice,
@@ -166,7 +167,12 @@ export const useEventChecklist = (eventId: string) => {
     scope,
     mutationFn: (fields: ChecklistItemRequest) => createChecklistItem(eventId, fields),
     onSuccess: replaceItem,
-    onError: (error) => handleWriteError(error),
+    onError: (error) => {
+      // 다른 기기에서 추가해 서버가 50개 상한으로 막았을 수 있습니다. 목록을 다시 받아 개수를 맞춥니다.
+      if (isChecklistValidationError(error))
+        void queryClient.invalidateQueries({ queryKey, exact: true });
+      handleWriteError(error);
+    },
   });
   const updateItem = useMutation({
     mutationKey: [...queryKey, 'update'],
@@ -215,7 +221,9 @@ export const useEventChecklist = (eventId: string) => {
     errorMessage:
       generationError && aiFailures >= MAX_AI_FAILURES
         ? AI_UNAVAILABLE_MESSAGE
-        : (getChecklistNotice(error) ?? ''),
+        : generationError && aiFailures > 0
+          ? AI_RETRY_MESSAGE
+          : (getChecklistNotice(error) ?? ''),
     handleRetry: () => {
       if (!canRetry) return;
       if (query.isError) void query.refetch();
