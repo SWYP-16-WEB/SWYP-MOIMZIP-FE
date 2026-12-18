@@ -20,12 +20,10 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
   return (
     <>
       <Header left={<HeaderBackButton onClick={handleClose} />} />
-      <main className='flex flex-1 flex-col'>
+      {/* 제목·봉투·하단 버튼 사이를 모두 3rem 띄웁니다. (하단 버튼은 고정이고, 그 자리만큼 FixedFooter가 빈 칸을 둡니다) */}
+      <main className='flex flex-1 flex-col gap-[3rem]'>
         <PageTitle>지난 이벤트의 추억이에요</PageTitle>
-        <section
-          aria-label='지난 이벤트'
-          className='mt-[1.3rem] -mb-[0.578rem] flex flex-1 flex-col'
-        >
+        <section aria-label='지난 이벤트' className='flex flex-1 flex-col'>
           {/*
             내지 안에서 스크롤하면 하단 문구가 봉투 앞면에 가려져, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다.
             1-3 시안의 봉투 위치(내지 하단부터 봉투 하단까지)는 그대로 두기 위해 growable 대신 내지 높이만 바꿉니다.
