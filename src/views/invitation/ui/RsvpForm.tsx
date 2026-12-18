@@ -75,7 +75,7 @@ export const RsvpForm = ({ shareCode }: RsvpFormProps) => {
           </p>
         </div>
       </form>
-      <Footer className='mt-[1.6rem]'>
+      <Footer>
         <FooterButtonGroup role='group' aria-label='참석 여부 선택'>
           <FooterGroupButton
             type='button'
