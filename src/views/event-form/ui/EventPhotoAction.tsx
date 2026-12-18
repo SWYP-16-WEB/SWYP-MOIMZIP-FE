@@ -50,8 +50,6 @@ export const EventPhotoAction = ({ photo, disabled }: EventPhotoActionProps) => 
           aria-expanded={hasPhoto ? menuOpen : undefined}
           aria-controls={menuOpen ? menuId : undefined}
           aria-busy={status === 'uploading'}
-          aria-invalid={status === 'error' || undefined}
-          className={status === 'error' ? 'text-text-error' : undefined}
           selected={hasPhoto}
           disabled={disabled}
           onClick={handlePhotoClick}
