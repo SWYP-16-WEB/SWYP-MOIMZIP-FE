@@ -27,13 +27,13 @@ export const FixedFooter = ({ ref, className, ...props }: FixedFooterProps) => {
       <div
         aria-hidden='true'
         className='mt-auto shrink-0'
-        style={{ height: height ?? 'calc(5.2rem + max(3.5rem, env(safe-area-inset-bottom)))' }}
+        style={{ height: height ?? 'calc(5.2rem + max(2rem, env(safe-area-inset-bottom)))' }}
       />
       <div
         {...props}
         ref={footerRef}
         className={cn(
-          'fixed-center bottom-0 z-40 flex flex-col items-center gap-[1.7rem] px-[2rem] pb-[max(3.5rem,env(safe-area-inset-bottom))]',
+          'fixed-center bottom-0 z-40 flex flex-col items-center gap-[1.7rem] px-[2rem] pb-[max(2rem,env(safe-area-inset-bottom))]',
           className,
         )}
       />

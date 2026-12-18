@@ -85,10 +85,11 @@ export const ChecklistScreen = ({
             ? '준비물을 추천하고 있어요'
             : `${items.length}개 항목 중 ${completedCount}개 완료`}
         </PageTitle>
+        {/* 7-1 시안: 원형 진행률 142px, [항목 추가하기] 325px (진행률 원은 시안에서 141px 높이) */}
         <CircularProgress
           value={progress}
           aria-label='준비물 체크리스트 진행률'
-          className='mt-[3.2rem] self-center'
+          className='mt-[4.2rem] self-center'
         >
           <Image
             src={EVENT_TYPE_META[eventType].image}
@@ -99,7 +100,7 @@ export const ChecklistScreen = ({
         </CircularProgress>
         <TextButton
           variant='lime'
-          className='mt-[4.2rem] shrink-0 self-center'
+          className='mt-[4.3rem] shrink-0 self-center'
           aria-disabled={isLocked || editor.isPending}
           disabled={editor.isPending || unavailable}
           onClick={editor.handleAdd}
