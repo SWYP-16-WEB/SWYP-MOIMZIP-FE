@@ -53,7 +53,8 @@ const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
     <>
       {/* 저장 전 이탈을 막기 위해 로고는 누를 수 없게 둡니다. */}
       <Header left={<HeaderBackButton onClick={handleBack} />} center={<HeaderLogo disabled />} />
-      <main className='flex flex-1 flex-col'>
+      {/* 제목·본문·하단 영역 사이를 모두 3rem 띄웁니다. */}
+      <main className='flex flex-1 flex-col gap-[3rem]'>
         <PageTitle className='mt-[2rem]'>프로필 설정</PageTitle>
         <form
           id={formId}
@@ -97,7 +98,7 @@ const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
             />
           </ProfileContent>
         </form>
-        <Footer className='pt-[2.4rem]'>
+        <Footer>
           <FooterButton type='submit' form={formId} disabled={!canSubmit}>
             완료
           </FooterButton>
