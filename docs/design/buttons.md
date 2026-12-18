@@ -121,7 +121,7 @@ import { KakaoLoginButton } from '@/features/auth';
 
 ## 하단 영역 버튼 (`Footer`)
 
-화면 맨 아래 버튼·탭바는 하단 영역 `Footer` 안에 부품을 넣어 만듭니다. `Footer`가 맨 아래 배치와 아래 여백 3.5rem을 맡으므로 화면에서 여백을 다시 넣지 않습니다.
+화면 맨 아래 버튼·탭바는 하단 영역 `Footer` 안에 부품을 넣어 만듭니다. `Footer`가 맨 아래 배치와 아래 여백 2rem과 스크롤 시 하단 고정을 맡으므로 화면에서 여백을 다시 넣지 않습니다.
 
 ```tsx
 import { Footer, FooterButton, FooterButtonGroup, FooterGroupButton, FooterNav } from '@/shared/ui';

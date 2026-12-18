@@ -19,7 +19,8 @@ export const LoginView = () => {
         <section aria-label='카카오 로그인' className='flex flex-1 items-center justify-center'>
           <KakaoLoginButton type='button' onClick={handleLogin} />
         </section>
-        <Footer>
+        {/* 하단 안내는 CTA 버튼이 아니어서, 짧은 화면에서 로그인 버튼을 가리지 않도록 고정하지 않습니다. */}
+        <Footer className='static'>
           <ul className='flex min-h-[13.5rem] w-full list-disc flex-col justify-center gap-[1.8rem] rounded-[1rem] bg-brand-primary/10 py-[1rem] pr-[1.5rem] pl-[3rem] caption-rg-12 break-keep text-brand-light'>
             <li>
               <a

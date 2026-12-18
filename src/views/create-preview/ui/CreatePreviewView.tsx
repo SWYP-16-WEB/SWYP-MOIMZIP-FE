@@ -32,7 +32,8 @@ export const CreatePreviewView = () => {
   } = useCreatePreview();
 
   return (
-    <>
+    // 3-4는 기본 단색 배경입니다(BUG-004).
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} disabled={isSubmitting} />} />
       <main className='flex flex-1 flex-col' aria-busy={!invitation || isSubmitting}>
         <PageTitle>초대장을 확인해주세요</PageTitle>
@@ -44,7 +45,7 @@ export const CreatePreviewView = () => {
             </TextButton>
           </div>
         ) : null}
-        <section aria-label='초대장 미리보기' className='relative mt-[1.3rem] flex flex-1 flex-col'>
+        <section aria-label='초대장 미리보기' className='relative mt-[1.5rem] flex flex-1 flex-col'>
           {invitation && eventType ? (
             <Envelope
               scrollable
@@ -61,8 +62,8 @@ export const CreatePreviewView = () => {
               <InvitationCard invitation={invitation} />
             </Envelope>
           ) : null}
-          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. */}
-          <Footer className='relative z-40 -mt-[6.3rem]'>
+          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. 버튼 아래 여백(2rem)이 줄어도 봉투 위치는 그대로 두도록 겹침 값을 맞춥니다. */}
+          <Footer className='-mt-[4.8rem]'>
             <TextButton
               type='button'
               variant='lime'
@@ -71,7 +72,8 @@ export const CreatePreviewView = () => {
             >
               {hasReminder ? '게스트 리마인드 알림 수정하기' : '게스트 리마인드 알림 설정하기'}
             </TextButton>
-            <div role={failed ? 'alert' : undefined}>
+            {/* 오류가 없을 때는 자리를 차지하지 않아 리마인드 버튼과 하단 버튼 사이가 시안대로 1.5rem입니다. */}
+            <div role={failed ? 'alert' : undefined} className='empty:hidden'>
               {fieldErrors.map(({ field, message }) => (
                 <p key={JSON.stringify([field, message])} className='caption-rg-12 text-text-error'>
                   {message}
@@ -89,6 +91,6 @@ export const CreatePreviewView = () => {
           </Footer>
         </section>
       </main>
-    </>
+    </div>
   );
 };

@@ -70,15 +70,23 @@ export const InvitationView = ({ shareCode }: InvitationViewProps) => {
   return (
     <>
       <Header center={<HomeLogo />} />
-      <main className='flex flex-1 flex-col'>
-        <PageTitle>{getInvitationTypeName(invitation)}에 초대합니다</PageTitle>
-        {/* 수정 이력은 카드 안이 아니라 제목 바로 아래(아이콘 위)에 표시합니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다. */}
-        <p className='h-[1.8rem] text-center caption-rg-12 text-text-white/50'>
-          {invitation.edited ? '수정됨' : null}
-        </p>
+      {/*
+        블록 사이 간격: 응답 폼은 1.5rem, 응답 종료·기응답 안내는 제목 위치(5rem 아래) 기준 5rem입니다.
+        안내 상태는 수정 이력 줄(1.8rem + 0.5rem)만큼 뺀 2.7rem을 두고, 안내 문구와 버튼 사이는 Footer에서 5rem 띄웁니다.
+      */}
+      <main className={cn('flex flex-1 flex-col', notice ? 'gap-[2.7rem]' : 'gap-[1.5rem]')}>
+        <div>
+          <PageTitle>{getInvitationTypeName(invitation)}에 초대합니다</PageTitle>
+          {/*
+            수정 이력은 카드 안이 아니라 제목 바로 아래(아이콘 위)에 표시합니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다.
+            시안의 제목 영역은 수정 이력 아래 0.5rem까지입니다. (6-1과 같은 위치·색)
+          */}
+          <p className='mb-[0.5rem] h-[1.8rem] text-center caption-rg-12 text-text-white'>
+            {invitation.edited ? '수정됨' : null}
+          </p>
+        </div>
         <Envelope
           size='small'
-          className={cn(notice ? 'mt-[5.2rem]' : 'mt-[2.2rem]')}
           icon={
             <Image
               src={EVENT_TYPE_META[invitation.eventType].image}
@@ -93,7 +101,7 @@ export const InvitationView = ({ shareCode }: InvitationViewProps) => {
 
         {showsForm ? <RsvpForm shareCode={shareCode} /> : null}
         {notice ? (
-          <Footer>
+          <Footer className='gap-[5rem]'>
             <p className='text-center caption-rg-12 break-keep whitespace-pre-line text-text-white'>
               {notice}
             </p>

@@ -23,7 +23,7 @@ export const useLogin = () => {
   // 카카오 인증 취소·실패 시 /login?error=...로 돌아옵니다. 새로고침해도 다시 뜨지 않게 쿼리를 지웁니다.
   useEffect(() => {
     if (!hasLoginError) return;
-    showToast('로그인에 실패했어요. 다시 시도해 주세요.');
+    showToast('로그인에 실패했어요.\n다시 시도해 주세요.');
     router.replace(ROUTES.login);
   }, [hasLoginError, router, showToast]);
 
