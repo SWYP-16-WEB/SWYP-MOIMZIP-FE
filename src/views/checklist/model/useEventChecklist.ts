@@ -20,6 +20,7 @@ import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 import {
+  AI_RETRY_MESSAGE,
   AI_UNAVAILABLE_MESSAGE,
   countAiFailures,
   getChecklistNotice,
@@ -220,7 +221,9 @@ export const useEventChecklist = (eventId: string) => {
     errorMessage:
       generationError && aiFailures >= MAX_AI_FAILURES
         ? AI_UNAVAILABLE_MESSAGE
-        : (getChecklistNotice(error) ?? ''),
+        : generationError && aiFailures > 0
+          ? AI_RETRY_MESSAGE
+          : (getChecklistNotice(error) ?? ''),
     handleRetry: () => {
       if (!canRetry) return;
       if (query.isError) void query.refetch();

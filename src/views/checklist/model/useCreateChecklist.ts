@@ -13,6 +13,7 @@ import { useToast } from '@/shared/ui';
 
 import { getGeneratedChecklistPatch } from './checklistDraft';
 import {
+  AI_RETRY_MESSAGE,
   AI_UNAVAILABLE_MESSAGE,
   countAiFailures,
   getChecklistNotice,
@@ -135,7 +136,9 @@ export const useCreateChecklist = (
       ? ''
       : failures >= MAX_AI_FAILURES
         ? AI_UNAVAILABLE_MESSAGE
-        : (getChecklistNotice(latest?.error) ?? ''),
+        : failures > 0
+          ? AI_RETRY_MESSAGE
+          : (getChecklistNotice(latest?.error) ?? ''),
     handleRetry,
     items: draft.checklistItems,
     handleToggle,

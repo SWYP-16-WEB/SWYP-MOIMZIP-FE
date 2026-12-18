@@ -3,6 +3,8 @@ import { isApiError, isSessionError } from '@/shared/api/apiError';
 const getErrorCode = (error: unknown) => (isApiError(error) ? error.code : null);
 
 export const CHECKLIST_ENDED_MESSAGE = '종료된 이벤트는 수정할 수 없어요.';
+// AI 추천(API-02·22) 1회 실패 안내입니다. 2회 연속 실패하면 AI_UNAVAILABLE_MESSAGE로 바꿉니다. (2026-12-18 기획 확정)
+export const AI_RETRY_MESSAGE = 'AI 추천을 불러오지 못했어요. 다시 시도해 주세요.';
 export const AI_UNAVAILABLE_MESSAGE =
   '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.';
 const EVENT_NOT_FOUND_MESSAGE = '존재하지 않거나 보관 기간이 만료된 이벤트예요.';
