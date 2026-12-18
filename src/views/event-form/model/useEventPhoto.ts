@@ -8,7 +8,7 @@ import { useToast } from '@/shared/ui';
 
 import { getPhotoError, getPhotoUploadErrorMessage } from './photoValidation';
 
-export type EventPhotoStatus = 'idle' | 'uploading' | 'error';
+export type EventPhotoStatus = 'idle' | 'uploading';
 
 interface UseEventPhotoOptions {
   hasPhoto: boolean;
@@ -32,11 +32,8 @@ export const useEventPhoto = ({ hasPhoto, onUploaded, onRemove }: UseEventPhotoO
   // 화면을 벗어나면 진행 중인 업로드를 취소합니다. mutate 콜백도 언마운트 뒤에는 실행되지 않습니다.
   useEffect(() => () => controller.current?.abort(), []);
 
-  const status: EventPhotoStatus = mutation.isPending
-    ? 'uploading'
-    : mutation.isError
-      ? 'error'
-      : 'idle';
+  // 실패해도 사진 버튼은 원래 상태(사진 없음 파란 원, 첨부 후 회색 원)로 둡니다. 시안에 실패 상태가 없습니다.
+  const status: EventPhotoStatus = mutation.isPending ? 'uploading' : 'idle';
 
   const handleSelect = (file: File | undefined) => {
     if (!file) return;
