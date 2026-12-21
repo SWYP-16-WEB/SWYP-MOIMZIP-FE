@@ -1,7 +1,7 @@
 name: Deploy
 
-# main에 push(= develop → main 머지)되면 개인 fork 저장소의 main을 동일하게 맞춥니다.
-# fork 저장소에 연결된 배포 서비스가 이 변경을 받아 배포합니다.
+# main·develop에 push되면 개인 fork 저장소의 같은 브랜치를 동일하게 맞춥니다.
+# fork 저장소에 연결된 Vercel이 main은 Production, develop은 Preview(test.moimzip.kr)로 배포합니다.
 on:
   push:
     branches: [main, develop]
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync-fork-main
+  group: sync-fork-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -21,14 +21,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout main
+      - name: Checkout pushed branch
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.AUTO_ACTIONS }}
           fetch-depth: 0
-          ref: main
 
-      - name: Push main to forked repo
+      - name: Push branch to forked repo
         env:
           TOKEN: ${{ secrets.AUTO_ACTIONS }}
-        run: git push -f "https://x-access-token:${TOKEN}@github.com/seunghye-rain/SWYP-MOIMZIP-FE.git" "${GITHUB_REF_NAME}:${GITHUB_REF_NAME}"
+        run: git push -f "https://x-access-token:${TOKEN}@github.com/seunghye-rain/SWYP-MOIMZIP-FE.git" "HEAD:refs/heads/${GITHUB_REF_NAME}"
