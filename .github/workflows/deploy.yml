@@ -4,7 +4,7 @@ name: Deploy
 # fork 저장소에 연결된 배포 서비스가 이 변경을 받아 배포합니다.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -31,4 +31,4 @@ jobs:
       - name: Push main to forked repo
         env:
           TOKEN: ${{ secrets.AUTO_ACTIONS }}
-        run: git push -f "https://x-access-token:${TOKEN}@github.com/seunghye-rain/SWYP-MOIMZIP-FE.git" main
+        run: git push -f "https://x-access-token:${TOKEN}@github.com/seunghye-rain/SWYP-MOIMZIP-FE.git" "${GITHUB_REF_NAME}:${GITHUB_REF_NAME}"
