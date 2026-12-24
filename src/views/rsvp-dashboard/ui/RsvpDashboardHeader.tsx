@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { saveLoginEntryPoint, useAuth } from '@/entities/user';
 import { HomeLogo } from '@/features/auth';
 import { ROUTES } from '@/shared/config/routes';
-import { Header, HeaderMyPageButton } from '@/shared/ui';
+import { Header, HeaderBackButton, HeaderMyPageButton } from '@/shared/ui';
 
 // 4-2 헤더: 로고는 권한별 홈, 유저 아이콘은 비회원(라이트 호스트) 1-5 로그인 / 회원 5-3 마이페이지
 export const RsvpDashboardHeader = () => {
@@ -21,8 +21,13 @@ export const RsvpDashboardHeader = () => {
     router.push(ROUTES.login);
   };
 
+  const handleBack = () => {
+    router.back();
+  };
+
   return (
     <Header
+      left={<HeaderBackButton onClick={handleBack} />}
       center={<HomeLogo />}
       right={
         <HeaderMyPageButton
