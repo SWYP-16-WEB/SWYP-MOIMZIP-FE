@@ -69,12 +69,10 @@ export const CreateShareView = () => {
                 size='small'
                 className={cn(
                   'my-auto -translate-x-[0.513%]',
-                  // 시안 배치: 4-1-3은 봉투가 안내 문구 아래 10px·관리 코드 칸 위 18px(390×740), 화면 높이가 844px 이상이면 15px·48px입니다.
+                  // 시안 배치: 4-1-3은 봉투가 안내 문구 아래 10px·관리 코드 칸 위 18px입니다. (740px 시안)
                   // 회원 4-1은 아이콘이 제목 아래 70px부터 시작합니다.
                   // 화면이 더 높으면 남는 공간을 위아래에 나눠 가운데에 둡니다.
-                  result.hostCode
-                    ? 'pt-[1rem] pb-[1.8rem] [@media(min-height:844px)]:pt-[1.5rem] [@media(min-height:844px)]:pb-[4.8rem]'
-                    : 'pt-[7rem] pb-[6.3rem]',
+                  result.hostCode ? 'pt-[1rem] pb-[1.8rem]' : 'pt-[7rem] pb-[6.3rem]',
                 )}
                 icon={
                   <Image
@@ -101,12 +99,12 @@ export const CreateShareView = () => {
           </section>
           {/*
             하단 버튼 위에 복사 토스트(4.4rem)가 뜨므로, 6-1처럼 토스트 위아래 간격(1.5rem)까지 더해 7.4rem을 둡니다.
-            4-1-3은 화면 높이가 844px보다 짧으면 토스트가 관리 코드 칸 위에 뜨므로(data-toast-raised) 1rem만 둡니다.
+            4-1-3은 토스트가 관리 코드 칸 위에 뜨므로(data-toast-raised) 1rem만 둡니다.
           */}
           <div
             className={cn(
               'flex shrink-0 flex-col gap-[1.5rem]',
-              result.hostCode ? 'mb-[1rem] [@media(min-height:844px)]:mb-[7.4rem]' : 'mb-[7.4rem]',
+              result.hostCode ? 'mb-[1rem]' : 'mb-[7.4rem]',
             )}
           >
             {showResultError ? (

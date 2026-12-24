@@ -52,7 +52,11 @@ export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
           </p>
         </section>
 
-        <section aria-label='초대장' className='flex flex-col'>
+        {/*
+          화면이 시안(740px)보다 길면 남는 공간을 봉투 위아래로 나눠, 봉투를 제목과 칩 사이 가운데에 둡니다.
+          칩·링크 칸은 하단 버튼 쪽에 붙어 있어 링크 복사 토스트가 늘 칩 위에 뜹니다.
+        */}
+        <section aria-label='초대장' className='my-auto flex flex-col'>
           {/* 시안에서 봉투·아이콘이 가운데보다 2px 왼쪽에 있습니다. (2 / 390) */}
           <Envelope
             size='small'
@@ -73,8 +77,8 @@ export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
         <section
           role='group'
           aria-label='초대장 관리'
-          // 봉투와 3.7rem(gap 1rem + 2.7rem) 이상 띄우고, 화면이 길면 칩·링크 칸을 하단 버튼 쪽에 붙여 토스트가 늘 칩 위에 오게 합니다.
-          className='mt-auto flex flex-wrap justify-center gap-[1rem] pt-[2.7rem]'
+          // 봉투 영역과 4.7rem(gap 1rem + 3.7rem) 이상 띄웁니다. (740px 시안: 봉투 영역 하단 523 → 칩 570)
+          className='flex flex-wrap justify-center gap-[1rem] pt-[3.7rem]'
         >
           <TextButton variant='lime' onClick={handleEdit}>
             수정하기
