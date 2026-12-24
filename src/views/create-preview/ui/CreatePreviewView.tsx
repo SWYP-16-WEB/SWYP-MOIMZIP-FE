@@ -46,14 +46,11 @@ export const CreatePreviewView = () => {
           </div>
         ) : null}
         {/*
-          화면 높이에 따라 시안이 다릅니다. 800px 이상은 844px 시안, 그보다 짧으면 740px 시안을 따릅니다.
-          740px 시안은 봉투가 화면 바닥까지 닿고 하단 영역이 그 위에 놓이므로, 둘을 grid의 같은 칸에 겹칩니다.
+          740px 시안 기준입니다. (840px 이하 화면에서 스크롤이 생기지 않도록 시안을 740px로 맞춤)
+          봉투가 화면 바닥까지 닿고 하단 영역이 그 위에 놓이므로, 둘을 grid의 같은 칸에 겹칩니다.
           이때 봉투 앞면 그림자가 화면 밖으로 나가 스크롤이 생기지 않도록 세로도 잘라냅니다.
         */}
-        <section
-          aria-label='초대장 미리보기'
-          className='relative mt-[1.5rem] flex flex-1 flex-col [@media(max-height:799px)]:mt-[1rem] [@media(max-height:799px)]:grid'
-        >
+        <section aria-label='초대장 미리보기' className='relative mt-[1rem] grid flex-1'>
           {/*
             내지 안에서만 스크롤하면 나머지 영역이 고정되어 읽기 어려워, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다(#182).
             growable의 기본값은 3-2 시안 기준이라, 내지 높이와 내지 하단부터 봉투 하단까지의 여백은 3-4 시안 값으로 바꿉니다.
@@ -61,9 +58,9 @@ export const CreatePreviewView = () => {
           {invitation && eventType ? (
             <Envelope
               growable
-              className='flex-1 [@media(max-height:799px)]:overflow-y-clip [@media(max-height:799px)]:[grid-area:1/1]'
-              stageClassName='pb-[18.026cqw] [@media(max-height:799px)]:pb-[30.462cqw]'
-              paperClassName='[@media(max-height:799px)]:min-h-[102.564cqw]'
+              className='flex-1 overflow-y-clip [grid-area:1/1]'
+              stageClassName='pb-[30.462cqw]'
+              paperClassName='min-h-[102.564cqw]'
               icon={
                 <Image
                   src={EVENT_TYPE_META[eventType].image}
@@ -74,14 +71,11 @@ export const CreatePreviewView = () => {
               }
             >
               {/* 마지막 문구가 봉투 앞면 위에 오도록 내지 하단부터 앞면 상단까지의 높이를 아래 여백으로 둡니다. */}
-              <InvitationCard
-                invitation={invitation}
-                className='pb-[38.172cqw] [@media(max-height:799px)]:pb-[25.736cqw]'
-              />
+              <InvitationCard invitation={invitation} className='pb-[25.736cqw]' />
             </Envelope>
           ) : null}
-          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. 버튼 아래 여백(2rem)이 줄어도 봉투 위치는 그대로 두도록 겹침 값을 맞춥니다. */}
-          <Footer className='-mt-[4.8rem] [@media(max-height:799px)]:mt-auto [@media(max-height:799px)]:gap-[1rem] [@media(max-height:799px)]:[grid-area:1/1]'>
+          {/* 봉투 위 같은 칸 맨 아래에 리마인드 링크와 버튼을 1rem 간격으로 겹쳐 둡니다. */}
+          <Footer className='mt-auto gap-[1rem] [grid-area:1/1]'>
             <TextButton
               type='button'
               variant='lime'

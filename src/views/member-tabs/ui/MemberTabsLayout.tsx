@@ -23,8 +23,13 @@ export const MemberTabsLayout = ({ children }: MemberTabsLayoutProps) => {
         right={<HeaderMyPageButton onClick={() => router.push(ROUTES.myPage)} />}
       />
       {children}
-      <Footer fixed>
-        <FooterNav items={MEMBER_NAV_ITEMS} aria-label='회원 메뉴' />
+      {/* 탭바 양옆 빈 곳을 눌러도 아래 목록이 눌리도록, 하단 영역은 터치를 통과시키고 탭바만 받습니다. */}
+      <Footer fixed className='pointer-events-none'>
+        <FooterNav
+          items={MEMBER_NAV_ITEMS}
+          aria-label='회원 메뉴'
+          className='pointer-events-auto'
+        />
       </Footer>
     </>
   );
