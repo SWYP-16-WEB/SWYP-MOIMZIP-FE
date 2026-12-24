@@ -5,6 +5,12 @@ import localFont from 'next/font/local';
 import Script from 'next/script';
 
 import { GA_MEASUREMENT_ID, GA_SCRIPT_URL, GTAG_INIT_SCRIPT } from '@/shared/analytics';
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_OPEN_GRAPH,
+  SITE_TWITTER,
+} from '@/shared/config/siteMetadata';
 import { KAKAO_JAVASCRIPT_KEY, KAKAO_SDK_URL } from '@/shared/sdk/kakao';
 import { ToastViewport } from '@/shared/ui';
 
@@ -29,18 +35,8 @@ export const viewport: Viewport = {
 
 // 파비콘·공유 이미지는 public/images에 두고 경로를 직접 연결합니다.
 // SVG 파비콘을 못 쓰는 브라우저(Safari 등)를 위해 PNG를 함께 두고, iOS 홈 화면 아이콘은 180px PNG를 씁니다.
-const SITE_DESCRIPTION =
-  '모임 컨셉 기획부터 초대장 배포, 참석자 취합, AI 준비물 체크리스트까지 하나로 끝내는 올인원 플래너';
-
-const OG_IMAGE = {
-  url: '/images/og-image.png',
-  width: 1200,
-  height: 630,
-  alt: '모임Zip 대표 이미지',
-};
-
 export const metadata: Metadata = {
-  title: '모임Zip',
+  title: SITE_NAME,
   description: SITE_DESCRIPTION,
   icons: {
     icon: [
@@ -49,20 +45,8 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: '/images/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  openGraph: {
-    title: '모임Zip',
-    description: SITE_DESCRIPTION,
-    siteName: '모임Zip',
-    locale: 'ko_KR',
-    type: 'website',
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: '모임Zip',
-    description: SITE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
+  openGraph: SITE_OPEN_GRAPH,
+  twitter: SITE_TWITTER,
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
