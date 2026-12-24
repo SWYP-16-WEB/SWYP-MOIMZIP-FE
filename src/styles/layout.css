@@ -56,13 +56,11 @@
 }
 
 /*
- * 짧은 화면(740px 시안)에서 하단 버튼 바로 위에 토스트 자리가 없는 화면(4-1-3)의 토스트 위치
+ * 하단 버튼 바로 위에 토스트 자리가 없는 화면(4-1-3)의 토스트 위치
  * 화면 최상위 요소에 data-toast-raised를 붙이면, 토스트가 관리 코드 칸 위(버튼 위 9.8rem)에 뜬다.
  */
-@media (max-height: 843px) {
-  body:has([data-toast-raised]) {
-    --toast-bottom: calc(15rem + max(2rem, env(safe-area-inset-bottom)));
-  }
+body:has([data-toast-raised]) {
+  --toast-bottom: calc(15rem + max(2rem, env(safe-area-inset-bottom)));
 }
 
 /*
