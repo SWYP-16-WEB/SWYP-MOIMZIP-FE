@@ -5,7 +5,7 @@ const USAGE_ID = 'host-code-usage';
 
 // 화면 제목 바로 아래에 두는 관리 코드 안내
 export const HostCodeDescription = () => (
-  <p id={DESCRIPTION_ID} className='mt-[1rem] text-center caption-rg-12 break-keep'>
+  <p id={DESCRIPTION_ID} className='mt-[0.5rem] text-center caption-rg-12 break-keep'>
     초대장 관리 코드는 한 번만 확인할 수 있어요.
     <br />
     이후에는 다시 확인할 수 없으니, 코드를 꼭 복사해 보관해 주세요.

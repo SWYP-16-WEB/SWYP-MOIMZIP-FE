@@ -81,7 +81,7 @@ export const InvitationView = ({ shareCode }: InvitationViewProps) => {
             수정 이력은 카드 안이 아니라 제목 바로 아래(아이콘 위)에 표시합니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다.
             시안의 제목 영역은 수정 이력 아래 0.5rem까지입니다. (6-1과 같은 위치·색)
           */}
-          <p className='mb-[0.5rem] h-[1.8rem] text-center caption-rg-12 text-text-white'>
+          <p className='-mt-[0.5rem] mb-[0.5rem] h-[1.8rem] text-center caption-rg-12 text-text-white'>
             {invitation.edited ? '수정됨' : null}
           </p>
         </div>

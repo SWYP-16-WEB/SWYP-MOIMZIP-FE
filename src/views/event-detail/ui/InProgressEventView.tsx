@@ -44,10 +44,10 @@ export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
         수정 이력·봉투·칩·링크 칸·하단 버튼 사이를 모두 1.5rem 띄우고, 링크 복사 토스트는 링크 칸 위에 겹쳐 띄웁니다(data-toast-over-copy-field).
       */}
       <main className='flex flex-1 flex-col gap-[1.5rem]' data-toast-over-copy-field=''>
-        <section>
+        <section className='mb-[-1.5rem]'>
           <PageTitle>나의 초대장</PageTitle>
-          {/* 수정 이력은 제목 바로 아래(시안 99~117)에 둡니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다. */}
-          <p className='-mt-[0.1rem] h-[1.8rem] text-center caption-rg-12 text-text-white'>
+          {/* 수정 이력은 제목 바로 아래(제목 영역 하단보다 0.6rem 위)에 둡니다. 자리는 항상 비워 두어 봉투 위치를 고정합니다. */}
+          <p className='-mt-[0.6rem] h-[1.8rem] text-center caption-rg-12 text-text-white'>
             {event.edited ? '수정됨' : null}
           </p>
         </section>

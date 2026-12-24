@@ -50,7 +50,7 @@ export const CreatePreviewView = () => {
           봉투가 화면 바닥까지 닿고 하단 영역이 그 위에 놓이므로, 둘을 grid의 같은 칸에 겹칩니다.
           이때 봉투 앞면 그림자가 화면 밖으로 나가 스크롤이 생기지 않도록 세로도 잘라냅니다.
         */}
-        <section aria-label='초대장 미리보기' className='relative mt-[1rem] grid flex-1'>
+        <section aria-label='초대장 미리보기' className='relative mt-[0.5rem] grid flex-1'>
           {/*
             내지 안에서만 스크롤하면 나머지 영역이 고정되어 읽기 어려워, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다(#182).
             growable의 기본값은 3-2 시안 기준이라, 내지 높이와 내지 하단부터 봉투 하단까지의 여백은 3-4 시안 값으로 바꿉니다.
