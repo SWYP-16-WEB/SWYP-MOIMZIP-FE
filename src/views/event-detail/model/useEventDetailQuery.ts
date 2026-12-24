@@ -10,13 +10,14 @@ import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
 const EVENT_NOT_FOUND_MESSAGE = '존재하지 않거나 보관 기간이 만료된 이벤트예요.';
+const FORBIDDEN_MESSAGE = '접근 권한이 없는 이벤트예요.';
 
 // 다시 요청해도 소용없는 실패는 회원 홈(5-1)으로 보냅니다. 기준은 초대장 수정 화면(API-05)과 같습니다.
-// 404는 안내 후, 403(남의 이벤트)은 안내 없이 이동합니다. message가 null이면 안내하지 않습니다.
+// 404·403(남의 이벤트) 모두 안내 후 이동합니다.
 const getEventDetailRedirect = (error: unknown) => {
   const code = isApiError(error) ? error.code : null;
   if (code === 'EVENT_NOT_FOUND') return { message: EVENT_NOT_FOUND_MESSAGE };
-  if (code === 'FORBIDDEN') return { message: null };
+  if (code === 'FORBIDDEN') return { message: FORBIDDEN_MESSAGE };
   return null;
 };
 

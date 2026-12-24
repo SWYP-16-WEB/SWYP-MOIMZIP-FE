@@ -47,7 +47,8 @@ export const getEditEventFailure = (error: unknown) => {
   if (code === 'EVENT_ENDED')
     return { destination: 'event', message: '종료된 이벤트는 수정할 수 없어요.' } as const;
   if (code === 'EVENT_NOT_FOUND') return EVENT_NOT_FOUND_FAILURE;
-  if (code === 'FORBIDDEN') return { destination: 'home', message: null } as const;
+  if (code === 'FORBIDDEN')
+    return { destination: 'home', message: '접근 권한이 없는 이벤트예요.' } as const;
   return null;
 };
 
