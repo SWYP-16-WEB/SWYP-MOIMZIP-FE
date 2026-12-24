@@ -125,6 +125,8 @@ interface EnvelopeProps extends ComponentPropsWithRef<'div'> {
   // 내지를 시안 높이 이상으로 유지하고 내용만큼 늘린다. 화면이 짧으면 페이지 전체가 스크롤된다. (scrollable과 함께 쓰지 않는다)
   growable?: boolean;
   paperClassName?: string;
+  // 아이콘 크기·겹침을 화면별로 바꿀 때 쓴다.
+  iconClassName?: string;
   // 내지 하단부터 봉투 하단까지의 여백을 화면별 시안에 맞출 때 쓴다.
   stageClassName?: string;
 }
@@ -135,6 +137,7 @@ export const Envelope = ({
   scrollable = false,
   growable = false,
   paperClassName,
+  iconClassName,
   stageClassName,
   className,
   children,
@@ -161,6 +164,7 @@ export const Envelope = ({
           className={cn(
             'relative z-30 flex shrink-0 items-center justify-center *:size-full',
             growable ? sizeStyles.growable.icon : sizeStyles.icon,
+            iconClassName,
           )}
         >
           {icon}
