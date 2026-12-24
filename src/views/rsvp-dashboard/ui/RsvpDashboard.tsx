@@ -105,8 +105,9 @@ export const RsvpDashboard = ({ data, reminderHref }: RsvpDashboardProps) => {
         </section>
 
         {reminderAction ? (
-          <Footer className='absolute inset-x-0 bottom-0 z-40'>
-            <FooterButton onClick={() => router.push(reminderHref)}>
+          // 명단이 버튼 뒤로 스크롤되므로, 버튼 양옆·아래 빈 곳을 눌러도 명단이 눌리도록 하단 영역은 터치를 통과시키고 버튼만 받습니다.
+          <Footer className='pointer-events-none absolute inset-x-0 bottom-0 z-40'>
+            <FooterButton className='pointer-events-auto' onClick={() => router.push(reminderHref)}>
               {REMINDER_ACTION_LABEL[reminderAction]}
             </FooterButton>
           </Footer>
