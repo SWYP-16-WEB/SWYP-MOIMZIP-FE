@@ -66,6 +66,16 @@
 }
 
 /*
+ * 짧은 화면(740px 시안)에서 토스트가 하단 버튼 위 칩·링크 칸보다 위에 뜨는 화면(6-1)의 토스트 위치
+ * 화면 최상위 요소에 data-toast-above-actions를 붙이면, 토스트가 버튼 위 11.2rem(칩 위 1rem)에 뜬다.
+ */
+@media (max-height: 843px) {
+  body:has([data-toast-above-actions]) {
+    --toast-bottom: calc(16rem + max(2rem, env(safe-area-inset-bottom)));
+  }
+}
+
+/*
  * 화면별 배경 (QA 보드 BUG-004 배경 3종). 화면 최상위 요소에 붙이면 공통 좌우 그라디언트를 가린다.
  * - screen-bg-plain: 기본 단색
  * - screen-bg-center: 기본 단색 + 블루 센터 그라디언트 (Figma 3-2 Ellipse 2, 빛 중심이 화면 중앙보다 36.5px 아래)
