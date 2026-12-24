@@ -75,7 +75,7 @@ export const RsvpDashboard = ({ data, reminderHref, backHref }: RsvpDashboardPro
       <RsvpDashboardHeader backHref={backHref} />
       <PageIntro title={`${title} 참석 현황`} />
       {/* 제목 아래와 각 블록 사이를 모두 3rem 띄웁니다. 명단만 남은 높이를 채우고 안쪽에서 스크롤합니다. */}
-      <main className='relative flex min-h-0 flex-1 flex-col gap-[2.5rem] pt-[2.5rem]'>
+      <main className='relative flex min-h-0 flex-1 flex-col gap-[2rem] pt-[2rem]'>
         <section aria-label='응답 현황'>
           <dl className='grid grid-cols-2 gap-[1.6rem]'>
             <RsvpCountCard label='참석' count={attendingCount} />

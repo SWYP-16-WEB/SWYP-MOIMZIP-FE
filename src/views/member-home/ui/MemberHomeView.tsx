@@ -32,14 +32,14 @@ export const MemberHomeView = () => {
         description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
       />
       {/*
-        제목 아래와 각 블록 사이를 모두 2.5rem 띄웁니다. (740px 시안)
+        제목 아래와 각 블록 사이를 모두 2rem 띄웁니다.
         끝까지 스크롤하면 마지막 카드가 탭바에 가리지 않고 탭바 위 1rem에 오도록 아래 여백을 둡니다.
       */}
-      <main className='flex flex-1 flex-col gap-[2.5rem] pt-[2.5rem] pb-[1rem]'>
+      <main className='flex flex-1 flex-col gap-[2rem] pt-[2rem] pb-[1rem]'>
         {/* 새 이벤트 만들기 */}
         <section
           aria-label='새 이벤트 만들기'
-          className='flex fade-in flex-col items-center gap-[2.5rem]'
+          className='flex fade-in flex-col items-center gap-[2rem]'
         >
           {/*
             봉투 일러스트 영역(Figma 21.9rem, 케이크 윗부분부터 봉투 아래까지).
@@ -83,7 +83,7 @@ export const MemberHomeView = () => {
             ) : null}
           </div>
           {events.length > 0 ? (
-            <ul className='mt-[2.5rem] flex flex-col gap-[1rem]'>
+            <ul className='mt-[2rem] flex flex-col gap-[1rem]'>
               {events.map((event) => (
                 <li key={event.eventId}>
                   <EventCard event={event} />

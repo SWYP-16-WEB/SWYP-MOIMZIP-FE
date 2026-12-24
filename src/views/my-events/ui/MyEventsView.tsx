@@ -23,9 +23,9 @@ export const MyEventsView = () => {
   } = useMyEventsQuery();
 
   return (
-    // 제목·범례·목록 사이를 모두 2.5rem 띄웁니다. 목록이 남은 높이 안에서 스크롤하도록 main 높이를 화면에 맞춥니다.
+    // 제목·범례·목록 사이를 모두 2rem 띄웁니다. 목록이 남은 높이 안에서 스크롤하도록 main 높이를 화면에 맞춥니다.
     <main
-      className='flex h-[calc(100dvh-12rem)] flex-col gap-[2.5rem]'
+      className='flex h-[calc(100dvh-12rem)] flex-col gap-[2rem]'
       aria-busy={!isLoaded && isFetching}
     >
       <PageIntro
