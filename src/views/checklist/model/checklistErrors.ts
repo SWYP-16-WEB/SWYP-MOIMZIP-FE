@@ -8,6 +8,7 @@ export const AI_RETRY_MESSAGE = 'AI 추천을 불러오지 못했어요. 다시 
 export const AI_UNAVAILABLE_MESSAGE =
   '현재 AI 추천을 불러올 수 없어요. 준비물을 직접 추가하거나 그대로 진행해 주세요.';
 const EVENT_NOT_FOUND_MESSAGE = '존재하지 않거나 보관 기간이 만료된 이벤트예요.';
+const FORBIDDEN_MESSAGE = '접근 권한이 없는 이벤트예요.';
 const SESSION_EXPIRED_MESSAGE = '로그인이 만료되었어요. 다시 로그인해 주세요.';
 
 // 기능명세서 7-1-2의 오류 문구입니다. 체크 성공 시에는 별도 토스트를 띄우지 않습니다.
@@ -31,11 +32,11 @@ export const isChecklistLimitError = (error: unknown) =>
   isApiError(error) && error.code === 'VALIDATION_FAILED' && error.errors.length === 0;
 
 // 다시 요청해도 소용없는 접근 오류는 6-1 상세 조회와 같이 회원 홈(5-1)으로 보냅니다.
-// 404는 안내 후, 403은 안내 없이 이동합니다. 401은 MemberGuard가 로그인 화면으로 보냅니다.
+// 404·403 모두 안내 후 이동합니다. 401은 MemberGuard가 로그인 화면으로 보냅니다.
 export const getChecklistRedirect = (error: unknown) => {
   const code = getErrorCode(error);
   if (code === 'EVENT_NOT_FOUND') return { message: EVENT_NOT_FOUND_MESSAGE };
-  if (code === 'FORBIDDEN') return { message: null };
+  if (code === 'FORBIDDEN') return { message: FORBIDDEN_MESSAGE };
   return null;
 };
 
