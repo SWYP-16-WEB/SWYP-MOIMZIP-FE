@@ -41,12 +41,22 @@ export const EventTypeView = () => {
 
   return (
     // 3-1은 기본 단색 배경입니다(BUG-004).
-    <div className='screen-bg-plain flex flex-1 flex-col'>
+    // 화면 높이에 맞춰 페이지는 스크롤하지 않고, 제목·하단 버튼은 고정한 채 유형 목록만 그 사이에서 스크롤합니다.
+    <div className='screen-bg-plain flex h-dvh flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} />} />
-      <main className='flex flex-1 flex-col'>
+      <main className='flex min-h-0 flex-1 flex-col'>
         <PageTitle>어떤 이벤트인가요?</PageTitle>
-        <form id={formId} onSubmit={handleSubmit} aria-busy={!isRestored}>
-          <fieldset className='mx-auto mt-[3.2rem] grid w-full max-w-[34.7rem] grid-cols-2 gap-[1.3rem]'>
+        {/*
+          목록은 하단 버튼 위에서 끝납니다. 카드 테두리가 잘리지 않도록 좌우 여백까지 스크롤 영역을 넓히고,
+          끝까지 스크롤했을 때 마지막 카드와 버튼 사이를 1.5rem 띄웁니다.
+        */}
+        <form
+          id={formId}
+          onSubmit={handleSubmit}
+          aria-busy={!isRestored}
+          className='-mx-[2rem] mt-[2rem] scrollbar-hide min-h-0 flex-1 overflow-y-auto overscroll-contain px-[2rem] pb-[1.5rem]'
+        >
+          <fieldset className='mx-auto grid w-full max-w-[34.7rem] grid-cols-2 gap-[1.3rem]'>
             <legend className='sr-only'>모임 유형 선택</legend>
             {EVENT_TYPES.map((eventType) => {
               const { label, image } = EVENT_TYPE_META[eventType];
@@ -68,7 +78,7 @@ export const EventTypeView = () => {
             })}
           </fieldset>
         </form>
-        <Footer fixed>
+        <Footer>
           <FooterButton type='submit' form={formId} disabled={!canContinue}>
             다음
           </FooterButton>
