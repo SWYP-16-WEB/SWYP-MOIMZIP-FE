@@ -333,7 +333,7 @@ export default function HomePage() {
 
 ## 카카오톡 공유 SDK
 
-- 4-1·6-1은 `features/share-invitation`의 공통 훅으로 링크 복사와 카카오 피드 공유를 실행합니다. SDK 기반 코드는 `shared/sdk/kakao.ts`, 스크립트는 루트 레이아웃에 둡니다.
+- 4-1·6-1은 `features/share-invitation`의 공통 훅으로 링크 복사와 공유를 실행합니다. [공유하기]는 4-1에서 OS 기본 공유 화면(`navigator.share`, 미지원·호출 거부 시 링크 복사)을 엽니다. SDK 기반 코드는 `shared/sdk/kakao.ts`, 스크립트는 루트 레이아웃에 둡니다.
 - `.env.local`·배포 환경의 `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY`에 **JavaScript 키**를 넣고 개발 서버 재시작·배포 재빌드합니다. 실제 키는 저장소에 넣지 않습니다. JavaScript 키는 브라우저에 공개되는 키이며 REST API 키·Admin 키를 넣지 않습니다.
 - 카카오디벨로퍼스에서 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 실제 서비스 주소를 등록합니다. 로컬 검증 주소도 포트를 포함해 등록합니다. [공식 안내](https://developers.kakao.com/docs/ko/kakaotalk-share/js-link)
 - 키가 없으면 SDK 스크립트를 불러오지 않습니다. 키 미설정·SDK 로딩 실패는 기존 공유 실패 처리로 이어지고 링크 복사는 독립적으로 사용할 수 있습니다. 브라우저 공유나 자동 복사로 대체하지 않습니다.

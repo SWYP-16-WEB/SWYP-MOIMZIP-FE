@@ -98,12 +98,13 @@ export const ToastViewport = () => {
               {/*
                 Figma 6-1 기준: 하단 버튼(5.2rem + 아래 2rem) 위 1.5rem에 토스트 자리(4.4rem)를 두고, 토스트는 그 자리 아래에서 0.9rem 위에 뜹니다.
                 7.2rem + 1.5rem + 0.9rem = 9.6rem. 안전 영역이 2rem보다 크면 버튼과 함께 올라갑니다.
+                버튼 바로 위에 토스트 자리가 없는 화면은 --toast-bottom으로 위치를 바꿉니다. (layout.css의 data-toast-raised)
               */}
               <div
                 ref={viewportRef}
                 popover={'showPopover' in container ? 'manual' : undefined}
                 aria-hidden='true'
-                className='pointer-events-none fixed inset-x-0 top-auto bottom-[max(9.6rem,calc(env(safe-area-inset-bottom)+7.6rem))] z-[100] m-0 mx-auto w-[calc(100%-4rem)] max-w-[41rem] overflow-visible border-0 bg-transparent p-0 text-inherit'
+                className='pointer-events-none fixed inset-x-0 top-auto bottom-[var(--toast-bottom,max(9.6rem,calc(env(safe-area-inset-bottom)+7.6rem)))] z-[100] m-0 mx-auto w-[calc(100%-4rem)] max-w-[41rem] overflow-visible border-0 bg-transparent p-0 text-inherit'
               >
                 {toast ? (
                   <Toast

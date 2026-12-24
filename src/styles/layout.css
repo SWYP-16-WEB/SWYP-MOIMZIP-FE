@@ -56,6 +56,16 @@
 }
 
 /*
+ * 짧은 화면(740px 시안)에서 하단 버튼 바로 위에 토스트 자리가 없는 화면(4-1-3)의 토스트 위치
+ * 화면 최상위 요소에 data-toast-raised를 붙이면, 토스트가 관리 코드 칸 위(버튼 위 9.8rem)에 뜬다.
+ */
+@media (max-height: 843px) {
+  body:has([data-toast-raised]) {
+    --toast-bottom: calc(15rem + max(2rem, env(safe-area-inset-bottom)));
+  }
+}
+
+/*
  * 화면별 배경 (QA 보드 BUG-004 배경 3종). 화면 최상위 요소에 붙이면 공통 좌우 그라디언트를 가린다.
  * - screen-bg-plain: 기본 단색
  * - screen-bg-center: 기본 단색 + 블루 센터 그라디언트 (Figma 3-2 Ellipse 2, 빛 중심이 화면 중앙보다 36.5px 아래)

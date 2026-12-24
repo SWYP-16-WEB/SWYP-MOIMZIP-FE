@@ -111,3 +111,40 @@ test('웹 주소가 아닌 링크는 SDK에 전달하지 않는다', async () =>
   setWindow({ Kakao: { Share: { sendDefault: () => assert.fail('invalid link') } } });
   assert.equal(await shareInvitation({ ...data, url: 'javascript:alert(1)' }), 'failed');
 });
+
+test('OS 공유를 지원하면 제목·링크만 넘기고, 닫기는 무시하고 호출이 거부되면 링크를 복사한다', async () => {
+  const { shareInvitationNatively } = await import('./shareInvitation');
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const copied: string[] = [];
+  const clipboard = {
+    writeText: async (text: string) => {
+      copied.push(text);
+    },
+  };
+  const setShare = (share: (value: ShareData) => Promise<void>) =>
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { share, clipboard },
+    });
+  try {
+    let shared: ShareData | undefined;
+    setShare(async (value) => {
+      shared = value;
+    });
+    assert.equal(await shareInvitationNatively(data), 'shared');
+    assert.deepEqual(shared, data);
+    setShare(async () => {
+      throw new DOMException('closed', 'AbortError');
+    });
+    assert.equal(await shareInvitationNatively(data), 'cancelled');
+    assert.deepEqual(copied, []);
+    setShare(async () => {
+      throw new DOMException('denied', 'NotAllowedError');
+    });
+    assert.equal(await shareInvitationNatively(data), 'copied');
+    assert.deepEqual(copied, [data.url]);
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
+    else Reflect.deleteProperty(globalThis, 'navigator');
+  }
+});
