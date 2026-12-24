@@ -71,10 +71,10 @@ export const InvitationView = ({ shareCode }: InvitationViewProps) => {
     <>
       <Header center={<HomeLogo />} />
       {/*
-        블록 사이 간격: 응답 폼은 1.5rem, 응답 종료·기응답 안내는 아이콘이 제목 위치(5rem 아래) 기준 3rem 아래에 옵니다. (740px 시안 2-1-2)
-        안내 상태는 수정 이력 줄(1.8rem + 0.5rem)만큼 뺀 0.7rem을 두고, 안내 문구와 버튼 사이는 Footer에서 3rem 띄웁니다.
+        블록 사이 간격: 응답 폼은 1.5rem, 응답 종료·기응답 안내는 아이콘이 수정 이력 아래 2.9rem에 옵니다. (740px 시안 2-1-2: 수정 이력 100~118, 아이콘 147)
+        안내 상태는 수정 이력 아래 여백(0.5rem)을 뺀 2.4rem을 두고, 안내 문구와 버튼 사이는 Footer에서 3rem 띄웁니다.
       */}
-      <main className={cn('flex flex-1 flex-col', notice ? 'gap-[0.7rem]' : 'gap-[1.5rem]')}>
+      <main className={cn('flex flex-1 flex-col', notice ? 'gap-[2.4rem]' : 'gap-[1.5rem]')}>
         <div>
           <PageTitle>{getInvitationTypeName(invitation)}에 초대합니다</PageTitle>
           {/*

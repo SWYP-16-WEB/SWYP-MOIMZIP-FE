@@ -64,11 +64,11 @@ body:has([data-toast-raised]) {
 }
 
 /*
- * 토스트가 하단 버튼 위 칩·링크 칸보다 위에 뜨는 화면(6-1)의 토스트 위치
- * 화면 최상위 요소에 data-toast-above-actions를 붙이면, 토스트가 버튼 위 11.2rem(칩 위 1rem)에 뜬다.
+ * 하단 버튼 바로 위 링크 칸에 토스트를 겹쳐 띄우는 화면(6-1)의 토스트 위치
+ * 화면 최상위 요소에 data-toast-over-copy-field를 붙이면, 토스트가 버튼 위 2.7rem(링크 칸 가운데쯤)에 뜬다. (시안: 화면 아래 99px)
  */
-body:has([data-toast-above-actions]) {
-  --toast-bottom: calc(16rem + max(2rem, env(safe-area-inset-bottom)));
+body:has([data-toast-over-copy-field]) {
+  --toast-bottom: calc(7.9rem + max(2rem, env(safe-area-inset-bottom)));
 }
 
 /*
