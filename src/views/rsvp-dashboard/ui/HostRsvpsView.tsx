@@ -26,6 +26,7 @@ const HostRsvpsContent = ({ hostCode }: HostRsvpsContentProps) => {
       query={query}
       viewer='host'
       reminderHref={ROUTES.hostReminder}
+      backHref={ROUTES.landing}
       onRedirect={clearHostCode}
     />
   );
@@ -40,7 +41,7 @@ export const HostRsvpsView = () => {
     if (hostCode !== undefined && !hostCode) router.replace(ROUTES.landing);
   }, [hostCode, router]);
 
-  if (!hostCode) return <RsvpDashboardLoading />;
+  if (!hostCode) return <RsvpDashboardLoading backHref={ROUTES.landing} />;
 
   return <HostRsvpsContent key={hostCode} hostCode={hostCode} />;
 };

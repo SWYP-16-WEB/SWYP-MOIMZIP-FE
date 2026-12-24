@@ -19,6 +19,7 @@ export const EventRsvpsView = ({ eventId }: EventRsvpsViewProps) => {
       query={query}
       viewer='member'
       reminderHref={ROUTES.eventReminder(eventId)}
+      backHref={ROUTES.event(eventId)}
     />
   );
 };

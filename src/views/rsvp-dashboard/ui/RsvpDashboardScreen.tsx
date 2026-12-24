@@ -16,6 +16,7 @@ interface RsvpDashboardScreenProps {
   query: UseQueryResult<EventRsvps>;
   viewer: RsvpsViewer;
   reminderHref: string;
+  backHref: string;
   onRedirect?: () => void;
 }
 
@@ -25,18 +26,21 @@ export const RsvpDashboardScreen = ({
   query,
   viewer,
   reminderHref,
+  backHref,
   onRedirect,
 }: RsvpDashboardScreenProps) => {
   useRsvpsRedirect(query.error, viewer, onRedirect);
 
-  if (query.data) return <RsvpDashboard data={query.data} reminderHref={reminderHref} />;
+  if (query.data)
+    return <RsvpDashboard data={query.data} reminderHref={reminderHref} backHref={backHref} />;
   if (query.isError && hasRetryableRsvpsError(query.error, viewer))
     return (
       <RsvpDashboardError
         message={getRsvpsErrorMessage(query.error)}
+        backHref={backHref}
         isRetrying={query.isFetching}
         onRetry={() => void query.refetch()}
       />
     );
-  return <RsvpDashboardLoading />;
+  return <RsvpDashboardLoading backHref={backHref} />;
 };

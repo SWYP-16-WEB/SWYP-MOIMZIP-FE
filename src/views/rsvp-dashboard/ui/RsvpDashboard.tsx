@@ -19,11 +19,16 @@ import { RsvpDashboardHeader } from './RsvpDashboardHeader';
 interface RsvpDashboardProps {
   data: EventRsvps;
   reminderHref: string;
+  backHref: string;
 }
 
-export const RsvpDashboardLoading = () => (
+interface RsvpDashboardLoadingProps {
+  backHref: string;
+}
+
+export const RsvpDashboardLoading = ({ backHref }: RsvpDashboardLoadingProps) => (
   <>
-    <RsvpDashboardHeader />
+    <RsvpDashboardHeader backHref={backHref} />
     <main className='flex flex-1 flex-col' aria-busy='true'>
       <p role='status' className='sr-only'>
         참석 현황을 불러오는 중이에요.
@@ -34,14 +39,20 @@ export const RsvpDashboardLoading = () => (
 
 interface RsvpDashboardErrorProps {
   message: string;
+  backHref: string;
   isRetrying: boolean;
   onRetry: () => void;
 }
 
 // 다시 불러와 볼 수 있는 실패(네트워크 오류·5xx·429 등). 이동이 필요한 에러는 각 view가 처리합니다.
-export const RsvpDashboardError = ({ message, isRetrying, onRetry }: RsvpDashboardErrorProps) => (
+export const RsvpDashboardError = ({
+  message,
+  backHref,
+  isRetrying,
+  onRetry,
+}: RsvpDashboardErrorProps) => (
   <>
-    <RsvpDashboardHeader />
+    <RsvpDashboardHeader backHref={backHref} />
     <main className='flex flex-1 flex-col' aria-busy={isRetrying}>
       <ResultMessage role='alert' title={message} />
       <Footer>
@@ -55,13 +66,13 @@ export const RsvpDashboardError = ({ message, isRetrying, onRetry }: RsvpDashboa
 
 const EMPTY_MESSAGE = '아직 응답한 참석자가 없어요.\n초대장 링크를 공유해 보세요!';
 
-export const RsvpDashboard = ({ data, reminderHref }: RsvpDashboardProps) => {
+export const RsvpDashboard = ({ data, reminderHref, backHref }: RsvpDashboardProps) => {
   const router = useRouter();
   const { title, attendingCount, declinedCount, rsvps } = data;
   const reminderAction = getReminderAction(data.reminderStatus, data.eventAt);
   return (
     <div className='flex h-dvh flex-col'>
-      <RsvpDashboardHeader />
+      <RsvpDashboardHeader backHref={backHref} />
       <PageIntro title={`${title} 참석 현황`} />
       {/* 제목 아래와 각 블록 사이를 모두 3rem 띄웁니다. 명단만 남은 높이를 채우고 안쪽에서 스크롤합니다. */}
       <main className='relative flex min-h-0 flex-1 flex-col gap-[2.5rem] pt-[2.5rem]'>
