@@ -111,6 +111,7 @@ entities/event/
 - 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
 - 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
 - 초대장(API-06)은 page가 아니라 브라우저에서 `views/invitation/model/useInvitation.ts`로 조회합니다. 요청 함수와 query key는 `entities/event`의 `getInvitation`·`invitationQueryKey`입니다.
+- 공유 카드(OG)는 page의 `generateMetadata`가 `views/invitation/model/getInvitationMetadata.ts`를 불러 모임 제목·대표 사진으로 만듭니다. 사진이 없으면 기본 이미지를, 없는 초대장·만료·조회 실패(3초 초과 포함)면 `shared/config/siteMetadata.ts`의 사이트 공통 OG를 씁니다. 카카오톡 수집기가 OG를 `<head>`에서 읽도록 `next.config.ts`의 `htmlLimitedBots`에 `kakaotalk-scrap`을 추가합니다.
 - 참석 응답(API-07)은 `entities/response`의 `submitRsvp`를 `useRsvpForm`의 mutation으로 보냅니다. 409 `RSVP_CLOSED`면 초대장 캐시의 `rsvpOpen`을 `false`로 바꿔 마감 안내로, 404 `INVITATION_NOT_FOUND`면 초대장을 다시 불러와 오류 화면으로, 400 `VALIDATION_FAILED`면 `errors[].field`(`name`·`email`) 입력칸에 에러를 표시합니다. 그 외는 실패 토스트입니다.
 
 ### 회원 홈·내 모임 (5-1, 5-2)
