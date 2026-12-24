@@ -15,7 +15,7 @@ import {
 import { cn } from '@/shared/utils/cn';
 
 import { useCreateShare } from '../model/useCreateShare';
-import { HostCodeNotice } from './HostCodeNotice';
+import { HostCodeDescription, HostCodeNotice } from './HostCodeNotice';
 
 export const CreateShareView = () => {
   const {
@@ -36,7 +36,10 @@ export const CreateShareView = () => {
     handleRetryAuth,
   } = useCreateShare();
   return (
-    <main className='flex flex-1 flex-col pt-[5rem]'>
+    <main
+      className='flex flex-1 flex-col pt-[5rem]'
+      data-toast-raised={result?.hostCode ? '' : undefined}
+    >
       <PageTitle>초대장이 완성되었어요</PageTitle>
       {isLoading ? (
         <p role='status' className='flex flex-1 items-center justify-center body-md-14'>
@@ -62,15 +65,19 @@ export const CreateShareView = () => {
         </div>
       ) : (
         <>
+          {result.hostCode ? <HostCodeDescription /> : null}
           <section aria-label='완성된 초대장' className='flex min-h-0 flex-1 flex-col'>
             {invitation ? (
               <Envelope
                 size='small'
                 className={cn(
                   'my-auto -translate-x-[0.513%]',
-                  // 시안(390×844) 배치: 4-1-3은 아이콘이 제목 아래 15px·안내 문구 위 15px, 4-1은 아이콘이 제목 아래 70px·링크 칸 위 63px입니다.
+                  // 시안 배치: 4-1-3은 봉투가 안내 문구 아래 10px·관리 코드 칸 위 18px(390×740), 화면 높이가 844px 이상이면 15px·48px입니다.
+                  // 4-1은 아이콘이 제목 아래 70px·링크 칸 위 63px입니다.
                   // 화면이 더 높으면 남는 공간을 위아래에 나눠 가운데에 둡니다.
-                  result.hostCode ? 'pt-[1.5rem] pb-[1.5rem]' : 'pt-[7rem] pb-[6.3rem]',
+                  result.hostCode
+                    ? 'pt-[1rem] pb-[1.8rem] [@media(min-height:844px)]:pt-[1.5rem] [@media(min-height:844px)]:pb-[4.8rem]'
+                    : 'pt-[7rem] pb-[6.3rem]',
                 )}
                 icon={
                   <Image
@@ -88,13 +95,21 @@ export const CreateShareView = () => {
                 초대장 미리보기를 표시할 수 없어요.
                 <br />
                 {result.hostCode
-                  ? '공유 링크와 관리 코드는 아래에서 확인해주세요.'
+                  ? '관리 코드는 아래에서 확인해주세요.'
                   : '공유 링크는 아래에서 확인해주세요.'}
               </p>
             )}
           </section>
-          {/* 링크 칸과 하단 버튼 사이에 링크 복사 토스트(4.4rem)가 뜨므로, 6-1처럼 토스트 위아래 간격(1.5rem)까지 더해 7.4rem을 둡니다. */}
-          <div className='mb-[7.4rem] flex shrink-0 flex-col gap-[1.5rem]'>
+          {/*
+            하단 버튼 위에 복사 토스트(4.4rem)가 뜨므로, 6-1처럼 토스트 위아래 간격(1.5rem)까지 더해 7.4rem을 둡니다.
+            4-1-3은 화면 높이가 844px보다 짧으면 토스트가 관리 코드 칸 위에 뜨므로(data-toast-raised) 1rem만 둡니다.
+          */}
+          <div
+            className={cn(
+              'flex shrink-0 flex-col gap-[1.5rem]',
+              result.hostCode ? 'mb-[1rem] [@media(min-height:844px)]:mb-[7.4rem]' : 'mb-[7.4rem]',
+            )}
+          >
             {showResultError ? (
               <div className='text-center caption-rg-12'>
                 <p role='alert'>
@@ -110,13 +125,14 @@ export const CreateShareView = () => {
                 disabled={disabled}
                 onCopy={handleCopyHostCode}
               />
-            ) : null}
-            <CopyField
-              value={url}
-              label='초대장 링크'
-              onCopy={handleCopyLink}
-              disabled={disabled}
-            />
+            ) : (
+              <CopyField
+                value={url}
+                label='초대장 링크'
+                onCopy={handleCopyLink}
+                disabled={disabled}
+              />
+            )}
             {showAuthError ? (
               <div className='text-center caption-rg-12'>
                 <p role='alert'>로그인 상태를 확인하지 못했어요.</p>
