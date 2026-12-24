@@ -46,7 +46,7 @@ export const useShareInvitation = ({
     action: () => Promise<InvitationShareOutcome>,
     {
       actionType,
-      copyMessage = '링크가 복사되었습니다',
+      copyMessage = screenName === '4-1' ? '링크가 복사되었어요.' : '링크가 복사되었습니다',
       failureMessage = '공유하지 못했어요. 다시 시도해주세요.',
     }: {
       actionType?: GaEventParams['share_invitation']['share_method'] | 'copy_host_code';

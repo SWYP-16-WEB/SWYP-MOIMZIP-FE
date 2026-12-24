@@ -51,7 +51,7 @@ export const useCreateShare = () => {
     result && resultStatus !== 'loading'
       ? getInvitationShareUrl(result.shareCode, window.location.origin)
       : '';
-  const { isPending, handleCopyLink, handleCopyHostCode, handleShare } = useShareInvitation({
+  const { isPending, handleCopyHostCode, handleShare } = useShareInvitation({
     url,
     title: invitation?.title ?? '모임 초대장',
     shareTarget: 'native',
@@ -86,13 +86,11 @@ export const useCreateShare = () => {
   return {
     result,
     invitation,
-    url,
     isLoading: resultStatus === 'loading' || !isRestored || status === 'loading',
     showResultError: resultStatus === 'unavailable',
     showAuthError: status === 'error',
     canComplete,
     disabled,
-    handleCopyLink,
     handleCopyHostCode,
     handleShare,
     handleRetryResult,

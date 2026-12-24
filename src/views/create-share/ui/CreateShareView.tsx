@@ -4,7 +4,6 @@ import Image from 'next/image';
 
 import { EVENT_TYPE_META, InvitationCard } from '@/entities/event';
 import {
-  CopyField,
   Envelope,
   Footer,
   FooterButtonGroup,
@@ -21,14 +20,12 @@ export const CreateShareView = () => {
   const {
     result,
     invitation,
-    url,
     isLoading,
     disabled,
     canComplete,
     showAuthError,
     showResultError,
     handleRetryResult,
-    handleCopyLink,
     handleCopyHostCode,
     handleShare,
     handleComplete,
@@ -73,7 +70,7 @@ export const CreateShareView = () => {
                 className={cn(
                   'my-auto -translate-x-[0.513%]',
                   // 시안 배치: 4-1-3은 봉투가 안내 문구 아래 10px·관리 코드 칸 위 18px(390×740), 화면 높이가 844px 이상이면 15px·48px입니다.
-                  // 4-1은 아이콘이 제목 아래 70px·링크 칸 위 63px입니다.
+                  // 회원 4-1은 아이콘이 제목 아래 70px부터 시작합니다.
                   // 화면이 더 높으면 남는 공간을 위아래에 나눠 가운데에 둡니다.
                   result.hostCode
                     ? 'pt-[1rem] pb-[1.8rem] [@media(min-height:844px)]:pt-[1.5rem] [@media(min-height:844px)]:pb-[4.8rem]'
@@ -93,10 +90,12 @@ export const CreateShareView = () => {
             ) : (
               <p role='status' className='my-auto py-[4rem] text-center body-md-14'>
                 초대장 미리보기를 표시할 수 없어요.
-                <br />
-                {result.hostCode
-                  ? '관리 코드는 아래에서 확인해주세요.'
-                  : '공유 링크는 아래에서 확인해주세요.'}
+                {result.hostCode ? (
+                  <>
+                    <br />
+                    관리 코드는 아래에서 확인해주세요.
+                  </>
+                ) : null}
               </p>
             )}
           </section>
@@ -125,14 +124,7 @@ export const CreateShareView = () => {
                 disabled={disabled}
                 onCopy={handleCopyHostCode}
               />
-            ) : (
-              <CopyField
-                value={url}
-                label='초대장 링크'
-                onCopy={handleCopyLink}
-                disabled={disabled}
-              />
-            )}
+            ) : null}
             {showAuthError ? (
               <div className='text-center caption-rg-12'>
                 <p role='alert'>로그인 상태를 확인하지 못했어요.</p>

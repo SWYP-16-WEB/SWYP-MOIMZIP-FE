@@ -56,8 +56,8 @@ export const shareInvitation = async (
   }
 };
 
-// OS 기본 공유 화면을 엽니다. 지원하지 않는 브라우저(일부 인앱·데스크톱)에서는 링크를 복사합니다.
-// 사용자가 공유 화면을 닫은 것(AbortError)은 실패로 알리지 않습니다.
+// OS 기본 공유 화면을 엽니다. 지원하지 않는 브라우저(일부 인앱·데스크톱)이거나 호출이 거부되면 링크를 복사합니다.
+// 사용자가 공유 화면을 닫은 경우(AbortError)와 거부된 뒤 복사도 안 된 경우는 안내 없이 끝냅니다.
 export const shareInvitationNatively = async ({
   url,
   title,
@@ -70,6 +70,7 @@ export const shareInvitationNatively = async ({
     }
     return (await copyText(url)) ? 'copied' : 'failed';
   } catch (error) {
-    return error instanceof Error && error.name === 'AbortError' ? 'cancelled' : 'failed';
+    if (error instanceof Error && error.name === 'AbortError') return 'cancelled';
+    return (await copyText(url)) ? 'copied' : 'cancelled';
   }
 };
