@@ -66,13 +66,11 @@
 }
 
 /*
- * 짧은 화면(740px 시안)에서 토스트가 하단 버튼 위 칩·링크 칸보다 위에 뜨는 화면(6-1)의 토스트 위치
+ * 토스트가 하단 버튼 위 칩·링크 칸보다 위에 뜨는 화면(6-1)의 토스트 위치
  * 화면 최상위 요소에 data-toast-above-actions를 붙이면, 토스트가 버튼 위 11.2rem(칩 위 1rem)에 뜬다.
  */
-@media (max-height: 843px) {
-  body:has([data-toast-above-actions]) {
-    --toast-bottom: calc(16rem + max(2rem, env(safe-area-inset-bottom)));
-  }
+body:has([data-toast-above-actions]) {
+  --toast-bottom: calc(16rem + max(2rem, env(safe-area-inset-bottom)));
 }
 
 /*
