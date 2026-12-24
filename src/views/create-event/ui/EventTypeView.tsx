@@ -40,7 +40,8 @@ export const EventTypeView = () => {
   };
 
   return (
-    <>
+    // 3-1은 기본 단색 배경입니다(BUG-004).
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>어떤 이벤트인가요?</PageTitle>
@@ -73,6 +74,6 @@ export const EventTypeView = () => {
           </FooterButton>
         </Footer>
       </main>
-    </>
+    </div>
   );
 };
