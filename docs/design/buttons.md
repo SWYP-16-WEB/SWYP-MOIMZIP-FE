@@ -71,16 +71,16 @@ import { CategoryCard, FeatureCard } from '@/views/create-event';
 
 <FeatureCard
   image={<EventPreparationIcon />}
-  description={'초대장 생성 및\n이벤트 준비까지 도와드려요.'}
+  description={'AI로 이벤트 기획 시에 필요한\n준비물까지 준비해드려요.'}
   selected={selectedMode === 'preparation'}
   onClick={() => handleSelectMode('preparation')}
 >
-  준비까지 한 번에
+  AI로 준비물까지
 </FeatureCard>;
 
 <FeatureCard
   image={<InvitationOnlyIcon />}
-  description={'초대장 생성 및 배포만 해요.\n준비보드는 없어요.'}
+  description={'초대장 생성 · 공유만 가능해요.\nAI 준비보드는 없어요.'}
   selected={selectedMode === 'invitation'}
   onClick={() => handleSelectMode('invitation')}
 >

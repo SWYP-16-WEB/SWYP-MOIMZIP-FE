@@ -36,6 +36,8 @@ export const FeatureCard = ({
       {image}
     </span>
     <span className='body-sb-16'>{children}</span>
-    <span className='mt-[0.8rem] caption-rg-12 whitespace-pre-wrap'>{description}</span>
+    <span className='mt-[0.8rem] -mr-[1.4rem] caption-rg-12 break-keep whitespace-pre-wrap'>
+      {description}
+    </span>
   </ButtonBase>
 );
