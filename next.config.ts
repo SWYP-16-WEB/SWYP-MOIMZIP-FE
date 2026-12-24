@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 
 const BACKEND_URL = process.env.BACKEND_URL?.trim().replace(/\/+$/, '');
 
@@ -12,6 +13,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: '*.kakaocdn.net', port: '', search: '' }],
   },
+  // 카카오톡 링크 미리보기(kakaotalk-scrap)도 OG를 <head>에서 읽도록 추가합니다. 지정하면 Next 기본 목록이 대체되므로 함께 넣습니다.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|kakaotalk-scrap`, 'i'),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
