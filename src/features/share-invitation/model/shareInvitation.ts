@@ -1,4 +1,5 @@
 import { type KakaoFeedMessage, sendKakaoFeed } from '@/shared/sdk/kakao';
+import { copyText } from '@/shared/utils/copyText';
 
 export interface InvitationShareData {
   url: string;
@@ -6,7 +7,7 @@ export interface InvitationShareData {
   photoUrl?: string | null;
 }
 
-export type InvitationShareOutcome = 'shared' | 'copied' | 'failed';
+export type InvitationShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 
 // 크기를 넘기지 않으면 카카오가 썸네일을 1:1로 가운데만 잘라 보여 줍니다(BUG-019).
 // 사진 첨부 여부와 관계없이 2:1로 표시하도록 항상 함께 보냅니다.
@@ -52,5 +53,24 @@ export const shareInvitation = async (
     return 'shared';
   } catch {
     return 'failed';
+  }
+};
+
+// OS 기본 공유 화면을 엽니다. 지원하지 않는 브라우저(일부 인앱·데스크톱)이거나 호출이 거부되면 링크를 복사합니다.
+// 사용자가 공유 화면을 닫은 경우(AbortError)와 거부된 뒤 복사도 안 된 경우는 안내 없이 끝냅니다.
+export const shareInvitationNatively = async ({
+  url,
+  title,
+}: Pick<InvitationShareData, 'url' | 'title'>): Promise<InvitationShareOutcome> => {
+  const data = { url, title };
+  try {
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      await navigator.share(data);
+      return 'shared';
+    }
+    return (await copyText(url)) ? 'copied' : 'failed';
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') return 'cancelled';
+    return (await copyText(url)) ? 'copied' : 'cancelled';
   }
 };

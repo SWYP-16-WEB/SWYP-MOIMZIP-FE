@@ -24,7 +24,8 @@ export const CreateOptionView = () => {
   } = useCreateOption();
 
   return (
-    <>
+    // 3-3은 기본 단색 + 블루 센터 그라디언트 배경입니다(BUG-004).
+    <div className='screen-bg-center flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} />} />
       <main className='flex flex-1 flex-col'>
         <PageTitle>
@@ -97,6 +98,6 @@ export const CreateOptionView = () => {
           </FooterButton>
         </Footer>
       </main>
-    </>
+    </div>
   );
 };

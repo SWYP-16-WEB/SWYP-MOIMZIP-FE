@@ -125,6 +125,8 @@ interface EnvelopeProps extends ComponentPropsWithRef<'div'> {
   // 내지를 시안 높이 이상으로 유지하고 내용만큼 늘린다. 화면이 짧으면 페이지 전체가 스크롤된다. (scrollable과 함께 쓰지 않는다)
   growable?: boolean;
   paperClassName?: string;
+  // 내지 하단부터 봉투 하단까지의 여백을 화면별 시안에 맞출 때 쓴다.
+  stageClassName?: string;
 }
 
 export const Envelope = ({
@@ -133,6 +135,7 @@ export const Envelope = ({
   scrollable = false,
   growable = false,
   paperClassName,
+  stageClassName,
   className,
   children,
   ...props
@@ -169,6 +172,7 @@ export const Envelope = ({
           'relative flex w-full flex-col items-center',
           growable ? sizeStyles.growable.stage : sizeStyles.stage,
           scrollable ? sizeStyles.shrinkableStage : 'shrink-0',
+          stageClassName,
         )}
       >
         <div aria-hidden='true' className={cn(ENVELOPE_LAYER_CLASS_NAME, sizeStyles.envelope)}>

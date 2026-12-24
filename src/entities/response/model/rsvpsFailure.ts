@@ -14,6 +14,7 @@ const MESSAGE = {
   hostCodeInvalid: '존재하지 않는 이벤트예요',
   eventExpired: '열람 기간(행사 시작 후 48시간)이 만료된 초대장이에요.',
   eventNotFound: '존재하지 않거나 보관 기간이 만료된 이벤트예요.',
+  forbidden: '접근 권한이 없는 이벤트예요.',
   tooManyAttempts: '요청이 많아 잠시 후 다시 시도해 주세요.',
   unknown: '참석 현황을 불러오지 못했어요.\n잠시 후 다시 시도해 주세요.',
 } as const;
@@ -27,8 +28,8 @@ interface RsvpsRedirect {
 /*
  * 참석현황(API-08·10) 실패 중 다시 요청해도 소용없어 화면을 떠나야 하는 경우입니다. 4-2와 2-3이 같은 기준을 씁니다.
  * - 라이트 호스트: 관리 코드 401은 세션 만료가 아니므로 재로그인으로 보내지 않고 1-1로 보냅니다.
- *   API-14 라이트 경로의 404는 안내 후, 403은 안내 없이 1-1로 보냅니다. (API-10은 두 코드를 주지 않음)
- * - 회원: 수정 화면(API-05)과 같이 404는 안내 후, 403은 안내 없이 회원 홈으로 보냅니다.
+ *   API-14 라이트 경로의 404·403은 안내 후 1-1로 보냅니다. (API-10은 두 코드를 주지 않음)
+ * - 회원: 수정 화면(API-05)과 같이 404·403은 안내 후 회원 홈으로 보냅니다.
  */
 export const getRsvpsRedirect = (error: unknown, viewer: RsvpsViewer): RsvpsRedirect | null => {
   const code = isApiError(error) ? error.code : null;
@@ -37,13 +38,13 @@ export const getRsvpsRedirect = (error: unknown, viewer: RsvpsViewer): RsvpsRedi
       return { href: ROUTES.landing, message: MESSAGE.hostCodeInvalid };
     if (code === 'EVENT_EXPIRED') return { href: ROUTES.landing, message: MESSAGE.eventExpired };
     if (code === 'EVENT_NOT_FOUND') return { href: ROUTES.landing, message: MESSAGE.eventNotFound };
-    if (code === 'FORBIDDEN') return { href: ROUTES.landing, message: null };
+    if (code === 'FORBIDDEN') return { href: ROUTES.landing, message: MESSAGE.forbidden };
     return null;
   }
   if (code === 'EVENT_EXPIRED') return { href: ROUTES.memberHome, message: MESSAGE.eventExpired };
   if (code === 'EVENT_NOT_FOUND')
     return { href: ROUTES.memberHome, message: MESSAGE.eventNotFound };
-  if (code === 'FORBIDDEN') return { href: ROUTES.memberHome, message: null };
+  if (code === 'FORBIDDEN') return { href: ROUTES.memberHome, message: MESSAGE.forbidden };
   return null;
 };
 
