@@ -262,6 +262,17 @@ export default function HomePage() {
 - 백엔드 주소는 서버 전용 환경변수 `BACKEND_URL`에 둡니다(끝에 `/api` 없이). dev는 `https://dev-api.moimzip.kr`입니다(BE 공유, 2026-12). 로컬은 `.env.local`, 배포는 Vercel 프로젝트 환경변수에 넣습니다. Vercel 빌드에서 값이 비어 있으면 빌드가 실패하고, CI 검사용 빌드는 rewrites 없이 통과합니다.
 - 백엔드가 쿠키에 `Domain=dev-api.moimzip.kr`처럼 백엔드 도메인을 명시하면 브라우저가 프론트 주소에서 그 쿠키를 저장하지 않습니다. 실제 로그인으로 세션·`XSRF-TOKEN` 쿠키가 프론트 주소에 저장되는지 확인합니다.
 
+### 사용자 IP 전달 (#199)
+
+`src/proxy.ts`는 `/api/:path*` 요청에서 클라이언트가 보낸 두 헤더를 먼저 제거합니다. `next.config.ts`는 빌드할 때 rewrites에 사용하는 `BACKEND_URL`이 HTTPS인지 확인합니다. HTTP 백엔드에는 두 헤더 없이 기존 요청을 전달합니다.
+
+Vercel 배포에서 목적지가 HTTPS이고 [Vercel의 x-vercel-forwarded-for](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for)가 단일 IPv4 또는 IPv6이며 서버 전용 `PROXY_SECRET`이 있을 때만 아래 두 값을 백엔드 요청에 함께 넣습니다. 로컬이나 값 누락·IP 형식 오류 시 두 헤더 없이 기존 rewrites를 사용합니다.
+
+- `X-Moimzip-Client-IP`는 Vercel이 확인한 접속 IP입니다.
+- `X-Moimzip-Proxy-Secret`은 백엔드가 요청 출처를 확인할 때 비교할 키입니다. 사용자 인증을 대신하지 않습니다.
+
+운영과 테스트는 각각 다른 키를 백엔드와 Vercel(Production, develop 전용 Preview)에 설정하고 HTTPS 백엔드로 재배포합니다. 키는 응답·로그에 남기지 않습니다. 백엔드에서는 키가 일치할 때만 IP를 신뢰하고, 직접 요청이나 키 누락·불일치로 제한을 우회할 수 없도록 처리해야 합니다. IP 제한을 켜기 전에 테스트 배포에서 Wi-Fi와 모바일 데이터의 IP가 구분되고 임의로 보낸 헤더가 무시되는지 확인합니다.
+
 ### axios 공통 처리
 
 | 항목      | 동작                                                                                                                                                                                                                                                              |
