@@ -53,12 +53,12 @@ export const CreateOptionView = () => {
                     className='size-full object-contain'
                   />
                 }
-                description={'초대장 생성 및\n이벤트 준비까지 도와드려요.'}
+                description={'AI로 이벤트 기획 시에 필요한\n준비물까지 준비해드려요.'}
                 selected={option === 'preparation'}
                 onClick={() => handleSelect('preparation')}
                 className='w-full min-w-0 px-[1.65rem] transition-colors duration-200 ease-out motion-reduce:transition-none'
               >
-                준비까지 한 번에
+                AI로 준비물까지
               </FeatureCard>
               <FeatureCard
                 type='button'
@@ -70,10 +70,10 @@ export const CreateOptionView = () => {
                     className='size-full object-contain'
                   />
                 }
-                description={'초대장 생성 및 배포만 해요.\n준비보드는 없어요.'}
+                description={'초대장 생성 · 공유만 가능해요.\nAI 준비보드는 없어요.'}
                 selected={option === 'invitation'}
                 onClick={() => handleSelect('invitation')}
-                className='w-full min-w-0 px-[1.65rem] transition-colors duration-200 ease-out motion-reduce:transition-none'
+                className='w-full min-w-0 px-[1.3rem] transition-colors duration-200 ease-out motion-reduce:transition-none'
               >
                 초대장만
               </FeatureCard>
