@@ -6,7 +6,7 @@ import type { GuestInvitation } from '../model/invitation';
 
 export const invitationQueryKey = (shareCode: string) => ['invitations', shareCode] as const;
 
-// config는 서버에서 부를 때 백엔드 주소(baseURL)와 제한 시간을 넘기는 용도입니다.
+// config로 브라우저에서는 요청 취소용 signal을, 서버에서는 백엔드 주소(baseURL)와 제한 시간을 넘깁니다.
 export const getInvitation = async (
   shareCode: string,
   config?: AxiosRequestConfig,
