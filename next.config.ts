@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   // GA4 debug_mode 판단용 배포 환경(production·preview, 로컬은 빈 값)을 브라우저 코드에 넣습니다. (shared/analytics/gtag.ts)
   env: {
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '',
+    // rewrites와 같은 빌드 시점의 목적지를 검사하고 주소 자체는 번들에 넣지 않습니다.
+    API_REWRITE_IS_HTTPS: String(
+      !!BACKEND_URL && URL.canParse(BACKEND_URL) && new URL(BACKEND_URL).protocol === 'https:',
+    ),
   },
   // 카카오 프로필 사진(API-12 profileImageUrl)을 next/image로 불러옵니다. 그 외 외부 주소는 막습니다.
   images: {

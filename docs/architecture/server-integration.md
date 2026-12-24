@@ -264,7 +264,9 @@ export default function HomePage() {
 
 ### 사용자 IP 전달 (#199)
 
-`src/proxy.ts`는 `/api/:path*` 요청에서 클라이언트가 보낸 두 헤더를 먼저 제거합니다. Vercel 배포에서 [Vercel의 x-vercel-forwarded-for](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for)가 단일 IPv4 또는 IPv6이고 서버 전용 `PROXY_SECRET`이 있을 때만 아래 두 값을 백엔드 요청에 함께 넣습니다. 로컬이나 값 누락·IP 형식 오류 시 두 헤더 없이 기존 rewrites를 사용합니다.
+`src/proxy.ts`는 `/api/:path*` 요청에서 클라이언트가 보낸 두 헤더를 먼저 제거합니다. `next.config.ts`는 빌드할 때 rewrites에 사용하는 `BACKEND_URL`이 HTTPS인지 확인합니다. HTTP 백엔드에는 두 헤더 없이 기존 요청을 전달합니다.
+
+Vercel 배포에서 목적지가 HTTPS이고 [Vercel의 x-vercel-forwarded-for](https://vercel.com/docs/headers/request-headers#x-vercel-forwarded-for)가 단일 IPv4 또는 IPv6이며 서버 전용 `PROXY_SECRET`이 있을 때만 아래 두 값을 백엔드 요청에 함께 넣습니다. 로컬이나 값 누락·IP 형식 오류 시 두 헤더 없이 기존 rewrites를 사용합니다.
 
 - `X-Moimzip-Client-IP`는 Vercel이 확인한 접속 IP입니다.
 - `X-Moimzip-Proxy-Secret`은 백엔드가 요청 출처를 확인할 때 비교할 키입니다. 사용자 인증을 대신하지 않습니다.

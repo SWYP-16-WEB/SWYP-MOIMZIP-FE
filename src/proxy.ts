@@ -14,7 +14,7 @@ export const proxy = (request: NextRequest) => {
   const ip = headers.get('x-vercel-forwarded-for')?.trim();
   const isDeployment = process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'development';
 
-  if (isDeployment && secret && ip && isIP(ip)) {
+  if (isDeployment && process.env.API_REWRITE_IS_HTTPS === 'true' && secret && ip && isIP(ip)) {
     headers.set(CLIENT_IP_HEADER, ip);
     headers.set(PROXY_SECRET_HEADER, secret);
   }
