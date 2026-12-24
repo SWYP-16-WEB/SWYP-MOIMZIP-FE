@@ -23,7 +23,7 @@ export interface GaEventParams {
   };
   // 4-1·6-1 게스트 링크 [복사]·[공유하기] 클릭
   share_invitation: {
-    share_method: 'copy_link' | 'kakao_share';
+    share_method: 'copy_link' | 'kakao_share' | 'native_share';
     screen_name: '4-1' | '6-1';
     user_type: UserType;
   };

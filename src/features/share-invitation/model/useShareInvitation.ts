@@ -10,10 +10,13 @@ import {
   type InvitationShareData,
   type InvitationShareOutcome,
   shareInvitation,
+  shareInvitationNatively,
 } from './shareInvitation';
 
 interface UseShareInvitationOptions extends InvitationShareData {
   hostCode?: string | null;
+  // [공유하기]가 여는 화면입니다. 4-1은 OS 기본 공유(native), 6-1은 카카오톡 공유(kakao)입니다.
+  shareTarget?: 'kakao' | 'native';
   screenName: GaEventParams['share_invitation']['screen_name'];
   userType?: GaEventParams['share_invitation']['user_type'];
 }
@@ -23,6 +26,7 @@ export const useShareInvitation = ({
   title,
   photoUrl,
   hostCode,
+  shareTarget = 'kakao',
   screenName,
   userType,
 }: UseShareInvitationOptions) => {
@@ -94,6 +98,10 @@ export const useShareInvitation = ({
   };
   const handleShare = () => {
     if (!url) return;
+    if (shareTarget === 'native') {
+      void runAction(() => shareInvitationNatively({ url, title }), { actionType: 'native_share' });
+      return;
+    }
     void runAction(() => shareInvitation({ url, title, photoUrl }), { actionType: 'kakao_share' });
   };
 
