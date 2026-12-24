@@ -31,21 +31,27 @@ export const MemberHomeView = () => {
         title='새로운 이벤트를 만들어보세요'
         description='이벤트 종류와 날짜만 입력하면 시작할 수 있어요'
       />
-      {/* 제목 아래와 각 블록 사이를 모두 3rem 띄웁니다. */}
-      <main className='flex flex-1 flex-col gap-[3rem] pt-[3rem]'>
+      {/*
+        제목 아래와 각 블록 사이를 모두 2.5rem 띄웁니다. (740px 시안)
+        끝까지 스크롤하면 마지막 카드가 탭바에 가리지 않고 탭바 위 1rem에 오도록 아래 여백을 둡니다.
+      */}
+      <main className='flex flex-1 flex-col gap-[2.5rem] pt-[2.5rem] pb-[1rem]'>
         {/* 새 이벤트 만들기 */}
         <section
           aria-label='새 이벤트 만들기'
-          className='flex fade-in flex-col items-center gap-[3rem]'
+          className='flex fade-in flex-col items-center gap-[2.5rem]'
         >
-          {/* 봉투 일러스트 영역(Figma 23.3rem). 이미지(그림자 포함)는 케이크 윗부분이 영역 위 1.4rem에 오도록 위로 올려 겹칩니다. */}
-          <div className='relative h-[23.3rem] w-full'>
+          {/*
+            봉투 일러스트 영역(Figma 21.9rem, 케이크 윗부분부터 봉투 아래까지).
+            이미지(그림자 포함)는 봉투 폭이 시안(214.43px)과 같도록 32.6rem으로 그리고, 케이크 윗부분이 영역 맨 위에 오도록 올립니다.
+          */}
+          <div className='relative h-[21.9rem] w-full'>
             <Image
               src={invitationImage}
               alt=''
               unoptimized
               loading='eager'
-              className='absolute top-[-3.75rem] left-1/2 size-[32.6rem] max-w-none -translate-x-1/2'
+              className='absolute top-[-5.15rem] left-1/2 size-[32.6rem] max-w-none -translate-x-1/2'
             />
           </div>
           <PrimaryButton
@@ -60,10 +66,7 @@ export const MemberHomeView = () => {
           </PrimaryButton>
         </section>
         {/* 보관함 */}
-        <section
-          aria-labelledby='home-events-title'
-          className='relative z-10 -mb-[6.3rem] fade-in [animation-delay:100ms]'
-        >
+        <section aria-labelledby='home-events-title' className='fade-in [animation-delay:100ms]'>
           <div className='flex items-center justify-between'>
             <h2 id='home-events-title' className='title-b-24'>
               보관함
@@ -80,7 +83,7 @@ export const MemberHomeView = () => {
             ) : null}
           </div>
           {events.length > 0 ? (
-            <ul className='mt-[3rem] flex flex-col gap-[1rem]'>
+            <ul className='mt-[2.5rem] flex flex-col gap-[1rem]'>
               {events.map((event) => (
                 <li key={event.eventId}>
                   <EventCard event={event} />
