@@ -1,3 +1,4 @@
+import { PencilIcon } from '@/shared/assets';
 import { Checkbox } from '@/shared/ui';
 
 import type { ChecklistEditorItem } from '../model/useChecklistItemEditor';
@@ -24,11 +25,15 @@ export const ChecklistList = ({ items, disabled, onToggle, onEdit }: ChecklistLi
         />
         <button
           type='button'
-          className='min-w-0 flex-1 rounded-[0.2rem] text-left body-md-14 break-words focus-visible:outline-[0.2rem] focus-visible:outline-brand-primary'
+          className='flex min-w-0 flex-1 items-center gap-[0.5rem] rounded-[0.2rem] text-left body-md-14 focus-visible:outline-[0.2rem] focus-visible:outline-brand-primary'
           aria-disabled={disabled || !onEdit}
           onClick={!disabled && onEdit ? () => onEdit(item.key) : undefined}
         >
-          {item.content}
+          <span className='min-w-0 break-words whitespace-normal'>{item.content}</span>
+          {/* 수정할 수 없는 상태(종료된 모임 등)에서는 아이콘을 숨깁니다. */}
+          {!disabled && onEdit ? (
+            <PencilIcon aria-hidden='true' width={24} height={24} className='shrink-0' />
+          ) : null}
         </button>
       </li>
     ))}
