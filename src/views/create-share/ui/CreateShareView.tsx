@@ -72,11 +72,12 @@ export const CreateShareView = () => {
                 // 회원 4-1도 같은 여백을 두고, 화면에 남는 공간을 위아래에 나눠 가운데에 둡니다. (740px에서 아이콘이 제목 아래 약 5rem)
                 // 6-1처럼 화면이 짧으면 봉투를 뺀 나머지 높이(관리 코드 있음 31.4rem, 회원 23.6rem, 봉투 위아래 여백 포함)를 빼고
                 // 남는 높이에 맞춰 봉투 폭을 줄입니다. 봉투 높이는 폭의 약 1.06배이고 내부 크기는 폭 기준(cqw)이라 아이콘·카드도 같이 줄어듭니다.
+                // 초대장을 읽을 수 있도록 27rem보다 작게 줄이지 않고, 그보다 짧은 화면은 페이지 전체를 스크롤합니다.
                 className={cn(
                   'my-auto -translate-x-[0.513%] self-center pt-[1rem] pb-[1.8rem]',
                   result.hostCode
-                    ? 'w-[min(calc(100%+4rem),calc((100dvh-31.4rem)/1.06))]'
-                    : 'w-[min(calc(100%+4rem),calc((100dvh-23.6rem)/1.06))]',
+                    ? 'w-[min(calc(100%+4rem),max(27rem,calc((100dvh-31.4rem)/1.06)))]'
+                    : 'w-[min(calc(100%+4rem),max(27rem,calc((100dvh-23.6rem)/1.06)))]',
                 )}
                 icon={
                   <Image
