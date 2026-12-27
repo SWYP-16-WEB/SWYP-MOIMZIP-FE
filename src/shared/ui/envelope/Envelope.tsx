@@ -129,6 +129,8 @@ interface EnvelopeProps extends ComponentPropsWithRef<'div'> {
   iconClassName?: string;
   // 내지 하단부터 봉투 하단까지의 여백을 화면별 시안에 맞출 때 쓴다.
   stageClassName?: string;
+  // scrollable에서 내지 끝에 두는 빈 공간(앞면에 가려지는 높이)을 stageClassName에 맞춰 바꿀 때 쓴다.
+  coveredSpaceClassName?: string;
 }
 
 export const Envelope = ({
@@ -139,6 +141,7 @@ export const Envelope = ({
   paperClassName,
   iconClassName,
   stageClassName,
+  coveredSpaceClassName,
   className,
   children,
   ...props
@@ -196,7 +199,10 @@ export const Envelope = ({
         >
           {children}
           {scrollable ? (
-            <div aria-hidden='true' className={cn('shrink-0', sizeStyles.coveredSpace)} />
+            <div
+              aria-hidden='true'
+              className={cn('shrink-0', sizeStyles.coveredSpace, coveredSpaceClassName)}
+            />
           ) : null}
         </div>
 
