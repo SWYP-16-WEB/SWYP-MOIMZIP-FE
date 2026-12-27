@@ -46,6 +46,7 @@ route group은 괄호로 감싼 폴더로, URL에는 나타나지 않고 같은 
 - `(member)` 안의 `page.tsx`에는 `export const instant = false;`를 붙입니다. ([회원 전용 가드](./server-integration.md#회원-전용-가드-memberguard))
 - 4-2·2-3처럼 라이트 호스트도 쓰는 화면은 회원 route(`/events/[eventId]/...`)와 public route(`/host/...`)를 따로 두고, 같은 `views` 화면에 데이터 훅만 다르게 연결합니다.
 - 3-2 기본 정보는 생성(`/create/info`)과 수정(`/events/[eventId]/edit`)에서 같은 `views` 슬라이스에 `mode`를 다르게 넘깁니다.
+- 없는 주소와 `notFound()` 호출은 `src/app/not-found.tsx`가 받아 2-1 초대장 오류 화면(`views/invitation`의 `InvitationErrorView`)을 공통 404로 보여 줍니다. ([완료]는 권한별 홈)
 
 ## 경로 사용 방법
 

@@ -22,7 +22,7 @@ const getErrorReason = (error: unknown) => {
 export const useInvitation = (shareCode: string) => {
   const query = useQuery({
     queryKey: invitationQueryKey(shareCode),
-    queryFn: () => getInvitation(shareCode),
+    queryFn: ({ signal }) => getInvitation(shareCode, { signal }),
     // 없는 초대장·만료는 다시 불러와도 같으므로 재시도하지 않고, 그 외 실패만 1번 다시 시도합니다.
     retry: (failureCount, error) => getErrorReason(error) === null && failureCount < 1,
   });

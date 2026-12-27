@@ -14,7 +14,7 @@ interface PageIntroProps extends Omit<ComponentPropsWithRef<'div'>, 'title' | 'c
  * - 작업 화면의 가운데 제목은 PageTitle을 씁니다.
  */
 export const PageIntro = ({ title, description, className, ...props }: PageIntroProps) => (
-  <div {...props} className={cn('mt-[2rem] flex flex-col gap-[1rem]', className)}>
+  <div {...props} className={cn('mt-[0.5rem] flex flex-col', className)}>
     <h1 className='flex min-h-[5rem] items-center title-b-24 break-keep'>{title}</h1>
     {description ? <p className='caption-rg-12 break-keep'>{description}</p> : null}
   </div>

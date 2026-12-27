@@ -10,7 +10,7 @@ export const PageTitle = ({ className, ...props }: PageTitleProps) => (
   <h1
     {...props}
     className={cn(
-      'flex min-h-[5rem] items-center justify-center text-center head-b-28 break-keep whitespace-pre-line',
+      'flex items-center justify-center text-center head-b-28 break-keep whitespace-pre-line',
       className,
     )}
   />

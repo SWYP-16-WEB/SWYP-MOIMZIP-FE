@@ -40,7 +40,7 @@ export const MyPageView = () => {
   return (
     <>
       <Header left={<HeaderBackButton onClick={() => router.back()} />} center={<HomeLogo />} />
-      <main className='flex flex-1 flex-col gap-[3rem]'>
+      <main className='flex flex-1 flex-col gap-[2.5rem]'>
         <PageTitle>{`${user.nickname}님의 프로필`}</PageTitle>
 
         <ProfileContent>
@@ -48,7 +48,7 @@ export const MyPageView = () => {
           <InfoField label='이메일' value={user.email ?? EMPTY_VALUE} />
           <InfoField label='정산정보' value={user.settlementInfo ?? EMPTY_VALUE} />
         </ProfileContent>
-        <Footer className='gap-[3rem]'>
+        <Footer className='gap-[2.5rem]'>
           <div className='flex items-center gap-[0.8rem] caption-rg-12 text-text-white'>
             <ButtonBase onClick={() => setOpenPopup('logout')}>로그아웃</ButtonBase>
             <span aria-hidden='true'>|</span>

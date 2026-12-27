@@ -51,7 +51,8 @@ test('오늘과 응답마감일 경계를 검사하고 참가비 미입력은 �
 
 test('빈 제목·장소와 글자 수 초과를 검증한다', () => {
   assert.ok(getEventFormErrors({ ...values, title: ' ' }, NOW).title);
-  assert.ok(getEventFormErrors({ ...values, place: '가'.repeat(17) }, NOW).place);
+  assert.ok(getEventFormErrors({ ...values, place: '가'.repeat(31) }, NOW).place);
+  assert.equal(getEventFormErrors({ ...values, place: '가'.repeat(30) }, NOW).place, '');
   assert.ok(getEventFormErrors({ ...values, settlementInfo: '가'.repeat(41) }, NOW).settlementInfo);
 });
 

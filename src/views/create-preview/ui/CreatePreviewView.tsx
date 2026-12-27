@@ -32,8 +32,8 @@ export const CreatePreviewView = () => {
   } = useCreatePreview();
 
   return (
-    // 3-4는 기본 단색 배경입니다(BUG-004).
-    <div className='screen-bg-plain flex flex-1 flex-col'>
+    // 3-4는 기본 단색 + 블루 센터 그라디언트 배경입니다.
+    <div className='screen-bg-center flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={handleBack} disabled={isSubmitting} />} />
       <main className='flex flex-1 flex-col' aria-busy={!invitation || isSubmitting}>
         <PageTitle>초대장을 확인해주세요</PageTitle>
@@ -45,15 +45,26 @@ export const CreatePreviewView = () => {
             </TextButton>
           </div>
         ) : null}
-        <section aria-label='초대장 미리보기' className='relative mt-[1.5rem] flex flex-1 flex-col'>
-          {/*
-            내지 안에서만 스크롤하면 나머지 영역이 고정되어 읽기 어려워, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다(#182).
-            3-4 시안의 봉투 위치(내지 하단부터 봉투 하단까지)는 그대로 두기 위해 growable 대신 내지 높이만 바꿉니다.
-          */}
+        {/*
+          740px 시안 기준입니다. (840px 이하 화면에서 스크롤이 생기지 않도록 시안을 740px로 맞춤)
+          봉투가 화면 바닥까지 닿고 하단 영역이 그 위에 놓이므로, 둘을 grid의 같은 칸에 겹칩니다.
+          이때 봉투 앞면 그림자가 화면 밖으로 나가 스크롤이 생기지 않도록 세로도 잘라냅니다.
+        */}
+        <section aria-label='초대장 미리보기' className='relative mt-[0.5rem] grid flex-1'>
           {invitation && eventType ? (
+            /*
+              내용이 길면 편지지(내지) 안에서만 스크롤하고 제목·봉투·버튼은 고정합니다. 봉투 앞면 위를 드래그해도 내지가 스크롤됩니다.
+              - 아이콘(--icon): 시안 크기(38.462cqw)를 넘지 않고, 화면이 시안(390:740)보다 짧거나 가로로 넓으면 내지가 쓸 높이를 남기도록 줄입니다.
+                내지와 겹치는 높이도 아이콘의 26%(시안 39/150)로 함께 줄입니다.
+              - 내지 하단부터 봉투 하단까지의 여백은 3-4 시안 값이고, 내지 끝에는 앞면에 가려지는 높이(25.736cqw)만큼 빈 공간을 두어
+                끝까지 스크롤하면 마지막 문구가 앞면 위로 올라옵니다.
+            */
             <Envelope
-              className='flex-1'
-              paperClassName='h-auto min-h-[112.821cqw]'
+              scrollable
+              className='flex-1 basis-0 overflow-y-clip [--icon:max(24cqw,min(38.462cqw,calc((100dvh-35.7rem-56.198cqw)/0.74)))] [grid-area:1/1]'
+              iconClassName='-mb-[calc(var(--icon)*0.26)] size-(--icon)'
+              stageClassName='pb-[30.462cqw]'
+              coveredSpaceClassName='h-[25.736cqw]'
               icon={
                 <Image
                   src={EVENT_TYPE_META[eventType].image}
@@ -63,12 +74,11 @@ export const CreatePreviewView = () => {
                 />
               }
             >
-              {/* 마지막 문구가 봉투 앞면 위에 오도록 내지 하단부터 앞면 상단까지의 높이(38.172cqw)를 아래 여백으로 둡니다. */}
-              <InvitationCard invitation={invitation} className='pb-[38.172cqw]' />
+              <InvitationCard invitation={invitation} />
             </Envelope>
           ) : null}
-          {/* 봉투 하단 위로 버튼을 겹치고, 리마인드 링크도 함께 배치합니다. 버튼 아래 여백(2rem)이 줄어도 봉투 위치는 그대로 두도록 겹침 값을 맞춥니다. */}
-          <Footer className='-mt-[4.8rem]'>
+          {/* 봉투 위 같은 칸 맨 아래에 리마인드 링크와 버튼을 1rem 간격으로 겹쳐 둡니다. */}
+          <Footer className='mt-auto gap-[1rem] [grid-area:1/1]'>
             <TextButton
               type='button'
               variant='lime'

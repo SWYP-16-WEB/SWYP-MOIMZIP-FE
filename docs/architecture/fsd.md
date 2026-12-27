@@ -86,7 +86,7 @@ entities/event/
 | `views`    | `mypage`           | 5-3 마이페이지. 프로필 조회(`MyPageView`)·수정(`MyPageEditView`), 수정 폼 검증(이름 1~30자, 이메일 형식·80자, 정산정보 40자). 로그아웃(`features/auth`의 `useLogout`)·탈퇴(`useWithdraw`) 확인 팝업, 수정 중 뒤로가기 이탈 확인 팝업                                                                                 | 5-3                                         |
 | `entities` | `event`            | 이벤트 타입·API, 진행/완료·호스트 여부·응답 마감 판단, 모임 유형별 이름·아이콘 매핑, 초대장 카드(`InvitationCard`), 목록 아이템(`EventCard`), 라이트 호스트 관리 코드 형식 검사·sessionStorage 저장(`hostCode`)                                                                                                      | 1-3, 2-1, 3-1, 3-4, 4-1, 5-1, 5-2, 6-1, 7-1 |
 | `entities` | `response`         | 참석현황 요청 함수·query key(API-08·10)와 응답 타입, 조회 실패 처리 기준(`useRsvpsRedirect`), 참석 상태 표시값(`ATTENDANCE_META`), 리마인드 버튼 분기(`getReminderAction`), 참석 상태 뱃지(`AttendanceBadge`), 응답자 카드(`RsvpCard`), 집계 카드(`RsvpCountCard`)                                                   | 2-1, 4-2                                    |
-| `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12)·수정(API-20)·탈퇴(API-16)·로그아웃(API-21) 요청, 권한별 홈 경로 `getHomePath`(구현), 로그인 진입 위치 `login_entry_point` 저장·조회·삭제                                                                                                                        | 1-1, 3-3, 4-1, 5-x                          |
+| `entities` | `user`             | 로그인 상태 훅 `useAuth`(구현), 내 정보 조회(API-12)·수정(API-20)·탈퇴(API-16)·로그아웃(API-21) 요청, 권한별 홈 경로 `getHomePath`(구현), 로그인 진입 위치(GA4 `entry_point`) 저장·조회·삭제                                                                                                                         | 1-1, 3-3, 4-1, 5-x                          |
 | `features` | `auth`             | 카카오 로그인(버튼 `KakaoLoginButton`, 브라우저 이동 `startKakaoLogin` 구현), 회원 전용 가드 `MemberGuard`(구현), 로그아웃 `useLogout`(API-21), 로그아웃·탈퇴 후 비회원 처리 `useEndSession`, 로그인 결과 처리                                                                                                       | 1-5, 3-3, 5-3                               |
 | `features` | `create-event`     | 생성 플로우 임시 데이터 (유형 → 기본 정보 → 체크리스트 → 미리보기 → 리마인드)                                                                                                                                                                                                                                        | 3-1 ~ 3-4, 7-1, 2-3                         |
 | `features` | `share-invitation` | 공개 초대장 링크·관리 코드 복사, 카카오톡 SDK 피드 공유, 중복 실행 방지·결과 토스트, GA4 `share_invitation`                                                                                                                                                                                                          | 4-1, 6-1                                    |
@@ -102,15 +102,16 @@ entities/event/
 
 - 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
-3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 `sessionStorage.login_entry_point='prep_3_3'`를 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 me를 다시 확인해 회원이면 초안 복원 후 체크리스트로 복귀합니다. 진입 위치 저장은 `entities/user`의 `saveLoginEntryPoint`를 씁니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도를 제공하고, 복귀 버튼은 3-3에서 들어온 경우에만 옵션 화면(3-3)으로, 그 외(1-1·4-2·진입 위치를 읽지 못한 경우)는 5-1로 보냅니다.
+3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 진입 위치 `entry_point='prep_3_3'`를 sessionStorage에 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 me를 다시 확인해 회원이면 초안 복원 후 체크리스트로 복귀합니다. 진입 위치 저장은 `entities/user`의 `saveLoginEntryPoint`를 씁니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도를 제공하고, 복귀 버튼은 3-3에서 들어온 경우에만 옵션 화면(3-3)으로, 그 외(1-1·4-2·진입 위치를 읽지 못한 경우)는 5-1로 보냅니다.
 
 ### 초대장 조회·응답 (2-1)
 
-- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다.
+- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다. 오류 화면 `InvitationErrorView`는 앱 공통 404(`app/not-found.tsx`)에서도 씁니다.
 - 상태 우선순위: 조회 중·조회 실패(네트워크 오류·5xx, 다시 불러오기) → 오류·만료(404·410, `InvitationErrorView`) → 응답 마감(`rsvpOpen === false`) → 이미 응답함 → 응답 가능(`RsvpForm`). 마감·기응답은 초대장은 그대로 두고 폼 자리에 안내와 [완료](권한별 홈)를 보여 줍니다.
 - 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
 - 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
 - 초대장(API-06)은 page가 아니라 브라우저에서 `views/invitation/model/useInvitation.ts`로 조회합니다. 요청 함수와 query key는 `entities/event`의 `getInvitation`·`invitationQueryKey`입니다.
+- 공유 카드(OG)는 page의 `generateMetadata`가 `views/invitation/model/getInvitationMetadata.ts`를 불러 모임 제목·대표 사진으로 만듭니다. 사진이 없으면 기본 이미지를, 없는 초대장·만료·조회 실패(3초 초과 포함)면 `shared/config/siteMetadata.ts`의 사이트 공통 OG를 씁니다. 카카오톡 수집기가 OG를 `<head>`에서 읽도록 `next.config.ts`의 `htmlLimitedBots`에 `kakaotalk-scrap`을 추가합니다.
 - 참석 응답(API-07)은 `entities/response`의 `submitRsvp`를 `useRsvpForm`의 mutation으로 보냅니다. 409 `RSVP_CLOSED`면 초대장 캐시의 `rsvpOpen`을 `false`로 바꿔 마감 안내로, 404 `INVITATION_NOT_FOUND`면 초대장을 다시 불러와 오류 화면으로, 400 `VALIDATION_FAILED`면 `errors[].field`(`name`·`email`) 입력칸에 에러를 표시합니다. 그 외는 실패 토스트입니다.
 
 ### 회원 홈·내 모임 (5-1, 5-2)
@@ -219,6 +220,9 @@ export const SomeView = () => (
 
 - `Footer`는 다른 화면과 똑같이 `<main>` 안 맨 아래에 그대로 둡니다. 절대 위치로 띄우지 않으므로 화면 전체가 스크롤될 때도 하단 영역 높이가 스크롤 높이에 포함됩니다.
 - 겹침 값(0.578rem)은 하단 영역이 버튼 한 줄(`FooterButton` 또는 `FooterButtonGroup`, 둘 다 높이 5.2rem)일 때 기준입니다. 버튼 위에 안내 칩 등을 추가해 하단 영역이 높아지면 겹침 값도 다시 계산합니다.
+- 화면 시안은 840px 이하 화면에서 스크롤이 생기지 않도록 740px 기준으로 맞춥니다. 화면 높이에 따라 시안을 나누지 않습니다.
+- 3-4는 봉투가 화면 바닥까지 닿고 하단 영역이 그 위에 놓이므로(내지 400px), 봉투와 `Footer`를 grid의 같은 칸에 겹칩니다. 내용이 길면 1-3처럼 내지 안에서만 스크롤하고(`scrollable`), 내지 끝 빈 공간은 `coveredSpaceClassName`으로 3-4 값에 맞춥니다.
+- 1-3은 봉투가 화면 바닥까지 닿고 고정 `Footer`가 그 위에 놓이며, 내용이 길면 내지 안에서만 스크롤합니다(`scrollable`). 내지 하단부터 봉투 하단까지의 여백을 1-3 시안 값(`stageClassName`)으로 바꾸므로, 내지 끝 빈 공간(앞면에 가려지는 높이)도 `coveredSpaceClassName`으로 함께 맞춥니다.
 - 작은 봉투 화면(4-1·6-1)은 `Envelope size='small'`을 본문 안에 그대로 둡니다. (화면 높이를 채우거나 하단 영역과 겹치지 않음)
 
 - 봉투 틀은 상단 아이콘(`icon`)과 내부 콘텐츠(`children`)를 slot으로 받는 장식 컴포넌트로 `shared/ui/envelope`에 두고, 그 안에 들어가는 초대장 내용은 `entities/event`의 `InvitationCard`가 담당합니다. 기본 정보 폼(3-2)처럼 초대장 대신 폼이 들어가는 화면도 같은 틀을 사용합니다.
@@ -228,10 +232,10 @@ export const SomeView = () => (
   - 초대장 내용은 `entities/event`의 `InvitationCard`(구현 완료)를 `Envelope` 안에 넣어 씁니다. 데이터는 `Invitation` 타입(API-06·09 응답 기준)으로 받고, `size`(large·small)와 `variant='past'`(1-3 과거형, `attendeeCount`로 참석 인원)를 지정합니다. 일시·참가비·조사(으로/로) 문구는 `model/formatInvitation.ts`에서 만듭니다.
   - 내지 안쪽 여백은 내용(대표 사진·참가비 유무)에 따라 달라지므로 `InvitationCard`에서 정합니다. Figma '초대장 패딩값' 기준 값(시안 폭 390px 기준 px)은 아래와 같으며, `Envelope`와 같은 비율로 줄어들도록 `cqw`로 옮깁니다.
 
-    | 크기  | 대표 사진 있음                  | 대표 사진 없음                                 |
-    | ----- | ------------------------------- | ---------------------------------------------- |
-    | large | 상단 45, 좌우 35 (사진 234×138) | 상단 90(참가비 있음)·120(참가비 없음), 좌우 30 |
-    | small | 상단 20, 좌우 30 (사진 144×88)  | 상단 55(참가비 있음)·65(참가비 없음), 좌우 20  |
+    | 크기  | 대표 사진 있음                  | 대표 사진 없음                                                             |
+    | ----- | ------------------------------- | -------------------------------------------------------------------------- |
+    | large | 상단 45, 좌우 35 (사진 234×138) | 상단 75(참가비 있음)·105(참가비 없음), 좌우 30 (시안 90·120에서 15씩 줄임) |
+    | small | 상단 20, 좌우 30 (사진 144×88)  | 상단 45(참가비 있음)·55(참가비 없음), 좌우 20 (시안 55·65에서 10씩 줄임)   |
 
 - `ListCard`는 표시 틀만 담당합니다. 모임 유형 아이콘·진행/완료 판단(`entities/event`의 `EventCard`)과 참석 상태 문구(`entities/response`의 `RsvpCard`)는 각 도메인에서 `ListCard`에 값을 넘겨 만듭니다. 오른쪽 위 뱃지는 `ListCardBadge`로 따로 내보내, 4-2의 [참석]/[불참석] 색상 안내 칩처럼 카드 밖에서도 같은 모양(`tone`: `lime`·`secondary`)으로 씁니다.
 - 카카오 로그인 버튼은 인증 기능의 진입점으로 `features/auth`에 배치하며, 실제 로그인 연동은 API 연동 단계에서 구현합니다.
@@ -283,14 +287,14 @@ export const SomeView = () => (
 
 ### 생성 후 링크 공유 (4-1)
 
-- `/create/share`의 화면은 `views/create-share`에 둡니다. 헤더·로고 없이 공용 `PageTitle`, 작은 `Envelope`·`InvitationCard`, `CopyField`, 하단 버튼을 조합합니다. 비회원 관리 코드 영역은 이 화면 전용 조합 UI입니다.
+- `/create/share`의 화면은 `views/create-share`에 둡니다. 헤더·로고 없이 공용 `PageTitle`, 작은 `Envelope`·`InvitationCard`, 하단 버튼을 조합합니다. 비회원 관리 코드 영역은 이 화면 전용 조합 UI입니다.
 - 생성 결과의 `eventId`·`shareCode`·`hostCode`와 sessionStorage 저장·조회·삭제·구독은 `features/create-event`가 소유합니다. `useCreateEventResult`가 대기·정상·결과 없음·손상·저장소 접근 실패를 구분하며 화면은 JSON을 직접 변환하지 않습니다. 저장소 접근 실패는 재시도할 수 있습니다. API-01 요청 함수와 요청·응답 타입은 `entities/event`에 두며, 생성 초안 변환과 결과 보관은 `features/create-event`가 담당합니다. `shareCode`는 명세에 없는 20자 제한을 두지 않고 URL 경로 안전성만 검사합니다. 공유 URL에는 `shareCode`만 사용합니다. 관리 코드 표시 여부는 생성 응답의 `hostCode` 유무로 판단합니다.
-- 저장소 읽기에 실패하면 마지막 정상 생성 결과와 정리 대상을 화면 메모리에 유지합니다. 이때 링크·관리 코드 복사를 유지하고 다시 불러오기·초대장 확인 화면 복귀를 제공합니다. 삭제·손상·결과 교체를 실제로 읽거나 목업 모드로 전환하면 보관값을 갱신합니다. 관리 코드가 없는 결과에는 공유 링크만 안내합니다.
+- 저장소 읽기에 실패하면 마지막 정상 생성 결과와 정리 대상을 화면 메모리에 유지합니다. 이때 공유·관리 코드 복사를 유지하고 다시 불러오기·초대장 확인 화면 복귀를 제공합니다. 삭제·손상·결과 교체를 실제로 읽거나 목업 모드로 전환하면 보관값을 갱신합니다.
 - [완료]에서 정리가 실패하면 현재 화면과 코드를 유지하고 재시도를 안내합니다. 다른 화면으로 이미 이탈한 뒤의 정리 실패는 공용 토스트로 알립니다. 이 경우 저장소의 결과는 남으므로 공유 화면 재진입 후 정리를 다시 시도할 수 있습니다. 이탈 이후의 정리는 이동을 차단하지 않습니다.
 - 새로고침은 생성 결과를 유지합니다. [완료] 또는 앱 안의 화면 이탈 시 해당 생성 결과와 사용한 초안·생성 시도 표시를 함께 정리합니다. Strict Mode의 효과 재실행이나 목업 모드 전환은 이탈로 취급하지 않습니다. 이탈 정리는 화면이 읽은 결과와 현재 저장값이 같을 때만 수행해 이후 생성 결과를 지우지 않습니다. [완료]는 기존 `useAuth()`가 확인한 회원은 5-1, 비회원은 1-1로 보냅니다. 인증 확인 실패를 비회원으로 처리하지 않습니다.
-- 일반 진입에 생성 결과가 없으면 임의의 결과를 만들지 않고 초대장 확인 화면으로 돌아가는 안내를 제공합니다. 결과는 있지만 초안이 없으면 미리보기 대신 안내를 표시하고, 한 번만 받은 관리 코드와 공유 링크는 복사할 수 있게 유지합니다. 사진은 초안의 원격 `photoUrl`을 사용합니다.
+- 일반 진입에 생성 결과가 없으면 임의의 결과를 만들지 않고 초대장 확인 화면으로 돌아가는 안내를 제공합니다. 결과는 있지만 초안이 없으면 미리보기 대신 안내를 표시하고, 한 번만 받은 관리 코드의 복사와 [공유하기]는 쓸 수 있게 유지합니다. 사진은 초안의 원격 `photoUrl`을 사용합니다.
 - 개발 환경에서 `/create/share?preview=1`로 명시적 목업을 확인합니다. 회원·비회원 안내는 현재 로그인 상태(API-12)를 따릅니다. `photo=1`을 더하면 Figma 사진 시안이 표시됩니다. 이 미리보기에서는 생성 결과 스토어 조회·구독·정리를 비활성화하며 저장된 실제 생성 결과를 표시하거나 삭제하지 않습니다. 배포 환경에서는 미리보기 쿼리가 동작하지 않습니다.
-- 복사·공유는 `features/share-invitation`에서 처리합니다. 공통 `shared/utils/copyText`는 Clipboard API 실패·미지원 시 선택 영역 복사를 시도하고, 실패를 성공 토스트로 알리지 않습니다. 카카오 SDK 피드 공유에는 제목·대표 사진·공개 링크만 전달하고 사진이 없으면 기존 OG 이미지를 사용합니다. SDK 로딩·초기화·호출 실패는 기존 실패 토스트로 알리며 자동 복사하지 않습니다. SDK 호출 완료를 전송 완료로 안내하지 않습니다. 화면 이탈 후 끝난 작업은 늦은 토스트나 상태 갱신을 만들지 않습니다. GA4 `share_invitation`은 두 화면의 복사·공유 클릭 시 공통 훅에서 전송하며 `copy_host_code`는 후속 연결합니다.
+- 복사·공유는 `features/share-invitation`에서 처리합니다. 공통 `shared/utils/copyText`는 Clipboard API 실패·미지원 시 선택 영역 복사를 시도하고, 실패를 성공 토스트로 알리지 않습니다. [공유하기]는 4-1에서 OS 기본 공유 화면(`navigator.share`)을 열고, 지원하지 않는 브라우저이거나 호출이 거부되면 링크를 복사합니다. 사용자가 공유 화면을 닫으면 토스트를 띄우지 않습니다. 4-1에는 회원·비회원 모두 링크 칸을 두지 않습니다(BUG-027). 카카오 SDK 피드 공유에는 제목·대표 사진·공개 링크만 전달하고 사진이 없으면 기존 OG 이미지를 사용합니다. SDK 로딩·초기화·호출 실패는 기존 실패 토스트로 알리며 자동 복사하지 않습니다. SDK 호출 완료를 전송 완료로 안내하지 않습니다. 화면 이탈 후 끝난 작업은 늦은 토스트나 상태 갱신을 만들지 않습니다. GA4 `share_invitation`은 두 화면의 복사·공유 클릭 시 공통 훅에서 전송하며(OS 공유 화면을 열 수 있으면 `share_method: 'web_share'`, 지원하지 않아 링크 복사로 넘어가면 `'copy_link'`) `copy_host_code`는 후속 연결합니다.
 
 ### 생성 중 최종 미리보기
 
