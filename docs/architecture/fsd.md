@@ -106,7 +106,7 @@ entities/event/
 
 ### 초대장 조회·응답 (2-1)
 
-- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다.
+- 화면은 `views/invitation`입니다. 카드·봉투는 `entities/event`의 `InvitationCard`와 공용 `Envelope`(small)를 쓰고, API-06 응답 타입은 `entities/event`의 `GuestInvitation`(카드 정보 + `rsvpDeadline`·`rsvpOpen`)입니다. 오류 화면 `InvitationErrorView`는 앱 공통 404(`app/not-found.tsx`)에서도 씁니다.
 - 상태 우선순위: 조회 중·조회 실패(네트워크 오류·5xx, 다시 불러오기) → 오류·만료(404·410, `InvitationErrorView`) → 응답 마감(`rsvpOpen === false`) → 이미 응답함 → 응답 가능(`RsvpForm`). 마감·기응답은 초대장은 그대로 두고 폼 자리에 안내와 [완료](권한별 홈)를 보여 줍니다.
 - 기응답은 `views/invitation/model/rsvpRecord.ts`가 `localStorage`(`moimzip:rsvp:{shareCode}`)에 남긴 기록으로만 판별합니다. 서버 렌더링 중에는 기록을 알 수 없어 하단 영역을 비워 두고 브라우저에서 확인한 뒤 그립니다.
 - 「수정됨」은 카드 안이 아니라 제목 바로 아래에 회색으로 표시하므로, 카드에는 `edited: false`로 넘깁니다.
