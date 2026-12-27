@@ -64,6 +64,7 @@ export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
           */}
           <Envelope
             size='small'
+            scrollable
             className='w-[min(calc(100%+4rem),calc((100dvh-32.7rem)/1.06))] -translate-x-[0.513%]'
             icon={
               <Image
