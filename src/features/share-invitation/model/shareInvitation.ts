@@ -56,6 +56,12 @@ export const shareInvitation = async (
   }
 };
 
+// 이 브라우저가 OS 기본 공유 화면(Web Share API)으로 이 내용을 공유할 수 있는지 확인합니다.
+export const canShareNatively = (data: ShareData) =>
+  typeof navigator !== 'undefined' &&
+  typeof navigator.share === 'function' &&
+  (!navigator.canShare || navigator.canShare(data));
+
 // OS 기본 공유 화면을 엽니다. 지원하지 않는 브라우저(일부 인앱·데스크톱)이거나 호출이 거부되면 링크를 복사합니다.
 // 사용자가 공유 화면을 닫은 경우(AbortError)와 거부된 뒤 복사도 안 된 경우는 안내 없이 끝냅니다.
 export const shareInvitationNatively = async ({
@@ -64,7 +70,7 @@ export const shareInvitationNatively = async ({
 }: Pick<InvitationShareData, 'url' | 'title'>): Promise<InvitationShareOutcome> => {
   const data = { url, title };
   try {
-    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    if (canShareNatively(data)) {
       await navigator.share(data);
       return 'shared';
     }
