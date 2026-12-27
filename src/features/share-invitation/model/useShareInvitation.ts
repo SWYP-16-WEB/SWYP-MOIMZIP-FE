@@ -7,6 +7,7 @@ import { useToast } from '@/shared/ui';
 import { copyText } from '@/shared/utils/copyText';
 
 import {
+  canShareNatively,
   type InvitationShareData,
   type InvitationShareOutcome,
   shareInvitation,
@@ -99,7 +100,9 @@ export const useShareInvitation = ({
   const handleShare = () => {
     if (!url) return;
     if (shareTarget === 'native') {
-      void runAction(() => shareInvitationNatively({ url, title }), { actionType: 'native_share' });
+      // GA4: OS 공유 화면을 열 수 있으면 web_share, 지원하지 않아 링크 복사로 넘어가면 copy_link입니다.
+      const actionType = canShareNatively({ url, title }) ? 'web_share' : 'copy_link';
+      void runAction(() => shareInvitationNatively({ url, title }), { actionType });
       return;
     }
     void runAction(() => shareInvitation({ url, title, photoUrl }), { actionType: 'kakao_share' });
