@@ -24,15 +24,16 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
         {/* 하단 빈 칸(7.2rem)과 그 앞 간격(1rem)만큼 봉투를 내려 화면 바닥에 닿게 합니다. */}
         <section aria-label='지난 이벤트' className='-mb-[8.2rem] flex flex-1 flex-col'>
           {/*
-            내지 안에서 스크롤하면 하단 문구가 봉투 앞면에 가려져, 내지를 시안 높이 이상으로 두고 내용만큼 늘린 뒤 페이지 전체를 스크롤합니다.
-            growable의 기본값은 3-2 시안 기준이라, 내지 높이와 내지 하단부터 봉투 하단까지의 여백은 1-3 시안 값으로 바꿉니다.
-            봉투 앞면 그림자가 화면 밖으로 나가 스크롤이 생기지 않도록 세로도 잘라냅니다.
+            내지 안에서만 스크롤하고 제목·봉투·버튼은 고정합니다. 봉투 앞면 위를 드래그해도 내지가 스크롤됩니다.
+            아이콘 크기와 내지 하단부터 봉투 하단까지의 여백은 1-3 740px 시안 값입니다.
+            내지 끝에는 내지 하단부터 앞면 상단까지의 높이(28.176cqw)만큼 빈 공간을 두어, 끝까지 스크롤하면 마지막 문구가 앞면 위로 올라옵니다.
           */}
           <Envelope
-            growable
-            className='flex-1 overflow-y-clip'
+            scrollable
+            className='flex-1 basis-0 overflow-y-clip'
+            iconClassName='-mb-[10cqw] size-[38.462cqw]'
             stageClassName='pb-[27.892cqw]'
-            paperClassName='min-h-[105.128cqw]'
+            coveredSpaceClassName='h-[28.176cqw]'
             icon={
               <Image
                 src={eventTypeMeta.image}
@@ -42,15 +43,11 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
               />
             }
           >
-            {/*
-              참석 인원은 보관 중인 응답의 참석 수이며, 응답이 없으면 0명입니다.
-              마지막 문구가 봉투 앞면 위에 오도록 내지 하단부터 앞면 상단까지의 높이를 아래 여백으로 둡니다.
-            */}
+            {/* 참석 인원은 보관 중인 응답의 참석 수이며, 응답이 없으면 0명입니다. */}
             <InvitationCard
               invitation={event}
               variant='past'
               attendeeCount={event.attendingCount ?? 0}
-              className='pb-[28.176cqw]'
             />
           </Envelope>
         </section>
