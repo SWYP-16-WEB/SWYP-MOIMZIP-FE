@@ -87,6 +87,7 @@ export const InvitationView = ({ shareCode }: InvitationViewProps) => {
         </div>
         <Envelope
           size='small'
+          scrollable
           icon={
             <Image
               src={EVENT_TYPE_META[invitation.eventType].image}
