@@ -15,6 +15,7 @@ import {
   HeaderBackButton,
   LineInput,
   PageTitle,
+  TextButton,
 } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -291,6 +292,14 @@ export const EventForm = ({
                       onChange={(event) => onChange({ settlementInfo: event.target.value })}
                     />
                   </EventFormField>
+                  {/* 정산정보 리마인드 화면(#212)이 만들어지기 전이라 모양만 보여 주고, 누를 수 없음을 스크린리더에 알립니다. */}
+                  <TextButton
+                    variant='lime'
+                    aria-disabled='true'
+                    className='mt-[2.5rem] cursor-default self-center'
+                  >
+                    정산정보 리마인드 알림 설정하기
+                  </TextButton>
                 </>
               )}
             </form>
