@@ -203,7 +203,7 @@ export const EventForm = ({
                 <LineInput
                   {...inputProps('place')}
                   required
-                  maxLength={16}
+                  maxLength={30}
                   value={values.place}
                   placeholder='장소를 입력해주세요.'
                   className='py-[0.45rem]'
