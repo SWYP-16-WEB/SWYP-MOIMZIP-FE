@@ -51,6 +51,7 @@ export const EventPhotoAction = ({ photo, disabled }: EventPhotoActionProps) => 
           aria-controls={menuOpen ? menuId : undefined}
           aria-busy={status === 'uploading'}
           selected={hasPhoto}
+          className={hasPhoto ? 'bg-bg-primary/60' : 'bg-brand-secondary'}
           disabled={disabled}
           onClick={handlePhotoClick}
           icon={<CameraIcon className='size-[2rem]' focusable='false' />}

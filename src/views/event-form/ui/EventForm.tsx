@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
 
 import { EVENT_TYPE_META, type EventType } from '@/entities/event';
+import { SearchIcon } from '@/shared/assets';
 import { useLayoutKeyboardOpen } from '@/shared/hooks/useLayoutKeyboardOpen';
 import {
   Envelope,
@@ -225,7 +226,20 @@ export const EventForm = ({
                       maxLength={30}
                       value={values.place}
                       placeholder='장소를 입력해주세요.'
-                      className='py-[0.45rem]'
+                      className='py-[0.15rem]'
+                      // 지도 검색 화면의 디자인이 나오기 전이라 누를 수 없는 아이콘만 보여 줍니다.
+                      action={
+                        <span
+                          aria-hidden='true'
+                          className={cn(
+                            'inline-flex size-[2.4rem] items-center justify-center rounded-full text-text-white',
+                            values.place ? 'bg-bg-primary/60' : 'bg-brand-secondary',
+                            disabled && 'opacity-40',
+                          )}
+                        >
+                          <SearchIcon className='size-[2rem]' focusable='false' />
+                        </span>
+                      }
                       onChange={(event) => onChange({ place: event.target.value })}
                     />
                   </EventFormField>
