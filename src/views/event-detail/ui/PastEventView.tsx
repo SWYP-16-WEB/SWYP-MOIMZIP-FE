@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 import { EVENT_TYPE_META, type EventDetail, InvitationCard } from '@/entities/event';
-import { ROUTES } from '@/shared/config/routes';
 import { Envelope, Footer, FooterButton, Header, HeaderBackButton, PageTitle } from '@/shared/ui';
 
 interface PastEventViewProps {
@@ -15,17 +14,12 @@ interface PastEventViewProps {
 export const PastEventView = ({ event }: PastEventViewProps) => {
   const router = useRouter();
   const eventTypeMeta = EVENT_TYPE_META[event.eventType];
-  const handleClose = () => router.push(ROUTES.myEvents);
+  const handleBack = () => router.back();
 
   return (
     <>
-      <Header left={<HeaderBackButton onClick={handleClose} />} />
-      {/*
-        740px 시안 기준입니다. (840px 이하 화면에서 스크롤이 생기지 않도록 시안을 740px로 맞춤)
-        제목과 아이콘 사이는 0.5rem이고, 봉투가 화면 바닥까지 닿아 하단 버튼이 그 위에 놓입니다.
-      */}
+      <Header left={<HeaderBackButton onClick={handleBack} />} />
       <main className='flex flex-1 flex-col gap-[1rem]'>
-        {/* 제목 아래 간격은 다른 화면처럼 0.5rem 줄여 아이콘을 제목에 붙입니다. */}
         <PageTitle className='-mb-[0.5rem]'>지난 이벤트의 추억이에요</PageTitle>
         {/* 하단 빈 칸(7.2rem)과 그 앞 간격(1rem)만큼 봉투를 내려 화면 바닥에 닿게 합니다. */}
         <section aria-label='지난 이벤트' className='-mb-[8.2rem] flex flex-1 flex-col'>
@@ -61,7 +55,7 @@ export const PastEventView = ({ event }: PastEventViewProps) => {
           </Envelope>
         </section>
         <Footer fixed>
-          <FooterButton onClick={handleClose}>닫기</FooterButton>
+          <FooterButton onClick={handleBack}>닫기</FooterButton>
         </Footer>
       </main>
     </>
