@@ -23,7 +23,7 @@ export interface GaEventParams {
   };
   // 4-1·6-1 게스트 링크 [복사]·[공유하기] 클릭
   share_invitation: {
-    share_method: 'copy_link' | 'kakao_share' | 'native_share';
+    share_method: 'copy_link' | 'kakao_share' | 'web_share';
     screen_name: '4-1' | '6-1';
     user_type: UserType;
   };
@@ -33,8 +33,8 @@ export interface GaEventParams {
   view_invitation: { view_status: 'active' | 'closed' | 'already_responded' | 'expired' };
   // 2-1 API-07 저장 성공(201) 후
   submit_rsvp: { rsvp_status: 'attend' | 'decline'; has_email: boolean };
-  // 2-3 리마인드 설정 저장 (P2)
-  save_reminder: { entry_point: '3-4' | '4-2'; days_before: 7 | 3 | 1 | 0 };
+  // 2-3 리마인드 설정 저장 (P2). 참석 리마인드(행사 전)는 3-4·4-2, 정산 리마인드(행사 후)는 3-2B·1-3에서 진입합니다.
+  save_reminder: { entry_point: '3-4' | '4-2' | '3-2B' | '1-3'; days_before: 7 | 3 | 1 | 0 };
   // AI 체크리스트 상호작용
   interact_checklist: {
     action_type:
