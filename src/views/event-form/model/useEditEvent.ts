@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import {
@@ -28,10 +27,9 @@ import { useEventFormStep } from './useEventFormStep';
 import { useEventPhoto } from './useEventPhoto';
 
 export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const { step, goToStep } = useEventFormStep();
+  const { step, goToStep, leaveForm } = useEventFormStep();
   // 편집 도중 상세 캐시가 갱신되어도 사용자가 처음 본 값을 비교 기준으로 유지합니다.
   const [original] = useState(event);
   const originalValues = getEditFormValues(original);
@@ -54,7 +52,7 @@ export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
   });
   const leave = () => {
     photoAction.cancel();
-    router.replace(ROUTES.event(eventId));
+    leaveForm(ROUTES.event(eventId));
     onLeave();
   };
   const handleBack = () => {
@@ -104,7 +102,7 @@ export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
         refetchType: 'none',
       });
       if (failure.message) showToast(failure.message);
-      router.replace(failure.destination === 'event' ? ROUTES.event(eventId) : ROUTES.memberHome);
+      leaveForm(failure.destination === 'event' ? ROUTES.event(eventId) : ROUTES.memberHome);
       return;
     }
     const fieldFailure = getEditFieldFailure(error);
