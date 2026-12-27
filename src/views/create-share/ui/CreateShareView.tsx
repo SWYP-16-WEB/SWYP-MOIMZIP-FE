@@ -67,9 +67,17 @@ export const CreateShareView = () => {
             {invitation ? (
               <Envelope
                 size='small'
+                scrollable
                 // 시안 배치: 4-1-3은 봉투가 안내 문구 아래 10px·관리 코드 칸 위 18px입니다. (740px 시안)
                 // 회원 4-1도 같은 여백을 두고, 화면에 남는 공간을 위아래에 나눠 가운데에 둡니다. (740px에서 아이콘이 제목 아래 약 5rem)
-                className='my-auto -translate-x-[0.513%] pt-[1rem] pb-[1.8rem]'
+                // 6-1처럼 화면이 짧으면 봉투를 뺀 나머지 높이(관리 코드 있음 31.4rem, 회원 23.6rem, 봉투 위아래 여백 포함)를 빼고
+                // 남는 높이에 맞춰 봉투 폭을 줄입니다. 봉투 높이는 폭의 약 1.06배이고 내부 크기는 폭 기준(cqw)이라 아이콘·카드도 같이 줄어듭니다.
+                className={cn(
+                  'my-auto -translate-x-[0.513%] self-center pt-[1rem] pb-[1.8rem]',
+                  result.hostCode
+                    ? 'w-[min(calc(100%+4rem),calc((100dvh-31.4rem)/1.06))]'
+                    : 'w-[min(calc(100%+4rem),calc((100dvh-23.6rem)/1.06))]',
+                )}
                 icon={
                   <Image
                     src={EVENT_TYPE_META[invitation.eventType].image}
