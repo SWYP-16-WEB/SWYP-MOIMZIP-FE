@@ -15,4 +15,5 @@ export * from './input';
 export * from './list-card';
 export * from './popup';
 export * from './result-message';
+export * from './time-picker';
 export * from './toast';
