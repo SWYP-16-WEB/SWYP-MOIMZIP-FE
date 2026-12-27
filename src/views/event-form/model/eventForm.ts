@@ -1,6 +1,6 @@
-import { getEventAt, hasEventDate, hasTime } from '@/entities/event';
+import { getEventAt, getNormalizedTime, hasEventDate, hasTime } from '@/entities/event';
 
-export { getEventAt } from '@/entities/event';
+export { getEventAt, getNormalizedTime as getTimeValue } from '@/entities/event';
 
 export interface EventFormValues {
   title: string;
@@ -19,6 +19,11 @@ export const getDateLabel = (date: string | null) => {
   if (!hasEventDate(date)) return '';
   const [year, month, day] = date.split('-').map(Number);
   return `${year}년 ${month}월 ${day}일`;
+};
+
+export const getTimeLabel = (time: string) => {
+  const [hour, minute] = getNormalizedTime(time)?.split(':') ?? [];
+  return hour ? `${Number(hour)}시 ${minute}분` : '';
 };
 
 export const getEventFormErrors = (

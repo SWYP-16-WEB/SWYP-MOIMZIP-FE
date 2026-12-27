@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import type { EventDetail } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
@@ -13,14 +14,16 @@ import { EventPhotoAction } from './EventPhotoAction';
 
 interface EditEventFormProps {
   event: EventDetail;
+  onLeave: () => void;
 }
 
-const EditEventForm = ({ event }: EditEventFormProps) => {
-  const form = useEditEvent(event);
+const EditEventForm = ({ event, onLeave }: EditEventFormProps) => {
+  const form = useEditEvent(event, onLeave);
   return (
     <>
       <EventForm
         mode='edit'
+        step={form.step}
         values={form.values}
         originalValues={form.originalValues}
         eventType={event.eventType}
@@ -61,10 +64,18 @@ interface EditEventInfoProps {
 export const EditEventInfo = ({ eventId }: EditEventInfoProps) => {
   const router = useRouter();
   const query = useEditEventDetail(eventId);
+  const [leaveCount, setLeaveCount] = useState(0);
   // cacheComponents가 떠난 화면의 state를 보존하므로, [수정하기]로 새로 들어올 때마다(push·replace)
   // 폼을 다시 만들어 취소한 입력값 대신 저장된 값을 보여 줍니다. 브라우저 앞·뒤 이동은 입력 중인 값을 유지합니다.
+  // 저장·취소로 나간 뒤 뒤로가기로 돌아오면 나가기 전 입력값이 남지 않도록 leaveCount로도 폼을 새로 만듭니다.
   if (query.data && !query.leaving)
-    return <EditEventForm key={`${eventId}:${router.bfcacheId}`} event={query.data} />;
+    return (
+      <EditEventForm
+        key={`${eventId}:${router.bfcacheId}:${leaveCount}`}
+        event={query.data}
+        onLeave={() => setLeaveCount((count) => count + 1)}
+      />
+    );
   return (
     <>
       <Header left={<HeaderBackButton onClick={() => router.replace(ROUTES.event(eventId))} />} />

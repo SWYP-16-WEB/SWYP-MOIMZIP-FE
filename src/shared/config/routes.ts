@@ -12,6 +12,7 @@ export const ROUTES = {
   // 생성 플로우 (회원·비회원 공통)
   createType: '/create/type',
   createInfo: '/create/info',
+  createInfoOptional: '/create/info?step=2',
   createOption: '/create/option',
   createChecklist: '/create/checklist',
   createPreview: '/create/preview',

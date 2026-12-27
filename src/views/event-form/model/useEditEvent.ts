@@ -23,12 +23,15 @@ import {
   getUpdateEventRequest,
 } from './editEventForm';
 import { type EventFormValues, getEventFormErrors } from './eventForm';
+import { getErrorStep, hasStepField } from './eventFormSteps';
+import { useEventFormStep } from './useEventFormStep';
 import { useEventPhoto } from './useEventPhoto';
 
-export const useEditEvent = (event: EventDetail) => {
+export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const { step, goToStep } = useEventFormStep();
   // 편집 도중 상세 캐시가 갱신되어도 사용자가 처음 본 값을 비교 기준으로 유지합니다.
   const [original] = useState(event);
   const originalValues = getEditFormValues(original);
@@ -52,8 +55,13 @@ export const useEditEvent = (event: EventDetail) => {
   const leave = () => {
     photoAction.cancel();
     router.replace(ROUTES.event(eventId));
+    onLeave();
   };
-  const handleBack = () => (hasChanges ? setLeaveOpen(true) : leave());
+  const handleBack = () => {
+    if (step === 2) goToStep(1);
+    else if (hasChanges) setLeaveOpen(true);
+    else leave();
+  };
   const handleCancelLeave = () => setLeaveOpen(false);
   const handleConfirmLeave = () => {
     setLeaveOpen(false);
@@ -103,18 +111,24 @@ export const useEditEvent = (event: EventDetail) => {
     if (fieldFailure) {
       setInvalidFields(fieldFailure.fields);
       if (fieldFailure.resetPhoto) setPhoto('keep');
+      // 고칠 입력칸(사진은 제목 칸)이 있는 단계를 보여 줍니다.
+      if (fieldFailure.resetPhoto || hasStepField(1, fieldFailure.fields)) goToStep(1);
       showToast(fieldFailure.message);
       return;
     }
     showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
   };
   const handleSubmit = () => {
-    if (
-      mutation.isPending ||
-      photoAction.isUploading ||
-      Object.values(getEventFormErrors(values, new Date(), originalValues)).some(Boolean)
-    )
+    if (mutation.isPending || photoAction.isUploading) return;
+    const errorStep = getErrorStep(getEventFormErrors(values, new Date(), originalValues));
+    if (errorStep !== null && errorStep <= step) {
+      goToStep(errorStep);
       return;
+    }
+    if (step === 1) {
+      goToStep(2);
+      return;
+    }
     const request = getUpdateEventRequest(values, original, photo === 'remove');
     if (!request) return;
     setInvalidFields([]);
@@ -124,6 +138,7 @@ export const useEditEvent = (event: EventDetail) => {
     );
   };
   return {
+    step,
     values,
     originalValues,
     invalidFields,

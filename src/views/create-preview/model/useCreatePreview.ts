@@ -84,9 +84,11 @@ export const useCreatePreview = () => {
         if (failure.clearPhoto) updateDraft({ photoKey: null, photoUrl: null });
         showToast(failure.message);
         router.push(
-          failure.destination === 'info'
-            ? ROUTES.createInfo
-            : getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')),
+          failure.destination === 'reminder'
+            ? getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from'))
+            : failure.destination === 'info'
+              ? ROUTES.createInfo
+              : ROUTES.createInfoOptional,
         );
       }
     },

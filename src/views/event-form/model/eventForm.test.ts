@@ -6,7 +6,14 @@ import { ApiError } from '@/shared/api/apiError';
 
 import { getCreateFormValues, getDraftPatch } from './createEventForm';
 import { getEditFieldFailure } from './editEventForm';
-import { type EventFormValues, getEventAt, getEventFormErrors, getToday } from './eventForm';
+import {
+  type EventFormValues,
+  getEventAt,
+  getEventFormErrors,
+  getTimeLabel,
+  getToday,
+} from './eventForm';
+import { getErrorStep, getEventFormStep } from './eventFormSteps';
 import {
   getPhotoError,
   getPhotoUploadErrorMessage,
@@ -195,4 +202,19 @@ test('사진 업로드 실패는 503과 파일 오류에만 확정 문구를 돌
   assert.equal(getPhotoUploadErrorMessage(api(400, 'FILE_TOO_LARGE')), PHOTO_ERROR_MESSAGE);
   assert.equal(getPhotoUploadErrorMessage(api(500, null)), '');
   assert.equal(getPhotoUploadErrorMessage(s3Error(403)), '');
+});
+
+test('시간은 저장 형식과 상관없이 24시간제 문구로 보여 준다', () => {
+  assert.equal(getTimeLabel('18:30'), '18시 30분');
+  assert.equal(getTimeLabel('9시'), '9시 00분');
+  assert.equal(getTimeLabel(''), '');
+});
+
+test('오류가 있는 가장 앞 단계를 찾고 잘못된 step 값은 1단계로 본다', () => {
+  assert.equal(getErrorStep(getEventFormErrors(values, NOW)), null);
+  assert.equal(getErrorStep(getEventFormErrors({ ...values, fee: '0' }, NOW)), 2);
+  assert.equal(getErrorStep(getEventFormErrors({ ...values, fee: '0', place: '' }, NOW)), 1);
+  assert.equal(getEventFormStep('2'), 2);
+  assert.equal(getEventFormStep('3'), 1);
+  assert.equal(getEventFormStep(null), 1);
 });

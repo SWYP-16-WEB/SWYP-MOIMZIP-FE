@@ -16,6 +16,7 @@ export const CreateEventInfo = () => {
       ) : null}
       <EventForm
         mode='create'
+        step={form.step}
         values={form.values}
         eventType={form.eventType}
         disabled={!form.isRestored}

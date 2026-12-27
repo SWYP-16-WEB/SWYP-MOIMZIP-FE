@@ -10,6 +10,8 @@ import { useToast } from '@/shared/ui';
 
 import { getCreateFormValues, getDraftPatch } from './createEventForm';
 import { type EventFormValues, getEventFormErrors } from './eventForm';
+import { getErrorStep } from './eventFormSteps';
+import { useEventFormStep } from './useEventFormStep';
 import { useEventPhoto } from './useEventPhoto';
 
 export const useCreateEvent = () => {
@@ -17,6 +19,7 @@ export const useCreateEvent = () => {
   const auth = useAuth();
   const { draft, isRestored, storageAvailable, updateDraft } = useCreateEventDraft();
   const { showToast } = useToast();
+  const { step, goToStep } = useEventFormStep();
   const photo = useEventPhoto({
     hasPhoto: Boolean(draft.photoUrl),
     onUploaded: updateDraft,
@@ -45,6 +48,10 @@ export const useCreateEvent = () => {
   const handleChange = (patch: Partial<EventFormValues>) => updateDraft(getDraftPatch(patch));
 
   const handleBack = () => {
+    if (step === 2) {
+      goToStep(1);
+      return;
+    }
     photo.cancel();
     // 3-2를 history에 남기지 않아 브라우저 뒤로가기로도 3-1 ↔ 3-2를 반복하지 않게 합니다.
     router.replace(ROUTES.createType);
@@ -52,15 +59,23 @@ export const useCreateEvent = () => {
 
   const handleSubmit = () => {
     if (photo.isUploading) return;
-    const error = Object.values(getEventFormErrors(values, new Date())).find(Boolean);
-    if (error) {
-      showToast(error);
+    const errors = getEventFormErrors(values, new Date());
+    const errorStep = getErrorStep(errors);
+    // 2단계 주소로 바로 들어오거나 입력하는 사이 시각이 지났으면, 1단계로 돌아가 고치게 합니다.
+    if (errorStep !== null && errorStep <= step) {
+      showToast(Object.values(errors).find(Boolean) ?? '');
+      goToStep(errorStep);
+      return;
+    }
+    if (step === 1) {
+      goToStep(2);
       return;
     }
     router.push(draft.eventType ? ROUTES.createOption : ROUTES.createType);
   };
 
   return {
+    step,
     values,
     eventType: draft.eventType,
     isRestored,

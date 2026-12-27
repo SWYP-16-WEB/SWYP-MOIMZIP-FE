@@ -90,6 +90,12 @@ test('다른 화면에서 입력한 필드 오류는 입력한 화면으로 보�
     message: 'eventAt 오류',
     clearPhoto: false,
   });
+  assert.deepEqual(getCreateEventFailure(validationError('fee')), {
+    type: 'field',
+    destination: 'infoOptional',
+    message: 'fee 오류',
+    clearPhoto: false,
+  });
   assert.deepEqual(getCreateEventFailure(validationError('reminder.reminderAt')), {
     type: 'field',
     destination: 'reminder',
