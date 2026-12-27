@@ -246,7 +246,7 @@ export default function HomePage() {
 | 스크롤           | 화면 높이를 고정하고 응답자 목록만 스크롤합니다. 헤더·제목·집계 카드·색상 안내 칩은 그 자리에 있고, 리마인드 버튼은 목록 아래쪽 위에 겹칩니다.                                                                                                                   |
 | 리마인드 버튼    | `getReminderAction`: 행사 전 + `NONE` [참석자에게 리마인드 알림 보내기], 행사 전 + `PENDING` [리마인드 알림 수정하기], `SENT` 또는 행사 시작 후 숨김. 화면 아래 고정                                                                                             |
 | 리마인드 이동    | 회원 `/events/[eventId]/reminder`, 라이트 호스트 `/host/reminder`                                                                                                                                                                                                |
-| 유저 아이콘      | 회원 5-3(`/mypage`), 비회원 1-5(`/login`). 비회원은 `login_entry_point`(`dashboard_4_2`)를 저장한 뒤 이동합니다.                                                                                                                                                 |
+| 유저 아이콘      | 회원 5-3(`/mypage`), 비회원 1-5(`/login`). 비회원은 진입 위치 `entry_point`(`dashboard_4_2`)를 sessionStorage에 저장한 뒤 이동합니다.                                                                                                                            |
 | 관리 코드 없음   | `/host/rsvps`에 코드 없이 들어오면 1-1로                                                                                                                                                                                                                         |
 | 로딩·재시도      | 조회 중에는 빈 화면(`aria-busy`), 네트워크 오류·5xx·429는 안내 문구와 [다시 불러오기]                                                                                                                                                                            |
 | 회원 API-08 에러 | 410 `EVENT_EXPIRED` 만료 문구, 404 `EVENT_NOT_FOUND` 「존재하지 않거나 보관 기간이 만료된 이벤트예요.」 토스트 후 5-1, 403 `FORBIDDEN`은 「접근 권한이 없는 이벤트예요.」 토스트 후 5-1 (수정 화면과 같은 기준). 401은 `MemberGuard`가 로그인 화면으로 보냅니다. |
@@ -311,9 +311,9 @@ Vercel 배포에서 목적지가 HTTPS이고 [Vercel의 x-vercel-forwarded-for](
 
 로그인은 요청이 아니라 **브라우저 이동**입니다.
 
-1. 1-5로 가기 직전에 진입 위치(`login_entry_point`)를 sessionStorage에 저장합니다. 1-1 유저 아이콘은 `landing_1_1`, 4-2 유저 아이콘은 `dashboard_4_2`, 3-3 [준비까지 한 번에]는 `prep_3_3`입니다(기능명세서·GA4 명세). 1-5의 [카카오 로그인]은 이 값을 덮어쓰지 않고 `window.location.href = '/api/v1/auth/login/kakao'`로 이동합니다. 저장·조회·삭제는 `entities/user`의 `loginEntryPoint`가 담당합니다.
+1. 1-5로 가기 직전에 진입 위치(GA4 `complete_login`의 `entry_point`)를 sessionStorage에 저장합니다. 1-1 유저 아이콘은 `landing_1_1`, 4-2 유저 아이콘은 `dashboard_4_2`, 3-3 [준비까지 한 번에]는 `prep_3_3`입니다(기능명세서·GA4 명세). 1-5의 [카카오 로그인]은 이 값을 덮어쓰지 않고 `window.location.href = '/api/v1/auth/login/kakao'`로 이동합니다. 저장·조회·삭제는 `entities/user`의 `loginEntryPoint`가 담당합니다.
 2. 서버가 카카오 로그인으로 보내고, 카카오가 서버 콜백으로 돌려보냅니다. (프론트는 관여하지 않음)
-3. 성공하면 프론트의 `/login/callback`으로 돌아옵니다. 콜백에서 me 캐시를 무효화해 API-12로 다시 확인하고, `login_entry_point`를 읽어 지운 뒤 GA4 `complete_login`을 보내고 이동합니다. (진입 위치가 없는 로그인은 보내지 않음)
+3. 성공하면 프론트의 `/login/callback`으로 돌아옵니다. 콜백에서 me 캐시를 무효화해 API-12로 다시 확인하고, 진입 위치를 읽어 지운 뒤 GA4 `complete_login`에 `entry_point`로 담아 보내고 이동합니다. (진입 위치가 없는 로그인은 보내지 않음)
    - 진입 위치가 `prep_3_3`이고 초안을 복원할 수 있으면 7-1로. 초안을 읽지 못하면 이동하지 않고 다시 불러오기를 안내합니다.
    - 그 외(`landing_1_1`·`dashboard_4_2`·진입 정보 없음)는 회원 홈(5-1)으로
    - 다시 확인한 결과가 비회원이면 `/login?error=KAKAO_AUTH_FAILED`로 보내 실패 토스트를 띄웁니다.
@@ -386,18 +386,18 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 - `save_reminder`는 검증된 발송일 칩 값(7·3·1·0)을 `days_before`로 전송합니다. 저장 중 중복 제출·검증 실패·저장 실패에는 보내지 않으며 제목·본문·실제 발송 시각은 포함하지 않습니다. 생성 중에는 프론트 초안 저장 완료를, 생성 후에는 실제 API-14 저장 성공을 기준으로 합니다.
 - 공식 설정 참고: [모든 이벤트의 디버그 설정](https://support.google.com/analytics/answer/7201382), [공유 이벤트 매개변수](https://support.google.com/tagmanager/answer/17326492).
 
-| 이벤트                    | 연결 위치                                                                                            | 상태                                   |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `click_create_event`      | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                           | 연결                                   |
-| `view_invitation`         | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음                 | 연결 (API-06 연동)                     |
-| `submit_rsvp`             | 2-1 `useRsvpForm` 제출 성공 후                                                                       | 연결 (API-07 연동)                     |
-| `complete_login`          | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 1회, 진입 위치가 없으면 보내지 않음        | 연결                                   |
-| `share_invitation`        | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송      | 연결                                   |
-| `select_prep_option`      | 3-3 `useCreateOption`. 선택된 옵션의 [다음] 클릭. 인증 미확인 시 유형을 추정하지 않음                | 연결                                   |
-| `interact_checklist`      | 7-1 토글·7-2/3 저장 성공·유효한 외부 링크 클릭. 생성 중/생성 후 진입 경로 전달                       | 연결 (체크리스트 API-02·03·04·22 연동) |
-| `complete_event_creation` | `features/create-event`의 `trackCreateEventSuccess`. 제출 당시 값으로 API-01 성공(201) 콜백에서 호출 | API-01 실제 성공 후 전송               |
-| `copy_host_code`          | 4-1 관리 코드 복사 클릭. 중복 실행 차단 후 `user_type: 'light'`만 전달                               | 연결                                   |
-| `save_reminder`           | 2-3 검증 통과 후 저장 완료. 생성 중 초안은 `3-4`, 생성 후 예약 저장은 `4-2`                          | 연결 (API-14 연동)                     |
+| 이벤트                    | 연결 위치                                                                                                                                               | 상태                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `click_create_event`      | 1-1 `LandingView`(`light`), 5-1 `MemberHomeView`(`member`)                                                                                              | 연결                                   |
+| `view_invitation`         | 2-1 `useTrackInvitationView`. 진입 후 상태가 정해지면 1회. 없는 초대장은 보내지 않음                                                                    | 연결 (API-06 연동)                     |
+| `submit_rsvp`             | 2-1 `useRsvpForm` 제출 성공 후                                                                                                                          | 연결 (API-07 연동)                     |
+| `complete_login`          | `/login/callback` `useLoginCallback`. 진입 위치를 지운 뒤 `entry_point`(`landing_1_1`·`dashboard_4_2`·`prep_3_3`)로 1회, 진입 위치가 없으면 보내지 않음 | 연결                                   |
+| `share_invitation`        | 4-1·6-1 `useShareInvitation`. 복사·공유 클릭 시 `share_method`·`screen_name`·`user_type`만 전송                                                         | 연결                                   |
+| `select_prep_option`      | 3-3 `useCreateOption`. 선택된 옵션의 [다음] 클릭. 인증 미확인 시 유형을 추정하지 않음                                                                   | 연결                                   |
+| `interact_checklist`      | 7-1 토글·7-2/3 저장 성공·유효한 외부 링크 클릭. 생성 중/생성 후 진입 경로 전달                                                                          | 연결 (체크리스트 API-02·03·04·22 연동) |
+| `complete_event_creation` | `features/create-event`의 `trackCreateEventSuccess`. 제출 당시 값으로 API-01 성공(201) 콜백에서 호출                                                    | API-01 실제 성공 후 전송               |
+| `copy_host_code`          | 4-1 관리 코드 복사 클릭. 중복 실행 차단 후 `user_type: 'light'`만 전달                                                                                  | 연결                                   |
+| `save_reminder`           | 2-3 검증 통과 후 저장 완료. 생성 중 초안은 `3-4`, 생성 후 예약 저장은 `4-2`                                                                             | 연결 (API-14 연동)                     |
 
 - `complete_event_creation`은 실제 API-01 성공에만 연결합니다. `trackCreateEventSuccess({ ...submittedRequest, userType, usedAi })`에 요청 시점의 값을 전달하며 `usedAi`는 항목 개수로 추정하지 않습니다. 직접 입력은 `CUSTOM`을 보내고 제목·직접 입력한 유형·사진 키·메모·구매 주소·계좌 정보 원문은 이벤트에 싣지 않습니다. 3-4는 실제 생성 성공 시 전송하며, 생성 결과 보관 재시도에서는 중복 전송하지 않습니다.
 - `interact_checklist`의 수정·추가·삭제는 저장 성공 후 집계합니다. 편집창 열기·취소·입력 검증/저장 실패는 집계하지 않으며 쇼핑·저장 링크는 유효한 클릭만 집계합니다. 체크 토글은 사용자 클릭을 집계하고 자동 재시도·캐시 갱신으로 중복 전송하지 않습니다.
