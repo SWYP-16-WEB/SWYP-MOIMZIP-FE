@@ -12,7 +12,7 @@ export const INVITATION_CARD_STYLES = {
     },
     withoutPhoto: {
       padding: 'px-[7.692cqw]',
-      paddingTop: { withDetail: 'pt-[23.077cqw]', withoutDetail: 'pt-[30.769cqw]' },
+      paddingTop: { withDetail: 'pt-[19.231cqw]', withoutDetail: 'pt-[26.923cqw]' },
       message: 'title-sb-20',
       highlight: '',
       detail: 'mt-[6.41cqw] body-md-14',
@@ -30,7 +30,7 @@ export const INVITATION_CARD_STYLES = {
     },
     withoutPhoto: {
       padding: 'px-[5.128cqw]',
-      paddingTop: { withDetail: 'pt-[14.103cqw]', withoutDetail: 'pt-[16.667cqw]' },
+      paddingTop: { withDetail: 'pt-[11.538cqw]', withoutDetail: 'pt-[14.103cqw]' },
       message: 'body-md-14',
       highlight: 'font-bold',
       // small·사진 없음의 참가비 시안이 없어 caption-rg-12로 둡니다.
