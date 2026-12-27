@@ -45,7 +45,7 @@ export const getEventFormErrors = (
       : !unchangedEventAt && eventAt && new Date(eventAt).getTime() <= now.getTime()
         ? '현재 시각 이후의 시간을 입력해주세요.'
         : '',
-    place: !values.place.trim() || values.place.length > 16 ? '장소를 1~16자로 입력해주세요.' : '',
+    place: !values.place.trim() || values.place.length > 30 ? '장소를 1~30자로 입력해주세요.' : '',
     fee:
       values.fee &&
       (!/^\d+$/.test(values.fee) || Number(values.fee) < 1 || Number(values.fee) > 9999999)
