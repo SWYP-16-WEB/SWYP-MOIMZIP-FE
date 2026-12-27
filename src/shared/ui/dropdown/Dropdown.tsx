@@ -19,6 +19,7 @@ interface DropdownProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  listClassName?: string;
 }
 
 export const Dropdown = ({
@@ -29,6 +30,7 @@ export const Dropdown = ({
   placeholder = '선택',
   disabled = false,
   className,
+  listClassName,
 }: DropdownProps) => {
   const selectedIndex = options.findIndex((option) => option.value === value);
   const selectedLabel = selectedIndex >= 0 ? options[selectedIndex].label : placeholder;
@@ -72,10 +74,11 @@ export const Dropdown = ({
           open
             ? 'visible translate-y-0 scale-100 opacity-100 transition-[opacity,translate,scale]'
             : 'pointer-events-none invisible translate-y-[-0.4rem] scale-95 opacity-0 transition-[opacity,translate,scale,visibility]',
+          listClassName,
         )}
       >
         {options.map((option, index) => (
-          <li key={option.value} className='flex'>
+          <li key={option.value} className='flex shrink-0'>
             <ButtonBase
               ref={setOptionRef(index)}
               aria-pressed={option.value === value}

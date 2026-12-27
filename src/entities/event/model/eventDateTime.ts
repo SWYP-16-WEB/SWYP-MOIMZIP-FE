@@ -4,7 +4,8 @@ export const hasEventDate = (date: string | null): date is string => {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 };
 
-const getNormalizedTime = (time: string) => {
+// 18:30·18시·18시 30분을 HH:mm으로 맞춥니다. 형식이 다르면 null입니다.
+export const getNormalizedTime = (time: string) => {
   if (time.length > 16) return null;
   const input = time.trim();
   const parts =
