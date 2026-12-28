@@ -1,4 +1,5 @@
 import type { EventType } from './eventType';
+import type { EventReminder } from './reminder';
 
 export type CreateEventRequest = {
   eventType: EventType;
@@ -16,7 +17,9 @@ export type CreateEventRequest = {
     purchaseUrl: string | null;
     isDone: boolean;
   }[];
-  reminder?: { reminderAt: string; title: string; message: string };
+  reminder?: EventReminder;
+  // 정산 리마인드. 회원만 보냅니다.
+  settlementReminder?: EventReminder;
 };
 
 export type CreateEventResult = { eventId: number; shareCode: string; hostCode: string | null };

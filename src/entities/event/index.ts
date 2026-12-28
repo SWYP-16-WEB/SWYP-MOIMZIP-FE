@@ -29,10 +29,13 @@ export {
   eventReminderQueryOptions,
   getEventReminder,
   getHostReminder,
+  getSettlementReminder,
   hostReminderQueryOptions,
   reminderQueryKey,
   saveEventReminder,
   saveHostReminder,
+  saveSettlementReminder,
+  settlementReminderQueryOptions,
 } from './api/reminder';
 export type {
   ChecklistItem,
@@ -62,5 +65,10 @@ export {
 } from './model/hostCode';
 export type { GuestInvitation, Invitation } from './model/invitation';
 export type { EventReminder } from './model/reminder';
+export {
+  getSettlementReminderAction,
+  hasSettlementDetail,
+  SETTLEMENT_REMINDER_ACTION_LABEL,
+} from './model/settlementReminder';
 export { EventCard } from './ui/EventCard';
 export { InvitationCard } from './ui/InvitationCard';

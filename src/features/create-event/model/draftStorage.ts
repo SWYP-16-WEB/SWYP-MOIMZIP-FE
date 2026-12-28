@@ -1,4 +1,4 @@
-import { EVENT_TYPES, getEventAt } from '@/entities/event';
+import { EVENT_TYPES, getEventAt, hasSettlementDetail } from '@/entities/event';
 
 import type {
   CreateEventChecklistItem,
@@ -57,7 +57,10 @@ const hasDraft = (value: unknown): value is CreateEventDraft =>
   value.checklistItems.every(hasChecklistItem) &&
   (value.checklistInitialized === undefined || typeof value.checklistInitialized === 'boolean') &&
   (value.usedAi === undefined || typeof value.usedAi === 'boolean') &&
-  (value.reminder === null || hasReminder(value.reminder));
+  (value.reminder === null || hasReminder(value.reminder)) &&
+  (value.settlementReminder === undefined ||
+    value.settlementReminder === null ||
+    (hasReminder(value.settlementReminder) && value.settlementReminder.reminderAt !== null));
 
 // 기존 ID를 우선 보존하고 충돌한 항목만 안정적인 새 키를 부여합니다.
 const copyChecklistItems = (items: CreateEventChecklistItem[]): CreateEventChecklistItem[] => {
@@ -101,6 +104,13 @@ export const copyDraft = (draft: CreateEventDraft): CreateEventDraft => ({
         message: draft.reminder.message,
       }
     : null,
+  settlementReminder: draft.settlementReminder
+    ? {
+        reminderAt: draft.settlementReminder.reminderAt,
+        title: draft.settlementReminder.title,
+        message: draft.settlementReminder.message,
+      }
+    : null,
 });
 
 // 실제로 변경한 날짜·시간만 병합한 뒤 완성된 일시를 계산합니다.
@@ -125,6 +135,9 @@ export const mergeDraft = (
       draft.eventAt === null ||
       Date.parse(merged.eventAt) !== Date.parse(draft.eventAt));
   if (eventAtChanged && patch.reminder === undefined) merged.reminder = null;
+  if (eventAtChanged && patch.settlementReminder === undefined) merged.settlementReminder = null;
+  // 참가비와 정산정보를 모두 지우면 정산 리마인드도 비웁니다.
+  if (!hasSettlementDetail(merged)) merged.settlementReminder = null;
   return copyDraft(merged);
 };
 
