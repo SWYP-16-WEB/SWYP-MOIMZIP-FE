@@ -1,4 +1,5 @@
 import type { EventReminder } from '@/entities/event';
+import type { GaEventParams } from '@/shared/analytics';
 import { isApiError } from '@/shared/api/apiError';
 import { getTimePickerValue, getTimeString, type TimePickerValue } from '@/shared/ui';
 
@@ -61,7 +62,11 @@ export const getReminderSubmission = (
   eventAt: string,
   now: number,
 ):
-  | { reminder: EventReminder; gaDays: 7 | 3 | 1 | 0; error?: never }
+  | {
+      reminder: EventReminder;
+      gaDays: GaEventParams['save_reminder']['days_before'];
+      error?: never;
+    }
   | { reminder?: never; error: 'required' | 'time' } => {
   const { dayOffset, title, message } = values;
   const dayOption = REMINDER_KIND_META[kind].dayOptions.find(({ offset }) => offset === dayOffset);

@@ -1,3 +1,5 @@
+import type { GaEventParams } from '@/shared/analytics';
+
 // guest: 행사 전 게스트 리마인드(API-14), settlement: 행사 후 정산 리마인드
 export type ReminderKind = 'guest' | 'settlement';
 
@@ -6,7 +8,7 @@ interface ReminderDayOption {
   offset: number;
   label: string;
   // GA4 save_reminder의 days_before 값입니다. 행사 전·후는 entry_point로 구분합니다.
-  gaDays: 7 | 3 | 1 | 0;
+  gaDays: GaEventParams['save_reminder']['days_before'];
 }
 
 interface ReminderKindMeta {
