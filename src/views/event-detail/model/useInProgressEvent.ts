@@ -25,6 +25,8 @@ export const useInProgressEvent = (event: EventDetail) => {
     url: shareUrl,
     title: event.title,
     photoUrl: event.photoUrl,
+    // 4-1과 같이 OS 기본 공유 화면을 열고, 지원하지 않으면 링크를 복사합니다. (BUG-027)
+    shareTarget: 'native',
     screenName: '6-1',
     userType: 'member',
   });

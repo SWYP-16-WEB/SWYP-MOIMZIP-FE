@@ -16,7 +16,7 @@ import {
 
 interface UseShareInvitationOptions extends InvitationShareData {
   hostCode?: string | null;
-  // [공유하기]가 여는 화면입니다. 4-1은 OS 기본 공유(native), 6-1은 카카오톡 공유(kakao)입니다.
+  // [공유하기]가 여는 화면입니다. 4-1·6-1은 OS 기본 공유(native)를 씁니다. 카카오톡 공유(kakao)는 지금 쓰는 화면이 없습니다.
   shareTarget?: 'kakao' | 'native';
   screenName: GaEventParams['share_invitation']['screen_name'];
   userType?: GaEventParams['share_invitation']['user_type'];
