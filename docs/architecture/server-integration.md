@@ -366,7 +366,7 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 - **개인정보를 보내지 않습니다.** 게스트 이름·이메일·계좌번호·모임 제목 대신 `has_email` 같은 true/false만 보냅니다. (Google 정책 위반 시 계정 정지 위험)
 - 측정 ID는 운영(prod) 환경에서만 켜지도록 환경변수로 나눕니다. 로컬·개발 서버 데이터가 섞이지 않게 하기 위해서입니다.
 - `complete_event_creation`, `submit_rsvp`는 버튼 클릭이 아니라 **API 저장 성공 후**에 보냅니다.
-- 생성 단계가 URL로 나뉘어 있어(`/create/type` 등) 단계별 이탈률은 기본 page_view로 수집됩니다.
+- 생성 단계가 URL로 나뉘어 있어(`/create/type`, 3-2A `/create/info`, 3-2B `/create/fee` 등) 단계별 이탈률은 기본 page_view로 수집됩니다.
 
 ### 구현 위치와 환경
 

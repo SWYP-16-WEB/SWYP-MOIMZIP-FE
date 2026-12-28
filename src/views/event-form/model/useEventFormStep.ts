@@ -9,19 +9,18 @@ const STEP_ENTRY_STATE = { fromFirstStep: true };
 const hasFirstStepBehind = () => window.history.state?.fromFirstStep === true;
 
 /*
- * 3-2 단계를 주소의 step 값으로 구분합니다.
+ * 3-2 단계를 주소로 구분합니다. 생성은 /create/info → /create/fee, 수정은 같은 주소의 ?step=2입니다.
  * 같은 화면 안의 이동이라 서버 요청 없이 history만 바꾸고(입력값 유지), 휴대폰 뒤로가기로도 2단계에서 1단계로 돌아옵니다.
  */
-export const useEventFormStep = () => {
+export const useEventFormStep = (stepPaths: Record<EventFormStep, string>) => {
   const router = useRouter();
-  const pathname = usePathname();
-  const step = getEventFormStep(useSearchParams().get('step'));
+  const step = getEventFormStep(usePathname(), useSearchParams().get('step'), stepPaths[2]);
 
   const goToStep = (next: EventFormStep) => {
     if (next === step) return;
-    if (next === 2) window.history.pushState({ ...STEP_ENTRY_STATE }, '', `${pathname}?step=2`);
+    if (next === 2) window.history.pushState({ ...STEP_ENTRY_STATE }, '', stepPaths[2]);
     else if (hasFirstStepBehind()) window.history.back();
-    else window.history.replaceState(null, '', pathname);
+    else window.history.replaceState(null, '', stepPaths[1]);
     document.querySelector('[data-app-scroll]')?.scrollTo(0, 0);
   };
 

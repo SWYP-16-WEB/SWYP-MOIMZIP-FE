@@ -214,7 +214,10 @@ test('오류가 있는 가장 앞 단계를 찾고 잘못된 step 값은 1단계
   assert.equal(getErrorStep(getEventFormErrors(values, NOW)), null);
   assert.equal(getErrorStep(getEventFormErrors({ ...values, fee: '0' }, NOW)), 2);
   assert.equal(getErrorStep(getEventFormErrors({ ...values, fee: '0', place: '' }, NOW)), 1);
-  assert.equal(getEventFormStep('2'), 2);
-  assert.equal(getEventFormStep('3'), 1);
-  assert.equal(getEventFormStep(null), 1);
+  assert.equal(getEventFormStep('/create/fee', null, '/create/fee'), 2);
+  assert.equal(getEventFormStep('/create/info', null, '/create/fee'), 1);
+  assert.equal(getEventFormStep('/create/info', '2', '/create/fee'), 1);
+  assert.equal(getEventFormStep('/events/1/edit', '2', '/events/1/edit?step=2'), 2);
+  assert.equal(getEventFormStep('/events/1/edit', '3', '/events/1/edit?step=2'), 1);
+  assert.equal(getEventFormStep('/events/1/edit', null, '/events/1/edit?step=2'), 1);
 });
