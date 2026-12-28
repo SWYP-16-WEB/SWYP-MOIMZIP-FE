@@ -21,11 +21,7 @@ export const useInProgressEvent = (event: EventDetail) => {
   const shareUrl = origin
     ? new URL(ROUTES.invitation(encodeURIComponent(event.shareCode)), origin).href
     : '';
-  const {
-    isPending: isSharePending,
-    handleCopyLink,
-    handleShare,
-  } = useShareInvitation({
+  const { isPending: isSharePending, handleShare } = useShareInvitation({
     url: shareUrl,
     title: event.title,
     photoUrl: event.photoUrl,
@@ -40,10 +36,8 @@ export const useInProgressEvent = (event: EventDetail) => {
   const handleComplete = () => router.push(ROUTES.myEvents);
 
   return {
-    shareUrl,
     // 링크를 만들기 전(서버 렌더링)이나 복사·공유가 진행 중일 때는 두 버튼을 막습니다.
     shareDisabled: !shareUrl || isSharePending,
-    handleCopyLink,
     handleShare,
     handleBack,
     handleEdit,
