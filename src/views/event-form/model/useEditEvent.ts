@@ -29,7 +29,6 @@ import { useEventPhoto } from './useEventPhoto';
 export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const { step, goToStep, leaveForm } = useEventFormStep();
   // 편집 도중 상세 캐시가 갱신되어도 사용자가 처음 본 값을 비교 기준으로 유지합니다.
   const [original] = useState(event);
   const originalValues = getEditFormValues(original);
@@ -39,6 +38,10 @@ export const useEditEvent = (event: EventDetail, onLeave: () => void) => {
   // 서버 VALIDATION_FAILED로 거부된 입력칸. 값을 고치면 지웁니다.
   const [invalidFields, setInvalidFields] = useState<(keyof EventFormValues)[]>([]);
   const eventId = String(original.eventId);
+  const { step, goToStep, leaveForm } = useEventFormStep({
+    1: ROUTES.eventEdit(eventId),
+    2: ROUTES.eventEditOptional(eventId),
+  });
   const hasChanges =
     photo !== 'keep' ||
     Object.keys(originalValues).some(

@@ -93,7 +93,7 @@ entities/event/
 
 - 진행 중인 이벤트 상세(1-4)와 초대장 수정(6-1)은 디자인 시안에서 하나의 화면으로 통합되었습니다. 접속자 권한(주최자/참여자)에 따라 하단 버튼을 분기하는 `views` 슬라이스 하나로 구현합니다. 완료된 이벤트(1-3)도 같은 route(`/events/[eventId]`)와 같은 상세(API-09)를 쓰므로 같은 슬라이스(`views/event-detail`)에 둡니다. 브라우저에서 상세를 불러온 뒤 `status`로 화면을 고르며, views 슬라이스끼리는 서로 import할 수 없어 분기를 한 슬라이스 안에 둡니다. (2026-12-15 FE)
 - 기본 정보 폼(3-2)은 생성·수정 경로가 같은 `views` 슬라이스에 `mode`를 다르게 넘겨 재사용합니다.
-- 3-2는 생성·수정 모두 두 단계로 나눕니다. 1단계(3-2A)는 제목·일시·시간·장소(필수), 2단계(3-2B)는 게스트 응답마감일·참가비·정산정보(선택)입니다. 단계는 주소의 `?step=2`로 구분하고(`useEventFormStep`), 단계별 입력칸과 오류 단계 판단은 `eventFormSteps`의 순수 함수로 둡니다. 1단계 값에 오류가 있으면 2단계 [다음]에서 1단계로 돌아갑니다.
+- 3-2는 생성·수정 모두 두 단계로 나눕니다. 1단계(3-2A)는 제목·일시·시간·장소(필수), 2단계(3-2B)는 게스트 응답마감일·참가비·정산정보(선택)입니다. 단계는 주소로 구분하고(생성 `/create/info`·`/create/fee`, 수정 `?step=2`, `useEventFormStep`), 단계별 입력칸과 오류 단계 판단은 `eventFormSteps`의 순수 함수로 둡니다. 1단계 값에 오류가 있으면 2단계 [다음]에서 1단계로 돌아갑니다.
 - GA4는 `shared/analytics`의 타입·전송 함수를 사용하고, 각 화면의 행동 발생 지점에서 호출합니다. 생성 성공용 `trackCreateEventSuccess`는 `features/create-event`에 두며 실제 API-01 성공 전에는 호출하지 않습니다. 체크리스트는 공통 화면·편집 훅에서 진입 경로를 전달해 집계합니다. 리마인드 저장 집계는 `views/reminder`의 공통 폼 훅에서 저장 완료 후 처리하고, 관리 코드 복사 집계는 `features/share-invitation`의 실행 잠금 안에서 처리합니다.
 - 3-2 수정 모드는 API-09·05 형태의 목업 조회·저장을 분리하고 생성 draft·사진 상태와 독립적으로 관리합니다. 변경하지 않은 지난 시각·마감일은 유지하고 KST 다음 날부터 수정을 차단합니다. 실제 API-19 사진 업로드는 후속 연동입니다.
 - 리마인드(2-3)는 `views/reminder`에서 생성·생성 후 경로를 조합합니다. 각 view가 레이아웃·폼을 조합하고, 폼은 일자·시간·문구 필드로 나눕니다. draft 저장과 실제 API-14 연결은 각 view가 담당하며 분 단위 시계는 `shared/hooks/useMinuteClock`을 재사용합니다. 게스트·정산 리마인드의 제목·발송일 칩·안내 문구·마감 시각은 `REMINDER_KIND_META`와 `reminderKind`의 함수로 나눕니다. 1-3 버튼 조건은 `entities/event`의 `getSettlementReminderAction`에 둡니다. 별도 `features/set-reminder`는 만들지 않습니다.
@@ -101,7 +101,7 @@ entities/event/
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 예외로 회원 탭 화면(5-1, 5-2)은 `app/(member)/(tabs)/layout.tsx`가 `views/member-tabs`의 `MemberTabsLayout`으로 헤더와 하단 탭바(`MEMBER_NAV_ITEMS`, `shared/config/navigation.tsx`)를 함께 그립니다. 탭을 오갈 때 헤더·탭바가 다시 그려지지 않아야 탭바 선택 배경이 미끄러지듯 움직이기 때문입니다. 탭 전환 시 각 화면의 제목(`PageIntro`)은 그대로 두고, 그 아래 영역만 `fade-in`으로 나타납니다.
 
-- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. 시즌이 끝난 `CHRISTMAS_PARTY`·`YEAR_END_PARTY`는 기존 이벤트 표시를 위해 목록에 두고, 3-1(`EventTypeView`의 `HIDDEN_EVENT_TYPES`)에서만 숨겨 10종을 보여 줍니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
 3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 진입 위치 `entry_point='prep_3_3'`를 sessionStorage에 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 me를 다시 확인해 회원이면 초안 복원 후 체크리스트로 복귀합니다. 진입 위치 저장은 `entities/user`의 `saveLoginEntryPoint`를 씁니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도를 제공하고, 복귀 버튼은 3-3에서 들어온 경우에만 옵션 화면(3-3)으로, 그 외(1-1·4-2·진입 위치를 읽지 못한 경우)는 5-1로 보냅니다.
 
