@@ -12,7 +12,7 @@ export const ROUTES = {
   // 생성 플로우 (회원·비회원 공통)
   createType: '/create/type',
   createInfo: '/create/info',
-  createInfoOptional: '/create/info?step=2',
+  createInfoOptional: '/create/fee',
   createOption: '/create/option',
   createChecklist: '/create/checklist',
   createPreview: '/create/preview',
@@ -30,6 +30,7 @@ export const ROUTES = {
   myPageEdit: '/mypage/edit',
   event: (eventId: string) => `/events/${eventId}`,
   eventEdit: (eventId: string) => `/events/${eventId}/edit`,
+  eventEditOptional: (eventId: string) => `/events/${eventId}/edit?step=2`,
   eventRsvps: (eventId: string) => `/events/${eventId}/rsvps`,
   eventReminder: (eventId: string) => `/events/${eventId}/reminder`,
   eventChecklist: (eventId: string) => `/events/${eventId}/checklist`,

@@ -8,7 +8,15 @@ const STEP_FIELDS: Record<EventFormStep, readonly (keyof EventFormValues)[]> = {
   2: ['rsvpDeadline', 'fee', 'settlementInfo'],
 };
 
-export const getEventFormStep = (param: string | null): EventFormStep => (param === '2' ? 2 : 1);
+// 지금 주소가 2단계 주소와 같으면 2단계입니다. 2단계 주소는 별도 경로(/create/fee)이거나 ?step=2를 붙인 주소입니다.
+export const getEventFormStep = (
+  pathname: string,
+  stepParam: string | null,
+  secondStepPath: string,
+): EventFormStep =>
+  pathname === secondStepPath || (stepParam === '2' && `${pathname}?step=2` === secondStepPath)
+    ? 2
+    : 1;
 
 export const hasStepField = (step: EventFormStep, fields: readonly (keyof EventFormValues)[]) =>
   fields.some((field) => STEP_FIELDS[step].includes(field));
