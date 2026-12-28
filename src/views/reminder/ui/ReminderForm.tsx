@@ -31,8 +31,8 @@ export const ReminderForm = ({ form }: ReminderFormProps) => {
       <div className='mt-[3.4rem] flex flex-col gap-[3rem]'>
         <ReminderDayField
           options={dayOptions}
-          value={values.days}
-          onChange={(days) => handleChange({ days })}
+          value={values.dayOffset}
+          onChange={(dayOffset) => handleChange({ dayOffset })}
         />
         <ReminderTimeField values={values} disabled={isDisabled} onChange={handleChange} />
         <ReminderMessageField

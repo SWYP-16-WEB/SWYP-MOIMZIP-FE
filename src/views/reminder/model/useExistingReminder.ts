@@ -16,29 +16,32 @@ export const useExistingReminder = (target: ReminderTarget) => {
   const router = useRouter();
   const hostScope = useId();
   const api = useMemo(() => getReminderTargetApi(target, hostScope), [target, hostScope]);
-  const { reminderQuery, rsvpsQuery } = useReminderQueries(api);
+  const { reminderQuery, eventQuery } = useReminderQueries(api);
   const saving = useSaveReminder(api);
-  const loadErrors = [reminderQuery.error, rsvpsQuery.error];
+  const loadErrors = [reminderQuery.error, eventQuery.error];
   const { isBlocked } = useReminderExit(api, {
     loadErrors,
     saveError: saving.error,
-    eventAt: rsvpsQuery.data?.eventAt,
+    eventAt: eventQuery.data?.eventAt,
   });
   const isLoadError =
     !isBlocked &&
     loadErrors.some(
-      (error) => error && !hasReminderConflict(error) && hasRetryableRsvpsError(error, api.viewer),
+      (error) =>
+        error && !hasReminderConflict(error, api.kind) && hasRetryableRsvpsError(error, api.viewer),
     );
   // 실패한 요청만 다시 조회합니다.
   const retry = () => {
     if (isBlocked) return;
     if (reminderQuery.isError && !reminderQuery.isFetching) void reminderQuery.refetch();
-    if (rsvpsQuery.isError && !rsvpsQuery.isFetching) void rsvpsQuery.refetch();
+    if (eventQuery.isError && !eventQuery.isFetching) void eventQuery.refetch();
   };
   return {
-    eventAt: rsvpsQuery.data?.eventAt,
+    kind: api.kind,
+    entryPoint: api.entryPoint,
+    eventAt: eventQuery.data?.eventAt,
     reminder: reminderQuery.data,
-    isFetching: reminderQuery.isFetching || rsvpsQuery.isFetching,
+    isFetching: reminderQuery.isFetching || eventQuery.isFetching,
     isLoadError,
     isBlocked,
     isSaving: saving.isPending,

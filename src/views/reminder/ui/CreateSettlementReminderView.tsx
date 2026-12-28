@@ -1,0 +1,51 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
+import { type EventReminder, hasSettlementDetail } from '@/entities/event';
+import { useAuth } from '@/entities/user';
+import { useCreateEventDraft } from '@/features/create-event';
+import { ROUTES } from '@/shared/config/routes';
+
+import type { ReminderSaveCallbacks } from '../model/useReminderForm';
+import { CreateReminderEditor } from './CreateReminderEditor';
+import { ReminderLayout } from './ReminderLayout';
+
+// 2-3 정산 리마인드 (생성 중 3-2B에서 진입). [확인]은 draft만 갱신하고 3-4의 API-01로 함께 저장합니다.
+export const CreateSettlementReminderView = () => {
+  const { draft, isRestored, updateDraft } = useCreateEventDraft();
+  const { status } = useAuth();
+  const router = useRouter();
+  const { eventAt } = draft;
+  const hasEventAt = eventAt !== null && Number.isFinite(Date.parse(eventAt));
+  // 3-2B 버튼과 같은 조건입니다. 주소로 바로 들어와도 회원이 아니거나 정산할 내용이 없으면 3-2로 돌려보냅니다.
+  const available =
+    Boolean(draft.eventType) &&
+    hasEventAt &&
+    hasSettlementDetail(draft) &&
+    (status === 'member' || status === 'loading');
+  useEffect(() => {
+    if (!isRestored || available) return;
+    if (!draft.eventType) router.replace(ROUTES.createType);
+    else router.replace(hasEventAt ? ROUTES.createInfoOptional : ROUTES.createInfo);
+  }, [isRestored, available, draft.eventType, hasEventAt, router]);
+  const handleBack = () => router.replace(ROUTES.createInfoOptional);
+  const handleSave = (settlementReminder: EventReminder, { onSuccess }: ReminderSaveCallbacks) => {
+    updateDraft({ settlementReminder });
+    onSuccess();
+    handleBack();
+  };
+  if (!isRestored || !available || !hasEventAt || status !== 'member')
+    return <ReminderLayout kind='settlement' onBack={handleBack} busy />;
+  return (
+    <CreateReminderEditor
+      kind='settlement'
+      entryPoint='3-2B'
+      eventAt={eventAt}
+      initialReminder={draft.settlementReminder ?? null}
+      onSave={handleSave}
+      onBack={handleBack}
+    />
+  );
+};

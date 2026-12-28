@@ -7,8 +7,8 @@ import type { EventReminder } from '@/entities/event';
 import { getCreateEventReturnPath, useCreateEventDraft } from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
-import { type ReminderSaveCallbacks, useReminderForm } from '../model/useReminderForm';
-import { ReminderForm } from './ReminderForm';
+import type { ReminderSaveCallbacks } from '../model/useReminderForm';
+import { CreateReminderEditor } from './CreateReminderEditor';
 import { ReminderLayout } from './ReminderLayout';
 
 export const CreateReminderView = () => {
@@ -33,37 +33,18 @@ export const CreateReminderView = () => {
     onSuccess();
     handleBack();
   };
-  if (!ready) return <ReminderLayout onBack={handleBack} busy />;
+  if (!ready) return <ReminderLayout kind='guest' onBack={handleBack} busy />;
   const initialReminder = draft.reminder?.reminderAt
     ? { ...draft.reminder, reminderAt: draft.reminder.reminderAt }
     : null;
   return (
     <CreateReminderEditor
+      kind='guest'
+      entryPoint='3-4'
       eventAt={eventAt}
       initialReminder={initialReminder}
       onSave={handleSave}
       onBack={handleBack}
     />
-  );
-};
-
-interface CreateReminderEditorProps {
-  eventAt: string;
-  initialReminder: EventReminder | null;
-  onSave: (value: EventReminder, callbacks: ReminderSaveCallbacks) => void;
-  onBack: () => void;
-}
-
-const CreateReminderEditor = ({
-  eventAt,
-  initialReminder,
-  onSave,
-  onBack,
-}: CreateReminderEditorProps) => {
-  const form = useReminderForm({ entryPoint: '3-4', eventAt, initialReminder, onSave });
-  return (
-    <ReminderLayout onBack={onBack} busy={form.isPending}>
-      <ReminderForm form={form} />
-    </ReminderLayout>
   );
 };
