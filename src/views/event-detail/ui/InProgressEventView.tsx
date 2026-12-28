@@ -50,19 +50,20 @@ export const InProgressEventView = ({ event }: InProgressEventViewProps) => {
         </section>
 
         {/*
-          화면이 시안(740px)보다 길면 남는 공간을 봉투 위아래로 나눠, 봉투를 제목과 칩 사이 가운데에 둡니다.
+          화면이 봉투가 가장 커지는 높이(약 670px)보다 길면 남는 공간을 봉투 위아래로 나눠, 봉투를 제목과 칩 사이 가운데에 둡니다.
           칩은 하단 버튼 쪽에 붙어 있습니다.
         */}
         <section aria-label='초대장' className='my-auto flex flex-col items-center'>
           {/*
             시안에서 봉투·아이콘이 가운데보다 2px 왼쪽에 있습니다. (2 / 390)
-            아이폰 사파리처럼 화면이 740px보다 짧으면 봉투를 뺀 나머지 높이(32.7rem)를 빼고 남는 높이에 맞춰 봉투 폭을 줄입니다.
+            아이폰 사파리처럼 화면이 약 670px보다 짧으면 봉투를 뺀 나머지 높이(26rem)를 빼고 남는 높이에 맞춰 봉투 폭을 줄입니다.
             봉투 높이는 폭의 약 1.06배이고 내부 크기는 폭 기준(cqw)이라 아이콘·카드도 같은 비율로 줄어듭니다.
+            초대장을 읽을 수 있도록 27rem보다 작게 줄이지 않고, 그보다 짧은 화면은 페이지 전체를 스크롤합니다.
           */}
           <Envelope
             size='small'
             scrollable
-            className='w-[min(calc(100%+4rem),calc((100dvh-32.7rem)/1.06))] -translate-x-[0.513%]'
+            className='w-[min(calc(100%+4rem),max(27rem,calc((100dvh-26rem)/1.06)))] -translate-x-[0.513%]'
             icon={
               <Image
                 src={eventTypeMeta.image}
