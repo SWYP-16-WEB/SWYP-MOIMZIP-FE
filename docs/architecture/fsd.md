@@ -101,7 +101,7 @@ entities/event/
 - 참석/불참 응답 제출(기기별 응답 기록, 중복 제출 방지 포함)은 2-1에서만 쓰이므로 `views` 슬라이스 내부에 둡니다. 다른 화면에서 응답 기능이 필요해지면 `features`로 옮깁니다.
 - 헤더와 하단 영역(버튼·탭바)은 layout이 아니라 각 화면(`views`)에서 `Header`·`Footer`로 붙입니다. 예외로 회원 탭 화면(5-1, 5-2)은 `app/(member)/(tabs)/layout.tsx`가 `views/member-tabs`의 `MemberTabsLayout`으로 헤더와 하단 탭바(`MEMBER_NAV_ITEMS`, `shared/config/navigation.tsx`)를 함께 그립니다. 탭을 오갈 때 헤더·탭바가 다시 그려지지 않아야 탭바 선택 배경이 미끄러지듯 움직이기 때문입니다. 탭 전환 시 각 화면의 제목(`PageIntro`)은 그대로 두고, 그 아래 영역만 `fade-in`으로 나타납니다.
 
-- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
+- 모임 유형 메타는 `entities/event/model`에 둡니다. `@/entities/event`의 `EVENT_TYPES`·`EventType`·`EVENT_TYPE_META`로 12종의 코드·라벨·PNG 이미지(`image`)를 공유합니다. 3D 이미지는 `next/image`로 표시하며, `EVENT_TYPES`는 3-1 화면의 표시 순서를 따릅니다. 시즌이 끝난 `CHRISTMAS_PARTY`·`YEAR_END_PARTY`는 기존 이벤트 표시를 위해 목록에 두고, 3-1(`EventTypeView`의 `HIDDEN_EVENT_TYPES`)에서만 숨겨 10종을 보여 줍니다. `CUSTOM`의 라벨은 선택 화면용이며, 직접 입력 유형의 이름은 3-2에서 입력한 제목을 사용하며, 생성 draft의 `customEventType`에 동일한 값으로 저장합니다.
 
 3-3의 옵션 값은 화면 내부에서만 관리하고 API·draft에 넣지 않습니다. 비회원의 준비 옵션 선택 시 draft 소유 atom에서 저장된 초안과 대기 중 변경분을 복원·병합한 뒤 draft와 진입 위치 `entry_point='prep_3_3'`를 sessionStorage에 저장합니다. 읽기 실패가 지속되면 로그인으로 이동하지 않습니다. 로그인 콜백은 me를 다시 확인해 회원이면 초안 복원 후 체크리스트로 복귀합니다. 진입 위치 저장은 `entities/user`의 `saveLoginEntryPoint`를 씁니다. 3-1·3-2·3-3 재진입, 초안 편집·초기화 시 준비 옵션 진입점만 정리하며 다른 로그인 흐름은 보존합니다. 콜백에서 저장소 복원이 실패하면 안내와 복원 재시도를 제공하고, 복귀 버튼은 3-3에서 들어온 경우에만 옵션 화면(3-3)으로, 그 외(1-1·4-2·진입 위치를 읽지 못한 경우)는 5-1로 보냅니다.
 
