@@ -22,7 +22,8 @@ export const useExistingReminder = (target: ReminderTarget) => {
   const { isBlocked } = useReminderExit(api, {
     loadErrors,
     saveError: saving.error,
-    eventAt: eventQuery.data?.eventAt,
+    // 리마인드 조회가 끝나기 전에 마감 이동이 먼저 일어나면 409 안내 토스트가 빠지므로, 조회에 성공한 뒤부터 마감을 확인합니다.
+    eventAt: reminderQuery.data !== undefined ? eventQuery.data?.eventAt : undefined,
   });
   const isLoadError =
     !isBlocked &&
