@@ -37,7 +37,7 @@ export type CreateEventFailure =
   | { type: 'session' }
   | {
       type: 'field';
-      destination: 'info' | 'infoOptional' | 'reminder';
+      destination: 'info' | 'infoOptional' | 'reminder' | 'settlementReminder';
       message: string;
       clearPhoto: boolean;
     };
@@ -67,6 +67,16 @@ export const getCreateEventFailure = (error: unknown): CreateEventFailure | null
       type: 'field',
       destination: 'reminder',
       message: reminderError.message,
+      clearPhoto: false,
+    };
+  const settlementReminderError = error.errors.find(({ field }) =>
+    field.startsWith('settlementReminder'),
+  );
+  if (settlementReminderError)
+    return {
+      type: 'field',
+      destination: 'settlementReminder',
+      message: settlementReminderError.message,
       clearPhoto: false,
     };
   return null;
