@@ -13,12 +13,20 @@ import { Footer, FooterButton, Header, HeaderBackButton, PageTitle } from '@/sha
 
 import { CategoryCard } from './CategoryCard';
 
+// 시즌이 끝나 3-1에서만 숨기는 유형입니다. 이미 만든 이벤트는 그대로 표시해야 하므로 EVENT_TYPES에서는 지우지 않습니다.
+const HIDDEN_EVENT_TYPES: readonly EventType[] = ['CHRISTMAS_PARTY', 'YEAR_END_PARTY'];
+const SELECTABLE_EVENT_TYPES = EVENT_TYPES.filter(
+  (eventType) => !HIDDEN_EVENT_TYPES.includes(eventType),
+);
+
 export const EventTypeView = () => {
   const router = useRouter();
   const auth = useAuth();
   const formId = useId();
   const { draft, isRestored, updateDraft } = useCreateEventDraft();
-  const canContinue = isRestored && draft.eventType !== null;
+  // 숨기기 전에 고른 유형이 초안에 남아 있으면 화면에 선택 표시가 없으므로 다시 고르게 합니다.
+  const canContinue =
+    isRestored && SELECTABLE_EVENT_TYPES.some((eventType) => eventType === draft.eventType);
 
   useEffect(() => {
     clearCreateEventLoginEntry();
@@ -58,7 +66,7 @@ export const EventTypeView = () => {
         >
           <fieldset className='mx-auto grid w-full max-w-[34.7rem] grid-cols-2 gap-[1.3rem]'>
             <legend className='sr-only'>모임 유형 선택</legend>
-            {EVENT_TYPES.map((eventType) => {
+            {SELECTABLE_EVENT_TYPES.map((eventType) => {
               const { label, image } = EVENT_TYPE_META[eventType];
               return (
                 <CategoryCard
