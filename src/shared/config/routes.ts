@@ -17,7 +17,8 @@ export const ROUTES = {
   createChecklist: '/create/checklist',
   createPreview: '/create/preview',
   createReminder: '/create/reminder',
-  createSettlementReminder: '/create/settlement-reminder',
+  // from=create는 생성 화면(3-2B·3-4)에서 들어왔다는 표시입니다. 이 표시가 있을 때만 뒤로가기로 돌아갑니다.
+  createSettlementReminder: '/create/settlement-reminder?from=create',
   createShare: '/create/share',
 
   // 라이트 호스트
