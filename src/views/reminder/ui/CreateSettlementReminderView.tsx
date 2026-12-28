@@ -19,24 +19,25 @@ export const CreateSettlementReminderView = () => {
   const router = useRouter();
   const { eventAt } = draft;
   const hasEventAt = eventAt !== null && Number.isFinite(Date.parse(eventAt));
-  // 3-2B 버튼과 같은 조건입니다. 주소로 바로 들어와도 회원이 아니거나 정산할 내용이 없으면 3-2로 돌려보냅니다.
+  // 주소로 바로 들어와도 비회원이거나 정산할 내용이 없으면 3-2로 돌려보냅니다.
+  // 로그인 확인 실패(error)는 작성 중인 입력을 잃지 않도록 화면을 유지합니다. 초안만 바꾸고, API-01은 회원으로 확인된 뒤에만 보냅니다.
   const available =
-    Boolean(draft.eventType) &&
-    hasEventAt &&
-    hasSettlementDetail(draft) &&
-    (status === 'member' || status === 'loading');
+    Boolean(draft.eventType) && hasEventAt && hasSettlementDetail(draft) && status !== 'guest';
+  const fallbackHref = hasEventAt ? ROUTES.createInfoOptional : ROUTES.createInfo;
   useEffect(() => {
     if (!isRestored || available) return;
-    if (!draft.eventType) router.replace(ROUTES.createType);
-    else router.replace(hasEventAt ? ROUTES.createInfoOptional : ROUTES.createInfo);
-  }, [isRestored, available, draft.eventType, hasEventAt, router]);
-  const handleBack = () => router.replace(ROUTES.createInfoOptional);
+    router.replace(draft.eventType ? fallbackHref : ROUTES.createType);
+  }, [isRestored, available, draft.eventType, fallbackHref, router]);
+  // 들어온 기록(3-2B, 서버가 값을 거부했으면 3-4)으로 되돌아가, 같은 화면이 history에 겹쳐 쌓이지 않게 합니다.
+  // 새 탭에서 주소로 바로 열어 돌아갈 기록이 없으면 3-2B로 바꿉니다.
+  const handleBack = () =>
+    window.history.length > 1 ? router.back() : router.replace(ROUTES.createInfoOptional);
   const handleSave = (settlementReminder: EventReminder, { onSuccess }: ReminderSaveCallbacks) => {
     updateDraft({ settlementReminder });
     onSuccess();
     handleBack();
   };
-  if (!isRestored || !available || !hasEventAt || status !== 'member')
+  if (!isRestored || !available || !hasEventAt || status === 'loading')
     return <ReminderLayout kind='settlement' onBack={handleBack} busy />;
   return (
     <CreateReminderEditor
