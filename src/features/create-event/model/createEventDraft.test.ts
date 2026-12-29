@@ -4,7 +4,7 @@ import { createStore } from 'jotai';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 
-import { createInitialDraft } from './createEventDraft';
+import { type CreateEventDraft, createInitialDraft } from './createEventDraft';
 import {
   clearCreateEventDraftAtom,
   createEventDraftAtom,
@@ -421,4 +421,36 @@ test('직접 입력의 기존 저장 이름이 제목과 다르거나 읽기에 
   store.set(restoreCreateEventDraftAtom);
   assert.equal(store.get(createEventDraftAtom).draft.eventType, 'CUSTOM');
   assert.equal(store.get(createEventDraftAtom).draft.customEventType, '새 제목');
+});
+
+test('읽기 실패 중 참가비를 비웠다가 다시 입력하면 저장된 정산 리마인드를 되살리지 않는다', () => {
+  const settlementReminder = {
+    reminderAt: '2026-12-26T10:00:00+09:00',
+    title: '정산 안내',
+    message: '참가비를 보내 주세요.',
+  };
+  const restoreWith = (updates: Partial<CreateEventDraft>[]) => {
+    values.set(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        draft: { ...createInitialDraft(), fee: 1000, settlementReminder },
+      }),
+    );
+    const store = createStore();
+    const getItem = window.sessionStorage.getItem;
+    window.sessionStorage.getItem = () => {
+      throw new Error('SecurityError');
+    };
+    updates.forEach((update) => store.set(updateCreateEventDraftAtom, update));
+    window.sessionStorage.getItem = getItem;
+    store.set(restoreCreateEventDraftAtom);
+    return store.get(createEventDraftAtom).draft;
+  };
+
+  const refilled = restoreWith([{ fee: 1000 }, { fee: null }, { fee: 1000 }]);
+  assert.equal(refilled.fee, 1000);
+  assert.equal(refilled.settlementReminder, null);
+  // 다른 항목만 바꿨다면 저장된 정산 리마인드를 유지합니다.
+  assert.deepEqual(restoreWith([{ place: '우리집' }]).settlementReminder, settlementReminder);
 });
