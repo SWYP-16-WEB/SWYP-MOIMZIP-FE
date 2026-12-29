@@ -2,13 +2,12 @@ import type { EventReminder } from '@/entities/event';
 import type { GaEventParams } from '@/shared/analytics';
 import { isApiError } from '@/shared/api/apiError';
 import { getTimePickerValue, getTimeString, type TimePickerValue } from '@/shared/ui';
+import { DAY, getKstDayStart, KST_OFFSET } from '@/shared/utils/kstDate';
 
 import { hasSendableTime, REMINDER_KIND_META, type ReminderKind } from './reminderKind';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const KST_OFFSET = 9 * HOUR;
 
 export const REMINDER_LIMITS = { title: 28, message: 81 } as const;
 
@@ -30,11 +29,10 @@ export interface ReminderFormValues extends TimePickerValue {
   message: string;
 }
 
-const getDayStart = (time: number) => Math.floor((time + KST_OFFSET) / DAY) * DAY - KST_OFFSET;
 const getReminderDay = (eventAt: string, dayOffset: number) =>
-  getDayStart(Date.parse(eventAt)) + dayOffset * DAY;
+  getKstDayStart(Date.parse(eventAt)) + dayOffset * DAY;
 export const hasReminderDay = (eventAt: string, dayOffset: number, now: number) =>
-  getReminderDay(eventAt, dayOffset) >= getDayStart(now);
+  getReminderDay(eventAt, dayOffset) >= getKstDayStart(now);
 
 export const createReminderForm = (
   kind: ReminderKind,
@@ -45,7 +43,7 @@ export const createReminderForm = (
   if (!Number.isFinite(timestamp))
     return { dayOffset: null, ...getTimePickerValue(null), title: '', message: '' };
   const time = new Date(timestamp + KST_OFFSET).toISOString().slice(11, 16);
-  const dayOffset = (getDayStart(timestamp) - getDayStart(Date.parse(eventAt))) / DAY;
+  const dayOffset = (getKstDayStart(timestamp) - getKstDayStart(Date.parse(eventAt))) / DAY;
   return {
     dayOffset:
       REMINDER_KIND_META[kind].dayOptions.find(({ offset }) => offset === dayOffset)?.offset ??

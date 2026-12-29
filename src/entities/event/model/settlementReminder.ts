@@ -1,9 +1,7 @@
+import { DAY, getKstDayStart } from '@/shared/utils/kstDate';
+
 import type { EventDetail } from './eventDetail';
 import type { Invitation } from './invitation';
-
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-const KST_OFFSET = 9 * HOUR;
 
 export type SettlementReminderAction = 'create' | 'edit';
 
@@ -27,8 +25,7 @@ export const getSettlementReminderAction = (
   >,
   now: number,
 ): SettlementReminderAction | null => {
-  const eventDay = Math.floor((Date.parse(event.eventAt) + KST_OFFSET) / DAY) * DAY - KST_OFFSET;
-  const closesAt = eventDay + 2 * DAY;
+  const closesAt = getKstDayStart(Date.parse(event.eventAt)) + 2 * DAY;
   if (event.status !== 'DONE' || now >= closesAt) return null;
   if (event.settlementReminderStatus === 'PENDING') return 'edit';
   return event.settlementReminderStatus === 'NONE' && hasSettlementDetail(event) ? 'create' : null;
