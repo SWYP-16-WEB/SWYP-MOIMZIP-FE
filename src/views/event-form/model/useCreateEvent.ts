@@ -5,7 +5,11 @@ import { useEffect } from 'react';
 
 import { hasSettlementDetail } from '@/entities/event';
 import { useAuth } from '@/entities/user';
-import { clearCreateEventLoginEntry, useCreateEventDraft } from '@/features/create-event';
+import {
+  clearCreateEventLoginEntry,
+  markSettlementReminderEntry,
+  useCreateEventDraft,
+} from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -84,6 +88,11 @@ export const useCreateEvent = () => {
     router.push(draft.eventType ? ROUTES.createOption : ROUTES.createType);
   };
 
+  const handleSettlementReminder = () => {
+    markSettlementReminderEntry();
+    router.push(ROUTES.createSettlementReminder);
+  };
+
   return {
     step,
     values,
@@ -95,7 +104,7 @@ export const useCreateEvent = () => {
     // 정산 리마인드 API가 회원 전용이라 비회원에게는 버튼을 보여 주지 않습니다.
     showSettlementReminder: auth.status === 'member',
     canSetSettlementReminder: isRestored && !photo.isUploading && hasSettlementDetail(draft),
-    handleSettlementReminder: () => router.push(ROUTES.createSettlementReminder),
+    handleSettlementReminder,
     handleChange,
     handleBack,
     handleSubmit,

@@ -1,11 +1,15 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { type EventReminder, hasSettlementDetail } from '@/entities/event';
 import { useAuth } from '@/entities/user';
-import { useCreateEventDraft } from '@/features/create-event';
+import {
+  hasSettlementReminderEntry,
+  saveSettlementReminderEntry,
+  useCreateEventDraft,
+} from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 
 import type { ReminderSaveCallbacks } from '../model/useReminderForm';
@@ -17,7 +21,6 @@ export const CreateSettlementReminderView = () => {
   const { draft, isRestored, updateDraft } = useCreateEventDraft();
   const { status } = useAuth();
   const router = useRouter();
-  const fromCreate = useSearchParams().get('from') === 'create';
   const { eventAt } = draft;
   const hasEventAt = eventAt !== null && Number.isFinite(Date.parse(eventAt));
   // 주소로 바로 들어와도 비회원이거나 정산할 내용이 없으면 3-2로 돌려보냅니다.
@@ -29,12 +32,13 @@ export const CreateSettlementReminderView = () => {
     if (!isRestored || available) return;
     router.replace(draft.eventType ? fallbackHref : ROUTES.createType);
   }, [isRestored, available, draft.eventType, fallbackHref, router]);
+  useEffect(() => {
+    saveSettlementReminderEntry();
+  }, []);
   // 들어온 기록(3-2B, 서버가 값을 거부했으면 3-4)으로 되돌아가, 같은 화면이 history에 겹쳐 쌓이지 않게 합니다.
   // 주소로 바로 열었으면 앞 기록이 생성 화면이 아니므로 3-2B로 바꿉니다.
   const handleBack = () =>
-    fromCreate && window.history.length > 1
-      ? router.back()
-      : router.replace(ROUTES.createInfoOptional);
+    hasSettlementReminderEntry() ? router.back() : router.replace(ROUTES.createInfoOptional);
   const handleSave = (settlementReminder: EventReminder, { onSuccess }: ReminderSaveCallbacks) => {
     updateDraft({ settlementReminder });
     onSuccess();

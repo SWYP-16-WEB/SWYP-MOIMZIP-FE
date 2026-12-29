@@ -12,6 +12,7 @@ import {
   clearCreateEventAttempt,
   getCreateEventRequest,
   getCreateEventReturnPath,
+  markSettlementReminderEntry,
   pendingCreateEventResultAtom,
   readCreateEventResult,
   saveCreateEventResult,
@@ -89,6 +90,7 @@ export const useCreatePreview = () => {
           reminder: getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')),
           settlementReminder: ROUTES.createSettlementReminder,
         }[failure.destination];
+        if (failure.destination === 'settlementReminder') markSettlementReminderEntry();
         router.push(failurePath);
       }
     },

@@ -22,5 +22,10 @@ export {
   clearCreateEventAttempt,
   pendingCreateEventResultAtom,
 } from './model/createEventSubmission';
+export {
+  hasSettlementReminderEntry,
+  markSettlementReminderEntry,
+  saveSettlementReminderEntry,
+} from './model/settlementReminderEntry';
 export { useCreateEventDraft } from './model/useCreateEventDraft';
 export { useCreateEventResult } from './model/useCreateEventResult';
