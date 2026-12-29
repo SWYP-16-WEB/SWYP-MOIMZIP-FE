@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import { hasRetryableRsvpsError } from '@/entities/response';
 
@@ -18,16 +18,16 @@ export const useExistingReminder = (target: ReminderTarget) => {
   const api = useMemo(() => getReminderTargetApi(target, hostScope), [target, hostScope]);
   const { reminderQuery, eventQuery } = useReminderQueries(api);
   const saving = useSaveReminder(api);
+  // 이번에 들어와 리마인드 조회에 한 번이라도 성공했는지입니다. 캐시에 남은 값이나 조회 실패는 성공으로 보지 않습니다.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  if (!hasLoaded && reminderQuery.isSuccess && !reminderQuery.isFetching) setHasLoaded(true);
   const loadErrors = [reminderQuery.error, eventQuery.error];
   const { isBlocked } = useReminderExit(api, {
     loadErrors,
     saveError: saving.error,
     // 리마인드 조회가 끝나기 전에 마감 이동이 먼저 일어나면 409 안내 토스트가 빠지므로, 조회에 성공한 뒤부터 마감을 확인합니다.
-    // 캐시에 남은 값으로 먼저 이동하지 않도록 재조회 중에도 기다립니다.
-    eventAt:
-      reminderQuery.data !== undefined && !reminderQuery.isFetching
-        ? eventQuery.data?.eventAt
-        : undefined,
+    // 한 번 성공한 뒤에는 재조회 중에도 계속 확인합니다.
+    eventAt: hasLoaded ? eventQuery.data?.eventAt : undefined,
   });
   const isLoadError =
     !isBlocked &&
