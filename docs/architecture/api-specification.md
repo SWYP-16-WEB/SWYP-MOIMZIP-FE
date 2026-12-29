@@ -401,27 +401,27 @@
 
 **요청**
 
-| 필드                           | 타입     | 필수     | 설명                                                                                                       |
-| ------------------------------ | -------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| `eventType`                    | string   | **필수** | 모임 유형                                                                                                  |
-| `customEventType`              | string   | 조건부   | 유형이 `CUSTOM`일 때 사용자가 쓴 글자                                                                      |
-| `title`                        | string   | **필수** | 제목                                                                                                       |
-| `eventAt`                      | datetime | **필수** | 날짜와 시작 시각                                                                                           |
-| `place`                        | string   | **필수** | 장소                                                                                                       |
-| `rsvpDeadline`                 | date     | 선택     | 응답 마감일. 오늘부터 고를 수 있음. 없으면 행사 당일까지 응답                                              |
-| `settlementInfo`               | string   | 선택     | 정산 정보                                                                                                  |
-| `fee`                          | number   | 선택     | 참가비(원). 1~9,999,999의 정수                                                                             |
-| `photoKey`                     | string   | 선택     | S3 업로드를 완료한 API-19의 사진 키                                                                        |
-| `checklistItems`               | array    | 선택     | 체크리스트. 회원만. 50개까지                                                                               |
-| `checklistItems[].content`     | string   | **필수** | 항목명                                                                                                     |
-| `checklistItems[].memo`        | string   | 선택     | 메모                                                                                                       |
-| `checklistItems[].purchaseUrl` | string   | 선택     | 구매링크. `http://` 또는 `https://`로 시작, 2,000자 이하                                                   |
-| `checklistItems[].isDone`      | boolean  | 선택     | 완료 여부. 없으면 false                                                                                    |
-| `reminder`                     | object   | 선택     | 리마인드. 라이트 호스트도 보냄. 없으면 리마인드를 만들지 않음                                              |
-| `reminder.reminderAt`          | datetime | **필수** | 보낼 시각. 화면이 「언제」 칩과 시·분으로 계산. 지금보다 뒤이고 행사 시작보다 앞                           |
-| `reminder.title`               | string   | **필수** | 메일 제목                                                                                                  |
-| `reminder.message`             | string   | **필수** | 메일 본문                                                                                                  |
-| `settlementReminder`           | object   | 선택     | 정산 리마인드. `reminder`와 같은 `reminderAt`·`title`·`message`. 참가비나 정산 정보가 있어야 함. 회원 전용 |
+| 필드                           | 타입     | 필수     | 설명                                                                                                           |
+| ------------------------------ | -------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `eventType`                    | string   | **필수** | 모임 유형                                                                                                      |
+| `customEventType`              | string   | 조건부   | 유형이 `CUSTOM`일 때 사용자가 쓴 글자                                                                          |
+| `title`                        | string   | **필수** | 제목                                                                                                           |
+| `eventAt`                      | datetime | **필수** | 날짜와 시작 시각                                                                                               |
+| `place`                        | string   | **필수** | 장소                                                                                                           |
+| `rsvpDeadline`                 | date     | 선택     | 응답 마감일. 오늘부터 고를 수 있음. 없으면 행사 당일까지 응답                                                  |
+| `settlementInfo`               | string   | 선택     | 정산 정보                                                                                                      |
+| `fee`                          | number   | 선택     | 참가비(원). 1~9,999,999의 정수                                                                                 |
+| `photoKey`                     | string   | 선택     | S3 업로드를 완료한 API-19의 사진 키                                                                            |
+| `checklistItems`               | array    | 선택     | 체크리스트. 회원만. 50개까지                                                                                   |
+| `checklistItems[].content`     | string   | **필수** | 항목명                                                                                                         |
+| `checklistItems[].memo`        | string   | 선택     | 메모                                                                                                           |
+| `checklistItems[].purchaseUrl` | string   | 선택     | 구매링크. `http://` 또는 `https://`로 시작, 2,000자 이하                                                       |
+| `checklistItems[].isDone`      | boolean  | 선택     | 완료 여부. 없으면 false                                                                                        |
+| `reminder`                     | object   | 선택     | 리마인드. 라이트 호스트도 보냄. 없으면 리마인드를 만들지 않음                                                  |
+| `reminder.reminderAt`          | datetime | **필수** | 보낼 시각. 화면이 「언제」 칩과 시·분으로 계산. 지금보다 뒤이고 행사 시작보다 앞                               |
+| `reminder.title`               | string   | **필수** | 메일 제목                                                                                                      |
+| `reminder.message`             | string   | **필수** | 메일 본문                                                                                                      |
+| `settlementReminder`           | object   | 선택     | 정산 리마인드. `reminder`와 같은 `reminderAt`·`title`·`message`. 참가비나 정산 정보가 있어야 함. 비회원도 가능 |
 
 ```json
 {
@@ -572,11 +572,11 @@
 
 **응답 204** 조회에서 설정한 적이 없을 때. 본문 없음
 
-- 참가비나 정산 정보가 하나 이상 있어야 함. 예약한 뒤 둘 다 지운 상태에서 수정해도 400 `VALIDATION_FAILED`(`settlementReminder`). 기존 예약의 수정 허용은 BE에 요청 중 (2026-12-29 테스트 서버 확인)
+- 새로 예약하려면 참가비나 정산 정보가 하나 이상 있어야 함. 아직 보내지 않은 기존 예약은 둘 다 지운 상태에서도 수정할 수 있음 (서버 Swagger 기준)
 - `reminderAt`은 행사 시작 후 당일 또는 다음 날이고, 지금보다 뒤이며 행사 시작 +48시간보다 앞. 아니면 `VALIDATION_FAILED`
 - 행사 시작 +48시간부터 409 `REMINDER_CLOSED`
 - 이벤트를 만들 때 정한 값은 API-01의 `settlementReminder`로 보냄
-- 생성 중(API-01 `settlementReminder`)과 완료 후 모두 회원 전용 (2026-12-28 확정)
+- 이 조회·설정 API는 회원 전용. 생성 중(API-01 `settlementReminder`)에는 비회원도 설정할 수 있음 (2026-12-29 BE 확인)
 
 ## 게스트
 

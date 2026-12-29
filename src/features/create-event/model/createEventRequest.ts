@@ -2,7 +2,7 @@ import type { CreateEventRequest } from '@/entities/event';
 
 import type { CreateEventDraft } from './createEventDraft';
 
-// 화면용 날짜·사진 URL·항목 id·추천 이력을 요청 본문에서 제외합니다. 체크리스트와 정산 리마인드는 회원만 보냅니다.
+// 화면용 날짜·사진 URL·항목 id·추천 이력을 요청 본문에서 제외합니다. 체크리스트는 회원만 보냅니다.
 export const getCreateEventRequest = (
   draft: CreateEventDraft,
   isMember: boolean,
@@ -27,9 +27,9 @@ export const getCreateEventRequest = (
             purchaseUrl,
             isDone,
           })),
-          ...(draft.settlementReminder ? { settlementReminder: draft.settlementReminder } : {}),
         }
       : {}),
+    ...(draft.settlementReminder ? { settlementReminder: draft.settlementReminder } : {}),
     ...(draft.reminder?.reminderAt
       ? { reminder: { ...draft.reminder, reminderAt: draft.reminder.reminderAt } }
       : {}),

@@ -33,16 +33,14 @@ export const CreateEventInfo = () => {
           />
         }
         settlementReminderAction={
-          form.showSettlementReminder ? (
-            <TextButton
-              variant='lime'
-              disabled={!form.canSetSettlementReminder}
-              className='mt-[2.5rem] self-center'
-              onClick={form.handleSettlementReminder}
-            >
-              정산정보 리마인드 알림 설정하기
-            </TextButton>
-          ) : null
+          <TextButton
+            variant='lime'
+            disabled={!form.canSetSettlementReminder}
+            className='mt-[2.5rem] self-center'
+            onClick={form.handleSettlementReminder}
+          >
+            정산정보 리마인드 알림 설정하기
+          </TextButton>
         }
       />
     </>

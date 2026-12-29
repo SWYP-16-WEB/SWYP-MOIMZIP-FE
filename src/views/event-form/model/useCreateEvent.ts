@@ -101,8 +101,6 @@ export const useCreateEvent = () => {
     storageAvailable,
     canSubmit: isRestored && !photo.isUploading,
     photo,
-    // 정산 리마인드 API가 회원 전용이라 비회원에게는 버튼을 보여 주지 않습니다.
-    showSettlementReminder: auth.status === 'member',
     canSetSettlementReminder: isRestored && !photo.isUploading && hasSettlementDetail(draft),
     handleSettlementReminder,
     handleChange,
