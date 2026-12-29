@@ -13,19 +13,26 @@ import {
   FooterButton,
   Header,
   HeaderBackButton,
+  IconButton,
   LineInput,
   PageTitle,
   TextButton,
 } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
-import { type EventFormValues, getEventFormErrors, getToday } from '../model/eventForm';
+import {
+  type EventFormValues,
+  getEventFormErrors,
+  getToday,
+  PLACE_MAX_LENGTH,
+} from '../model/eventForm';
 import { type EventFormStep, getErrorStep } from '../model/eventFormSteps';
 import { useEventFormClock } from '../model/useEventFormClock';
 import { EventDateField } from './EventDateField';
 import { EventFormField } from './EventFormField';
 import { EventTimeField } from './EventTimeField';
 import { FIELD_FOOTER_SCROLL_MARGIN } from './footerScrollMargin';
+import { PlaceSearchSheet } from './PlaceSearchSheet';
 
 interface EventFormProps {
   mode: 'create' | 'edit';
@@ -62,6 +69,7 @@ export const EventForm = ({
 }: EventFormProps) => {
   const formId = useId();
   const [openPicker, setOpenPicker] = useState<'date' | 'time' | 'rsvpDeadline' | null>(null);
+  const [placeSearchOpen, setPlaceSearchOpen] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<keyof EventFormValues, boolean>>>({});
   const { now, refreshNow } = useEventFormClock();
   const keyboardOpen = useLayoutKeyboardOpen();
@@ -224,22 +232,21 @@ export const EventForm = ({
                     <LineInput
                       {...inputProps('place')}
                       required
-                      maxLength={30}
+                      maxLength={PLACE_MAX_LENGTH}
                       value={values.place}
                       placeholder='장소를 입력해주세요.'
                       className='py-[0.15rem]'
-                      // 지도 검색 화면의 디자인이 나오기 전이라 누를 수 없는 아이콘만 보여 줍니다.
                       action={
-                        <span
-                          aria-hidden='true'
-                          className={cn(
-                            'inline-flex size-[2.4rem] items-center justify-center rounded-full text-text-white',
-                            values.place ? 'bg-bg-primary/60' : 'bg-brand-secondary',
-                            disabled && 'opacity-40',
-                          )}
-                        >
-                          <SearchIcon className='size-[2rem]' focusable='false' />
-                        </span>
+                        <IconButton
+                          aria-label='장소 검색'
+                          aria-haspopup='dialog'
+                          aria-expanded={placeSearchOpen}
+                          aria-controls={`${fieldId('place')}-search`}
+                          className={values.place ? 'bg-bg-primary/60' : 'bg-brand-secondary'}
+                          disabled={disabled}
+                          onClick={() => setPlaceSearchOpen(true)}
+                          icon={<SearchIcon className='size-[2rem]' focusable='false' />}
+                        />
                       }
                       onChange={(event) => onChange({ place: event.target.value })}
                     />
@@ -321,6 +328,13 @@ export const EventForm = ({
           </Footer>
         </section>
       </main>
+      {/* 시트 안의 검색 form이 초대장 form과 겹치지 않도록 바깥에 둡니다. */}
+      <PlaceSearchSheet
+        id={`${fieldId('place')}-search`}
+        open={placeSearchOpen}
+        onClose={() => setPlaceSearchOpen(false)}
+        onSelect={(place) => onChange({ place })}
+      />
     </div>
   );
 };
