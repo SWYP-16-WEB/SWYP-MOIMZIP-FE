@@ -50,7 +50,7 @@ const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
   } = useProfileEdit(user);
 
   return (
-    <>
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       {/* 저장 전 이탈을 막기 위해 로고는 누를 수 없게 둡니다. */}
       <Header left={<HeaderBackButton onClick={handleBack} />} center={<HeaderLogo disabled />} />
       <main className='flex flex-1 flex-col gap-[2.5rem]'>
@@ -115,6 +115,6 @@ const ProfileEditForm = ({ user }: ProfileEditFormProps) => {
           </>
         }
       />
-    </>
+    </div>
   );
 };

@@ -14,7 +14,7 @@ export const InvitationDoneView = () => {
   const { status } = useAuth();
 
   return (
-    <>
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header center={<HomeLogo />} />
       <main className='flex flex-1 flex-col'>
         <ResultMessage
@@ -36,6 +36,6 @@ export const InvitationDoneView = () => {
           </FooterButton>
         </Footer>
       </main>
-    </>
+    </div>
   );
 };

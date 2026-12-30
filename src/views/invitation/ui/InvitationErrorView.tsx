@@ -11,7 +11,7 @@ export const InvitationErrorView = () => {
   const { status } = useAuth();
 
   return (
-    <>
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header center={<HomeLogo />} />
       <main className='flex flex-1 flex-col'>
         <ResultMessage
@@ -29,6 +29,6 @@ export const InvitationErrorView = () => {
           </FooterButton>
         </Footer>
       </main>
-    </>
+    </div>
   );
 };

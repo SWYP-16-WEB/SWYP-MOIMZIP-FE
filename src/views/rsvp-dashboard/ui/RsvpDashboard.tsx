@@ -27,14 +27,14 @@ interface RsvpDashboardLoadingProps {
 }
 
 export const RsvpDashboardLoading = ({ backHref }: RsvpDashboardLoadingProps) => (
-  <>
+  <div className='screen-bg-plain flex flex-1 flex-col'>
     <RsvpDashboardHeader backHref={backHref} />
     <main className='flex flex-1 flex-col' aria-busy='true'>
       <p role='status' className='sr-only'>
         참석 현황을 불러오는 중이에요.
       </p>
     </main>
-  </>
+  </div>
 );
 
 interface RsvpDashboardErrorProps {
@@ -51,7 +51,7 @@ export const RsvpDashboardError = ({
   isRetrying,
   onRetry,
 }: RsvpDashboardErrorProps) => (
-  <>
+  <div className='screen-bg-plain flex flex-1 flex-col'>
     <RsvpDashboardHeader backHref={backHref} />
     <main className='flex flex-1 flex-col' aria-busy={isRetrying}>
       <ResultMessage role='alert' title={message} />
@@ -61,7 +61,7 @@ export const RsvpDashboardError = ({
         </FooterButton>
       </Footer>
     </main>
-  </>
+  </div>
 );
 
 const EMPTY_MESSAGE = '아직 응답한 참석자가 없어요.\n초대장 링크를 공유해 보세요!';
@@ -71,7 +71,7 @@ export const RsvpDashboard = ({ data, reminderHref, backHref }: RsvpDashboardPro
   const { title, attendingCount, declinedCount, rsvps } = data;
   const reminderAction = getReminderAction(data.reminderStatus, data.eventAt);
   return (
-    <div className='flex h-dvh flex-col'>
+    <div className='screen-bg-plain flex h-dvh flex-col'>
       <RsvpDashboardHeader backHref={backHref} />
       <PageIntro title={`${title} 참석 현황`} />
       {/* 제목 아래와 각 블록 사이를 모두 3rem 띄웁니다. 명단만 남은 높이를 채우고 안쪽에서 스크롤합니다. */}
