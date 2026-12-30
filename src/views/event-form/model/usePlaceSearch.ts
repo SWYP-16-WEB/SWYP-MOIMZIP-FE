@@ -19,13 +19,22 @@ export const usePlaceSearch = () => {
     return () => window.clearTimeout(timer);
   }, [trimmedInput]);
 
-  const { data, isError, isFetching } = useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['kakao-places', keyword],
     queryFn: () => searchKakaoPlaces(keyword),
     enabled: Boolean(keyword),
     retry: false,
   });
   const places = data ?? [];
+
+  const handleSubmit = () => {
+    // 실패한 검색어를 다시 제출하면 query key가 같아 자동으로 조회되지 않으므로 직접 다시 조회합니다.
+    if (isError && trimmedInput === keyword) {
+      void refetch();
+      return;
+    }
+    setSubmittedKeyword(trimmedInput);
+  };
 
   return {
     input,
@@ -34,7 +43,7 @@ export const usePlaceSearch = () => {
     // 0건과 오류는 같은 문구로 직접 입력을 안내합니다.
     hasNoResult: !isFetching && (isError || data?.length === 0),
     handleInputChange: setInput,
-    handleSubmit: () => setSubmittedKeyword(trimmedInput),
+    handleSubmit,
     handleClear: () => {
       setInput('');
       setSubmittedKeyword('');
