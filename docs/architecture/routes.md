@@ -17,6 +17,7 @@
 | 7-1 AI 체크리스트 (생성 중)    | `/create/checklist`                         | member                           |
 | 3-4 완성 전 확인               | `/create/preview`                           | create                           |
 | 2-3 리마인드 (생성 중)         | `/create/reminder`                          | create                           |
+| 2-3 정산 리마인드 (생성 중)    | `/create/settlement-reminder`               | create                           |
 | 4-1 링크 공유                  | `/create/share`                             | create                           |
 | 4-2 참석 현황 (라이트 호스트)  | `/host/rsvps`                               | public (관리 코드)               |
 | 2-3 리마인드 (라이트, 생성 후) | `/host/reminder`                            | public (관리 코드)               |
@@ -27,6 +28,7 @@
 | 3-2 수정 모드                  | `/events/[eventId]/edit` (2단계 `?step=2`)  | member                           |
 | 4-2 참석 현황 (회원)           | `/events/[eventId]/rsvps`                   | member                           |
 | 2-3 리마인드 (생성 후)         | `/events/[eventId]/reminder`                | member                           |
+| 2-3 정산 리마인드 (완료 후)    | `/events/[eventId]/settlement-reminder`     | member                           |
 | 7-1 체크리스트 (재진입)        | `/events/[eventId]/checklist`               | member                           |
 
 - 로그인 실패·취소는 별도 화면 없이 `/login?error=...`로 돌아와 1-5에서 토스트를 띄웁니다. ([카카오 로그인 흐름](./server-integration.md#카카오-로그인-흐름))

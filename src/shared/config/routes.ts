@@ -17,6 +17,7 @@ export const ROUTES = {
   createChecklist: '/create/checklist',
   createPreview: '/create/preview',
   createReminder: '/create/reminder',
+  createSettlementReminder: '/create/settlement-reminder',
   createShare: '/create/share',
 
   // 라이트 호스트
@@ -33,5 +34,6 @@ export const ROUTES = {
   eventEditOptional: (eventId: string) => `/events/${eventId}/edit?step=2`,
   eventRsvps: (eventId: string) => `/events/${eventId}/rsvps`,
   eventReminder: (eventId: string) => `/events/${eventId}/reminder`,
+  eventSettlementReminder: (eventId: string) => `/events/${eventId}/settlement-reminder`,
   eventChecklist: (eventId: string) => `/events/${eventId}/checklist`,
 } as const;

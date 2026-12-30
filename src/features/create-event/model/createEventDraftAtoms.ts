@@ -1,5 +1,7 @@
 import { atom } from 'jotai';
 
+import { hasSettlementDetail } from '@/entities/event';
+
 import {
   type CreateEventDraft,
   type CreateEventDraftUpdate,
@@ -80,7 +82,16 @@ export const updateCreateEventDraftAtom = atom(null, (get, set, update: CreateEv
   const draft = mergeDraft(current.draft, definedPatch);
   const hasRestoredStorage = get(storageRestoreStateAtom) === 'restored';
   if (!hasRestoredStorage) {
-    set(pendingPatchAtom, { ...get(pendingPatchAtom), ...definedPatch });
+    const pendingPatch = { ...get(pendingPatchAtom), ...definedPatch };
+    // 일시 변경 등으로 비워진 리마인드가 저장소 복구 때 다시 적용되지 않도록, 보관한 값도 함께 비웁니다.
+    if (pendingPatch.reminder && !draft.reminder) pendingPatch.reminder = null;
+    // 참가비와 정산정보를 모두 비웠다면, 아직 읽지 못한 저장값에 있던 정산 리마인드도 함께 비웁니다.
+    const clearsSettlement =
+      (definedPatch.fee !== undefined || definedPatch.settlementInfo !== undefined) &&
+      !hasSettlementDetail(draft);
+    if (clearsSettlement || (pendingPatch.settlementReminder && !draft.settlementReminder))
+      pendingPatch.settlementReminder = null;
+    set(pendingPatchAtom, pendingPatch);
   }
   // 기존 저장값을 읽지 못했다면 빈 필드를 포함한 전체 상태로 덮어쓰지 않습니다.
   const storageAvailable = hasRestoredStorage ? writeDraft(draft) : false;

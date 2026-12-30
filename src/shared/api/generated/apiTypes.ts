@@ -37,7 +37,7 @@ export interface ChecklistGenerateRequest {
     | 'CUSTOM';
   /**
    * @minLength 0
-   * @maxLength 16
+   * @maxLength 30
    */
   place?: string;
   /**
@@ -144,7 +144,7 @@ export interface EventCreateRequest {
   photoKey?: string;
   /**
    * @minLength 0
-   * @maxLength 16
+   * @maxLength 30
    */
   place: string;
   reminder?: ReminderWriteRequest;
@@ -155,6 +155,7 @@ export interface EventCreateRequest {
    * @maxLength 40
    */
   settlementInfo?: string;
+  settlementReminder?: ReminderWriteRequest;
   /**
    * @minLength 0
    * @maxLength 16
@@ -177,7 +178,7 @@ export interface EventUpdateRequest {
   photoKey?: string;
   /**
    * @minLength 0
-   * @maxLength 16
+   * @maxLength 30
    */
   place: string;
   /** @format date */
@@ -197,6 +198,8 @@ export interface EventUpdateRequest {
 export type GenerateData = ChecklistGenerateResponse;
 
 export type GenerateForEventData = ChecklistResponse;
+
+export type Get1Data = ReminderResponse;
 
 export type GetByHostCodeData = ReminderResponse;
 
@@ -299,6 +302,7 @@ export interface MyEventDetailResponse {
   /** @format date */
   rsvpDeadline?: string;
   settlementInfo?: string;
+  settlementReminderStatus?: 'NONE' | 'PENDING' | 'SENT';
   shareCode?: string;
   status?: 'IN_PROGRESS' | 'DONE';
   title?: string;
@@ -323,6 +327,7 @@ export interface MyEventResponse {
     | 'YEAR_END_PARTY'
     | 'CHRISTMAS_PARTY'
     | 'CUSTOM';
+  settlementReminderStatus?: 'NONE' | 'PENDING' | 'SENT';
   status?: 'IN_PROGRESS' | 'DONE';
   title?: string;
 }
@@ -331,6 +336,8 @@ export interface MyEventsResponse {
   hasNext?: boolean;
   items?: MyEventResponse[];
 }
+
+export type Put1Data = ReminderResponse;
 
 export type PutByHostCodeData = ReminderResponse;
 

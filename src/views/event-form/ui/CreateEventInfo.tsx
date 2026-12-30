@@ -1,5 +1,7 @@
 'use client';
 
+import { TextButton } from '@/shared/ui';
+
 import { useCreateEvent } from '../model/useCreateEvent';
 import { EventForm } from './EventForm';
 import { EventPhotoAction } from './EventPhotoAction';
@@ -29,6 +31,16 @@ export const CreateEventInfo = () => {
             photo={form.photo}
             disabled={!form.isRestored || form.photo.isUploading}
           />
+        }
+        settlementReminderAction={
+          <TextButton
+            variant='lime'
+            disabled={!form.canSetSettlementReminder}
+            className='mt-[2.5rem] self-center'
+            onClick={form.handleSettlementReminder}
+          >
+            정산정보 리마인드 알림 설정하기
+          </TextButton>
         }
       />
     </>

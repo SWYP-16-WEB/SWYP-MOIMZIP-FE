@@ -12,6 +12,7 @@ import {
   clearCreateEventAttempt,
   getCreateEventRequest,
   getCreateEventReturnPath,
+  markSettlementReminderEntry,
   pendingCreateEventResultAtom,
   readCreateEventResult,
   saveCreateEventResult,
@@ -83,13 +84,14 @@ export const useCreatePreview = () => {
       } else if (failure?.type === 'field') {
         if (failure.clearPhoto) updateDraft({ photoKey: null, photoUrl: null });
         showToast(failure.message);
-        router.push(
-          failure.destination === 'reminder'
-            ? getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from'))
-            : failure.destination === 'info'
-              ? ROUTES.createInfo
-              : ROUTES.createInfoOptional,
-        );
+        const failurePath = {
+          info: ROUTES.createInfo,
+          infoOptional: ROUTES.createInfoOptional,
+          reminder: getCreateEventReturnPath(ROUTES.createReminder, searchParams.get('from')),
+          settlementReminder: ROUTES.createSettlementReminder,
+        }[failure.destination];
+        if (failure.destination === 'settlementReminder') markSettlementReminderEntry();
+        router.push(failurePath);
       }
     },
     retry: false,

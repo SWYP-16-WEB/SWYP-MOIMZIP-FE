@@ -58,6 +58,33 @@ export const eventReminderQueryOptions = (eventId: string) =>
     queryFn: ({ signal }) => getEventReminder(eventId, signal),
   });
 
+// 정산 리마인드 조회 (GET /api/v1/events/{eventId}/settlement-reminder). 회원 전용이며 204는 설정 없음입니다.
+export const getSettlementReminder = (
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<EventReminder | null> =>
+  axiosInstance
+    .get<EventReminder>(`/v1/events/${encodeURIComponent(eventId)}/settlement-reminder`, { signal })
+    .then(({ status, data }) => (status === 204 ? null : data));
+
+// 정산 리마인드 설정 (PUT /api/v1/events/{eventId}/settlement-reminder). 공용 인터셉터에서 CSRF를 전달합니다.
+export const saveSettlementReminder = (
+  eventId: string,
+  reminder: EventReminder,
+): Promise<EventReminder> =>
+  axiosInstance
+    .put<EventReminder>(
+      `/v1/events/${encodeURIComponent(eventId)}/settlement-reminder`,
+      getReminderBody(reminder),
+    )
+    .then(({ data }) => data);
+
+export const settlementReminderQueryOptions = (eventId: string) =>
+  queryOptions({
+    queryKey: ['events', eventId, 'settlement-reminder'] as const,
+    queryFn: ({ signal }) => getSettlementReminder(eventId, signal),
+  });
+
 // 관리 코드는 캐시 키에 넣지 않으므로 화면 진입마다 새 scope로 조회합니다.
 export const hostReminderQueryOptions = (hostCode: string, scope: string) =>
   queryOptions({

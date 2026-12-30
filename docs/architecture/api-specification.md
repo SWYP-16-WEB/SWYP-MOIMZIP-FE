@@ -3,49 +3,50 @@
 > 기준: 노션 「API 명세서 v1」 (2026-12-07 최종본)  
 > 상태: 백엔드 기준 문서이며, 각 API의 문서 상태·검토 제안은 원문을 따릅니다. 팀이 따로 확정한 화면 처리는 [서버 연동·인증 가이드](./server-integration.md)에 적습니다.
 
-| 구분          | API                                             | 메서드                   | 경로                                                                                | 권한                                       | CSRF 토큰         | 검토 제안 |
-| ------------- | ----------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------ | ----------------- | --------- |
-| 로그인·회원   | API-13 카카오 로그인                            | GET (브라우저 이동)      | `/api/v1/auth/login/kakao`                                                          | **공개**                                   | 불필요            | 픽스 후보 |
-| 로그인·회원   | API-12 내 정보 조회                             | GET                      | `/api/v1/users/me`                                                                  | **회원**                                   | 불필요            | 픽스 후보 |
-| 로그인·회원   | API-20 내 정보 수정                             | PUT                      | `/api/v1/users/me`                                                                  | **회원**                                   | 필요              | 픽스 후보 |
-| 로그인·회원   | API-21 로그아웃                                 | POST                     | `/api/v1/auth/logout`                                                               | **회원**                                   | 필요              | 픽스 후보 |
-| 로그인·회원   | API-16 회원 탈퇴                                | DELETE                   | `/api/v1/users/me`                                                                  | **회원**                                   | 필요              | 보류      |
-| 초대장 만들기 | API-19 사진 올리기                              | POST                     | `/api/v1/images`                                                                    | **공개**                                   | 불필요            | 보류      |
-| 초대장 만들기 | API-02 AI 체크리스트 생성                       | POST                     | `/api/v1/checklist/generate`                                                        | **회원**                                   | 필요              | 보류      |
-| 초대장 만들기 | API-01 이벤트 만들기                            | POST                     | `/api/v1/events`                                                                    | **공개** 또는 **회원**                     | 필요              | 보류      |
-| 초대장 만들기 | API-14 리마인드 설정·조회                       | PUT, GET                 | `/api/v1/events/{eventId}/reminder` (회원), `/api/v1/host/reminder` (라이트 호스트) | **회원 + 본인 이벤트**, 또는 **관리 코드** | 회원의 PUT만 필요 | 보류      |
-| 게스트        | API-06 초대장 조회                              | GET                      | `/api/v1/invitations/{shareCode}`                                                   | **공개**                                   | 불필요            | 픽스 후보 |
-| 게스트        | API-07 참석 응답                                | POST                     | `/api/v1/invitations/{shareCode}/rsvps`                                             | **공개**                                   | 불필요            | 픽스 후보 |
-| 호스트        | API-09 내 모임 목록·상세                        | GET                      | `/api/v1/events`, `/api/v1/events/{eventId}`                                        | **회원** (상세는 **본인 이벤트**)          | 불필요            | 픽스 후보 |
-| 호스트        | API-05 초대장 수정                              | PUT                      | `/api/v1/events/{eventId}`                                                          | **회원 + 본인 이벤트**                     | 필요              | 보류      |
-| 호스트        | API-08 참석현황 (회원)                          | GET                      | `/api/v1/events/{eventId}/rsvps`                                                    | **회원 + 본인 이벤트**                     | 불필요            | 픽스 후보 |
-| 호스트        | API-10 참석현황 (라이트 호스트)                 | GET                      | `/api/v1/host/rsvps`                                                                | **관리 코드**                              | 불필요            | 픽스 후보 |
-| 준비보드      | API-03 준비보드 조회                            | GET                      | `/api/v1/events/{eventId}/checklist`                                                | **회원 + 본인 이벤트**                     | 불필요            | 보류      |
-| 준비보드      | API-04 체크리스트 항목 추가·수정·완료 체크·삭제 | POST, PUT, PATCH, DELETE | `/api/v1/events/{eventId}/checklist/items`, `.../items/{itemId}`                    | **회원 + 본인 이벤트**                     | 필요              | 보류      |
-| 준비보드      | API-22 AI 체크리스트 생성·저장                  | POST                     | `/api/v1/events/{eventId}/checklist/generate`                                       | **회원 + 본인 이벤트**                     | 필요              | 보류      |
+| 구분          | API                                             | 메서드                   | 경로                                                                                | 권한                                       | CSRF 토큰         | 검토 제안         |
+| ------------- | ----------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------ | ----------------- | ----------------- |
+| 로그인·회원   | API-13 카카오 로그인                            | GET (브라우저 이동)      | `/api/v1/auth/login/kakao`                                                          | **공개**                                   | 불필요            | 픽스 후보         |
+| 로그인·회원   | API-12 내 정보 조회                             | GET                      | `/api/v1/users/me`                                                                  | **회원**                                   | 불필요            | 픽스 후보         |
+| 로그인·회원   | API-20 내 정보 수정                             | PUT                      | `/api/v1/users/me`                                                                  | **회원**                                   | 필요              | 픽스 후보         |
+| 로그인·회원   | API-21 로그아웃                                 | POST                     | `/api/v1/auth/logout`                                                               | **회원**                                   | 필요              | 픽스 후보         |
+| 로그인·회원   | API-16 회원 탈퇴                                | DELETE                   | `/api/v1/users/me`                                                                  | **회원**                                   | 필요              | 보류              |
+| 초대장 만들기 | API-19 사진 올리기                              | POST                     | `/api/v1/images`                                                                    | **공개**                                   | 불필요            | 보류              |
+| 초대장 만들기 | API-02 AI 체크리스트 생성                       | POST                     | `/api/v1/checklist/generate`                                                        | **회원**                                   | 필요              | 보류              |
+| 초대장 만들기 | API-01 이벤트 만들기                            | POST                     | `/api/v1/events`                                                                    | **공개** 또는 **회원**                     | 필요              | 보류              |
+| 초대장 만들기 | API-14 리마인드 설정·조회                       | PUT, GET                 | `/api/v1/events/{eventId}/reminder` (회원), `/api/v1/host/reminder` (라이트 호스트) | **회원 + 본인 이벤트**, 또는 **관리 코드** | 회원의 PUT만 필요 | 보류              |
+| 호스트        | 정산 리마인드 설정·조회                         | PUT, GET                 | `/api/v1/events/{eventId}/settlement-reminder`                                      | **회원 + 본인 이벤트**                     | PUT만 필요        | 서버 Swagger 기준 |
+| 게스트        | API-06 초대장 조회                              | GET                      | `/api/v1/invitations/{shareCode}`                                                   | **공개**                                   | 불필요            | 픽스 후보         |
+| 게스트        | API-07 참석 응답                                | POST                     | `/api/v1/invitations/{shareCode}/rsvps`                                             | **공개**                                   | 불필요            | 픽스 후보         |
+| 호스트        | API-09 내 모임 목록·상세                        | GET                      | `/api/v1/events`, `/api/v1/events/{eventId}`                                        | **회원** (상세는 **본인 이벤트**)          | 불필요            | 픽스 후보         |
+| 호스트        | API-05 초대장 수정                              | PUT                      | `/api/v1/events/{eventId}`                                                          | **회원 + 본인 이벤트**                     | 필요              | 보류              |
+| 호스트        | API-08 참석현황 (회원)                          | GET                      | `/api/v1/events/{eventId}/rsvps`                                                    | **회원 + 본인 이벤트**                     | 불필요            | 픽스 후보         |
+| 호스트        | API-10 참석현황 (라이트 호스트)                 | GET                      | `/api/v1/host/rsvps`                                                                | **관리 코드**                              | 불필요            | 픽스 후보         |
+| 준비보드      | API-03 준비보드 조회                            | GET                      | `/api/v1/events/{eventId}/checklist`                                                | **회원 + 본인 이벤트**                     | 불필요            | 보류              |
+| 준비보드      | API-04 체크리스트 항목 추가·수정·완료 체크·삭제 | POST, PUT, PATCH, DELETE | `/api/v1/events/{eventId}/checklist/items`, `.../items/{itemId}`                    | **회원 + 본인 이벤트**                     | 필요              | 보류              |
+| 준비보드      | API-22 AI 체크리스트 생성·저장                  | POST                     | `/api/v1/events/{eventId}/checklist/generate`                                       | **회원 + 본인 이벤트**                     | 필요              | 보류              |
 
 ## 화면별 API
 
-| 피그마 화면                  | 부르는 API                     | 메모                                                                                                                                       |
-| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1-1 메인 랜딩                | API-10                         | 관리 코드를 넣으면 참석현황(4-2)으로 이동                                                                                                  |
-| 1-3 완료된 이벤트            | API-09 상세                    | `attendingCount`로 「총 N명이 함께했어요」 표시. 참석현황(4-2)과 준비보드(7-1) 버튼은 두지 않음                                            |
-| 1-5 카카오 로그인            | API-13                         | 브라우저를 이동해 로그인 시작                                                                                                              |
-| 2-1 초대장 조회 및 응답      | API-06, API-07                 |                                                                                                                                            |
-| 2-2 응답 완료                | 없음                           |                                                                                                                                            |
-| 2-3 리마인드 설정            | API-14                         | 모임을 만든 뒤 4-2에서 들어올 때 사용. 생성 중 정한 값은 3-4에서 API-01과 함께 전송                                                        |
-| 3-1 유형 선택                | 없음                           | 3-4에서 한 번에 저장                                                                                                                       |
-| 3-2 기본 정보 폼             | API-19                         | 사진을 올릴 때만 호출. 받은 `uploadUrl`로 S3에 직접 업로드                                                                                 |
-| 3-3 이벤트 준비 관리         | 없음                           | 고른 값은 화면 이동에만 사용하고 저장하지 않음                                                                                             |
-| 3-4 완성 전 확인             | API-01                         | 리마인드를 정했으면 `reminder`에 함께 보냄                                                                                                 |
-| 4-1 링크 공유                | 없음                           | API-01 응답의 `shareCode`와 `hostCode`를 표시. 복사와 공유는 화면에서 처리                                                                 |
-| 4-2 참석현황                 | API-08, API-10                 | 회원은 API-08, 라이트 호스트는 API-10                                                                                                      |
-| 5-1 홈                       | API-09 목록                    | `size`로 목록 크기를 줄여 사용                                                                                                             |
-| 5-2 내 모임                  | API-09 목록                    |                                                                                                                                            |
-| 5-3 마이페이지               | API-12, API-20, API-21, API-16 | 조회, 수정, 로그아웃, 탈퇴                                                                                                                 |
-| 6-1 나의 초대장              | API-09 상세, API-05            | 수정하기는 API-05. 준비물 체크리스트 버튼으로 7-1 이동                                                                                     |
-| 7-1 AI 체크리스트            | API-02, API-03, API-22         | 모임 생성 전에는 API-02. 생성 후에는 API-03으로 조회하고, 비어 있으면 API-22. API-22는 이벤트당 최초 1회 생성. 생성 이력 후 빈 응답은 유지 |
-| 7-2 항목 상세, 7-3 항목 추가 | API-04                         | 모임을 만들기 전에는 화면에서만 변경하고 API-01로 한 번에 전송. 만든 뒤에는 API-04 사용                                                    |
+| 피그마 화면                  | 부르는 API                     | 메모                                                                                                                                                    |
+| ---------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-1 메인 랜딩                | API-10                         | 관리 코드를 넣으면 참석현황(4-2)으로 이동                                                                                                               |
+| 1-3 완료된 이벤트            | API-09 상세, 정산 리마인드     | `attendingCount`로 「총 N명이 함께했어요」 표시. 참석현황(4-2)과 준비보드(7-1) 버튼은 두지 않음. `settlementReminderStatus`로 정산 리마인드 버튼을 나눔 |
+| 1-5 카카오 로그인            | API-13                         | 브라우저를 이동해 로그인 시작                                                                                                                           |
+| 2-1 초대장 조회 및 응답      | API-06, API-07                 |                                                                                                                                                         |
+| 2-2 응답 완료                | 없음                           |                                                                                                                                                         |
+| 2-3 리마인드 설정            | API-14, 정산 리마인드          | 모임을 만든 뒤 4-2에서 들어올 때 사용. 생성 중 정한 값은 3-4에서 API-01과 함께 전송. 정산 리마인드는 3-2B(생성 중)와 1-3(완료 후)에서 들어옴            |
+| 3-1 유형 선택                | 없음                           | 3-4에서 한 번에 저장                                                                                                                                    |
+| 3-2 기본 정보 폼             | API-19                         | 사진을 올릴 때만 호출. 받은 `uploadUrl`로 S3에 직접 업로드                                                                                              |
+| 3-3 이벤트 준비 관리         | 없음                           | 고른 값은 화면 이동에만 사용하고 저장하지 않음                                                                                                          |
+| 3-4 완성 전 확인             | API-01                         | 리마인드를 정했으면 `reminder`에, 정산 리마인드는 `settlementReminder`에 함께 보냄                                                                      |
+| 4-1 링크 공유                | 없음                           | API-01 응답의 `shareCode`와 `hostCode`를 표시. 복사와 공유는 화면에서 처리                                                                              |
+| 4-2 참석현황                 | API-08, API-10                 | 회원은 API-08, 라이트 호스트는 API-10                                                                                                                   |
+| 5-1 홈                       | API-09 목록                    | `size`로 목록 크기를 줄여 사용                                                                                                                          |
+| 5-2 내 모임                  | API-09 목록                    |                                                                                                                                                         |
+| 5-3 마이페이지               | API-12, API-20, API-21, API-16 | 조회, 수정, 로그아웃, 탈퇴                                                                                                                              |
+| 6-1 나의 초대장              | API-09 상세, API-05            | 수정하기는 API-05. 준비물 체크리스트 버튼으로 7-1 이동                                                                                                  |
+| 7-1 AI 체크리스트            | API-02, API-03, API-22         | 모임 생성 전에는 API-02. 생성 후에는 API-03으로 조회하고, 비어 있으면 API-22. API-22는 이벤트당 최초 1회 생성. 생성 이력 후 빈 응답은 유지              |
+| 7-2 항목 상세, 7-3 항목 추가 | API-04                         | 모임을 만들기 전에는 화면에서만 변경하고 API-01로 한 번에 전송. 만든 뒤에는 API-04 사용                                                                 |
 
 ## 공통 규칙
 
@@ -90,7 +91,7 @@
 
 - 행사 시작 시각부터: 리마인드 조회·저장(API-14)이 409 `REMINDER_CLOSED`
 - 행사 다음 날 00:00(KST)부터: 내 모임의 상태가 `DONE`, 초대장 수정(API-05)과 체크리스트 변경(API-04)이 409 `EVENT_ENDED`
-- 행사 시작 +48시간부터: 초대장 조회(API-06)와 참석현황(API-08·10)이 410 `EVENT_EXPIRED`, 내 모임 상세(API-09)의 참가비와 정산 정보가 null
+- 행사 시작 +48시간부터: 초대장 조회(API-06)와 참석현황(API-08·10)이 410 `EVENT_EXPIRED`, 내 모임 상세(API-09)의 참가비와 정산 정보가 null, 정산 리마인드 조회·저장이 409 `REMINDER_CLOSED`
 - 행사 시작 +1년부터: 내 모임 목록에서 빠지고, 그 이벤트의 조회는 404 `EVENT_NOT_FOUND`. 라이트 호스트 참석현황(API-10)은 410 `EVENT_EXPIRED`이고, 정리 작업이 이벤트를 지운 뒤에는 401 `HOST_CODE_INVALID`
 
 ### 권한 표기
@@ -114,29 +115,29 @@
 
 ## 에러 코드
 
-| 코드                        | HTTP                 | 의미                                                                                                   | 화면 처리 (문서에 적힌 안)                                                  |
-| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `VALIDATION_FAILED`         | 400                  | 필수 값 없음, 글자 수 초과, 이메일 형식 오류, 지난 리마인드 시각, 구매링크 형식, 시작 시간 형식 등     | 필드별 안내                                                                 |
-| `UNAUTHENTICATED`           | 401                  | 로그인이 필요한데 로그인 정보가 없거나 만료됨                                                          | 접근을 막고 로그인 안내                                                     |
-| `KAKAO_AUTH_FAILED`         | (응답으로 주지 않음) | 카카오 인증 취소·실패. 화면 주소의 `error` 값으로 넘김 (API-13)                                        | 재시도 버튼과 안내                                                          |
-| `HOST_CODE_INVALID`         | 401                  | 맞지 않는 관리 코드                                                                                    | 코드 확인 안내                                                              |
-| `USER_NOT_FOUND`            | 401                  | 세션은 있는데 그 회원이 없음. 탈퇴한 회원의 세션이 남은 경우                                           | 로그인 상태를 지우고 로그인 안내                                            |
-| `FORBIDDEN`                 | 403                  | 본인이 만든 이벤트가 아님                                                                              | 접근을 막음                                                                 |
-| `CSRF_TOKEN_INVALID`        | 403                  | 값을 바꾸는 요청에 CSRF 토큰이 없거나 맞지 않음                                                        | 토큰을 다시 읽어 한 번 더 시도                                              |
-| `INVITATION_NOT_FOUND`      | 404                  | 없거나 지워진 초대장 링크                                                                              | 「존재하지 않는 초대장입니다」 안내 화면                                    |
-| `EVENT_NOT_FOUND`           | 404                  | 없는 이벤트, 또는 행사 시작 +1년이 지난 이벤트                                                         | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `CHECKLIST_ITEM_NOT_FOUND`  | 404                  | 없거나 그 이벤트의 것이 아닌 체크리스트 항목. 이미 지운 항목 포함                                      | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `RSVP_CLOSED`               | 409                  | 응답 기한이 지난 뒤의 응답. 보통은 `rsvpOpen`으로 화면이 먼저 막음                                     | 입력칸을 숨기고 [응답 마감]                                                 |
-| `EVENT_ENDED`               | 409                  | 행사일이 지난 이벤트를 수정, 또는 행사 다음 날 00:00(KST)부터 체크리스트 항목 추가·수정·완료 체크·삭제 | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `REMINDER_CLOSED`           | 409                  | 행사 시작 시각부터 리마인드 조회·저장                                                                  | 행사 시작 안내 후 참석현황으로                                              |
-| `REMINDER_ALREADY_SENT`     | 409                  | 발송 처리가 끝난(`SENT`) 리마인드를 수정                                                               | 발송 완료 안내 후 참석현황 새로 조회                                        |
-| `REMINDER_DISPATCH_STARTED` | 409                  | 보내는 중인 리마인드를 수정                                                                            | 수정을 멈추고 참석현황 새로 조회                                            |
-| `EVENT_EXPIRED`             | 410                  | 행사 시작 +48시간부터 초대장 조회(API-06)나 참석현황(API-08·10)에 접근                                 | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `FILE_TOO_LARGE`            | 413                  | 5MB를 넘는 사진                                                                                        | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `UNSUPPORTED_FILE_TYPE`     | 415                  | jpg·png·webp가 아닌 파일                                                                               | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정) |
-| `TOO_MANY_ATTEMPTS`         | 429                  | 관리 코드를 여러 번 틀림, 사진을 너무 많이 올림, API-02·22 실제 AI 호출 합계가 회원당 10분 10회를 넘음 | 잠시 뒤 다시 시도 안내                                                      |
-| `AI_GENERATION_FAILED`      | 502                  | AI 체크리스트 생성 실패. 10초 초과, 8개를 채우지 못함, OpenAI 오류·외부 한도 소진(429) 모두 포함       | 오류 안내와 재시도 버튼                                                     |
-| `WITHDRAWAL_FAILED`         | 502                  | 회원 탈퇴를 끝내지 못함 (구현 전)                                                                      | 잠시 뒤 다시 시도 안내                                                      |
+| 코드                        | HTTP                 | 의미                                                                                                   | 화면 처리 (문서에 적힌 안)                                                   |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `VALIDATION_FAILED`         | 400                  | 필수 값 없음, 글자 수 초과, 이메일 형식 오류, 지난 리마인드 시각, 구매링크 형식, 시작 시간 형식 등     | 필드별 안내                                                                  |
+| `UNAUTHENTICATED`           | 401                  | 로그인이 필요한데 로그인 정보가 없거나 만료됨                                                          | 접근을 막고 로그인 안내                                                      |
+| `KAKAO_AUTH_FAILED`         | (응답으로 주지 않음) | 카카오 인증 취소·실패. 화면 주소의 `error` 값으로 넘김 (API-13)                                        | 재시도 버튼과 안내                                                           |
+| `HOST_CODE_INVALID`         | 401                  | 맞지 않는 관리 코드                                                                                    | 코드 확인 안내                                                               |
+| `USER_NOT_FOUND`            | 401                  | 세션은 있는데 그 회원이 없음. 탈퇴한 회원의 세션이 남은 경우                                           | 로그인 상태를 지우고 로그인 안내                                             |
+| `FORBIDDEN`                 | 403                  | 본인이 만든 이벤트가 아님                                                                              | 접근을 막음                                                                  |
+| `CSRF_TOKEN_INVALID`        | 403                  | 값을 바꾸는 요청에 CSRF 토큰이 없거나 맞지 않음                                                        | 토큰을 다시 읽어 한 번 더 시도                                               |
+| `INVITATION_NOT_FOUND`      | 404                  | 없거나 지워진 초대장 링크                                                                              | 「존재하지 않는 초대장입니다」 안내 화면                                     |
+| `EVENT_NOT_FOUND`           | 404                  | 없는 이벤트, 또는 행사 시작 +1년이 지난 이벤트                                                         | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `CHECKLIST_ITEM_NOT_FOUND`  | 404                  | 없거나 그 이벤트의 것이 아닌 체크리스트 항목. 이미 지운 항목 포함                                      | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `RSVP_CLOSED`               | 409                  | 응답 기한이 지난 뒤의 응답. 보통은 `rsvpOpen`으로 화면이 먼저 막음                                     | 입력칸을 숨기고 [응답 마감]                                                  |
+| `EVENT_ENDED`               | 409                  | 행사일이 지난 이벤트를 수정, 또는 행사 다음 날 00:00(KST)부터 체크리스트 항목 추가·수정·완료 체크·삭제 | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `REMINDER_CLOSED`           | 409                  | 행사 시작 시각부터 리마인드 조회·저장, 행사 시작 +48시간부터 정산 리마인드 조회·저장                   | 게스트: 행사 시작 안내 후 참석현황으로. 정산: 설정 가능 시간 안내 후 1-3으로 |
+| `REMINDER_ALREADY_SENT`     | 409                  | 발송 처리가 끝난(`SENT`) 리마인드를 수정                                                               | 발송 완료 안내 후 참석현황 새로 조회                                         |
+| `REMINDER_DISPATCH_STARTED` | 409                  | 보내는 중인 리마인드를 수정                                                                            | 수정을 멈추고 참석현황 새로 조회                                             |
+| `EVENT_EXPIRED`             | 410                  | 행사 시작 +48시간부터 초대장 조회(API-06)나 참석현황(API-08·10)에 접근                                 | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `FILE_TOO_LARGE`            | 413                  | 5MB를 넘는 사진                                                                                        | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `UNSUPPORTED_FILE_TYPE`     | 415                  | jpg·png·webp가 아닌 파일                                                                               | [연동 가이드](./server-integration.md#에러-코드별-화면-처리) 문구 (PM 확정)  |
+| `TOO_MANY_ATTEMPTS`         | 429                  | 관리 코드를 여러 번 틀림, 사진을 너무 많이 올림, API-02·22 실제 AI 호출 합계가 회원당 10분 10회를 넘음 | 잠시 뒤 다시 시도 안내                                                       |
+| `AI_GENERATION_FAILED`      | 502                  | AI 체크리스트 생성 실패. 10초 초과, 8개를 채우지 못함, OpenAI 오류·외부 한도 소진(429) 모두 포함       | 오류 안내와 재시도 버튼                                                      |
+| `WITHDRAWAL_FAILED`         | 502                  | 회원 탈퇴를 끝내지 못함 (구현 전)                                                                      | 잠시 뒤 다시 시도 안내                                                       |
 
 ## 로그인·회원
 
@@ -400,26 +401,27 @@
 
 **요청**
 
-| 필드                           | 타입     | 필수     | 설명                                                                             |
-| ------------------------------ | -------- | -------- | -------------------------------------------------------------------------------- |
-| `eventType`                    | string   | **필수** | 모임 유형                                                                        |
-| `customEventType`              | string   | 조건부   | 유형이 `CUSTOM`일 때 사용자가 쓴 글자                                            |
-| `title`                        | string   | **필수** | 제목                                                                             |
-| `eventAt`                      | datetime | **필수** | 날짜와 시작 시각                                                                 |
-| `place`                        | string   | **필수** | 장소                                                                             |
-| `rsvpDeadline`                 | date     | 선택     | 응답 마감일. 오늘부터 고를 수 있음. 없으면 행사 당일까지 응답                    |
-| `settlementInfo`               | string   | 선택     | 정산 정보                                                                        |
-| `fee`                          | number   | 선택     | 참가비(원). 1~9,999,999의 정수                                                   |
-| `photoKey`                     | string   | 선택     | S3 업로드를 완료한 API-19의 사진 키                                              |
-| `checklistItems`               | array    | 선택     | 체크리스트. 회원만. 50개까지                                                     |
-| `checklistItems[].content`     | string   | **필수** | 항목명                                                                           |
-| `checklistItems[].memo`        | string   | 선택     | 메모                                                                             |
-| `checklistItems[].purchaseUrl` | string   | 선택     | 구매링크. `http://` 또는 `https://`로 시작, 2,000자 이하                         |
-| `checklistItems[].isDone`      | boolean  | 선택     | 완료 여부. 없으면 false                                                          |
-| `reminder`                     | object   | 선택     | 리마인드. 라이트 호스트도 보냄. 없으면 리마인드를 만들지 않음                    |
-| `reminder.reminderAt`          | datetime | **필수** | 보낼 시각. 화면이 「언제」 칩과 시·분으로 계산. 지금보다 뒤이고 행사 시작보다 앞 |
-| `reminder.title`               | string   | **필수** | 메일 제목                                                                        |
-| `reminder.message`             | string   | **필수** | 메일 본문                                                                        |
+| 필드                           | 타입     | 필수     | 설명                                                                                                           |
+| ------------------------------ | -------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `eventType`                    | string   | **필수** | 모임 유형                                                                                                      |
+| `customEventType`              | string   | 조건부   | 유형이 `CUSTOM`일 때 사용자가 쓴 글자                                                                          |
+| `title`                        | string   | **필수** | 제목                                                                                                           |
+| `eventAt`                      | datetime | **필수** | 날짜와 시작 시각                                                                                               |
+| `place`                        | string   | **필수** | 장소                                                                                                           |
+| `rsvpDeadline`                 | date     | 선택     | 응답 마감일. 오늘부터 고를 수 있음. 없으면 행사 당일까지 응답                                                  |
+| `settlementInfo`               | string   | 선택     | 정산 정보                                                                                                      |
+| `fee`                          | number   | 선택     | 참가비(원). 1~9,999,999의 정수                                                                                 |
+| `photoKey`                     | string   | 선택     | S3 업로드를 완료한 API-19의 사진 키                                                                            |
+| `checklistItems`               | array    | 선택     | 체크리스트. 회원만. 50개까지                                                                                   |
+| `checklistItems[].content`     | string   | **필수** | 항목명                                                                                                         |
+| `checklistItems[].memo`        | string   | 선택     | 메모                                                                                                           |
+| `checklistItems[].purchaseUrl` | string   | 선택     | 구매링크. `http://` 또는 `https://`로 시작, 2,000자 이하                                                       |
+| `checklistItems[].isDone`      | boolean  | 선택     | 완료 여부. 없으면 false                                                                                        |
+| `reminder`                     | object   | 선택     | 리마인드. 라이트 호스트도 보냄. 없으면 리마인드를 만들지 않음                                                  |
+| `reminder.reminderAt`          | datetime | **필수** | 보낼 시각. 화면이 「언제」 칩과 시·분으로 계산. 지금보다 뒤이고 행사 시작보다 앞                               |
+| `reminder.title`               | string   | **필수** | 메일 제목                                                                                                      |
+| `reminder.message`             | string   | **필수** | 메일 본문                                                                                                      |
+| `settlementReminder`           | object   | 선택     | 정산 리마인드. `reminder`와 같은 `reminderAt`·`title`·`message`. 참가비나 정산 정보가 있어야 함. 비회원도 가능 |
 
 ```json
 {
@@ -466,7 +468,7 @@
 
 - 로그인한 요청이면 회원 호스트의 이벤트, 로그인하지 않은 요청이면 라이트 호스트의 이벤트가 됨
 - `hostCode`는 라이트 호스트일 때만, 이 응답에서 한 번만 줌. 다시 받을 수 없으므로 화면이 이때 보여 줘야 함
-- 이벤트, 체크리스트, 리마인드를 한 번에 저장함. `reminder` 값이 잘못되면 이벤트도 만들어지지 않고 `VALIDATION_FAILED`
+- 이벤트, 체크리스트, 리마인드를 한 번에 저장함. `reminder`·`settlementReminder` 값이 잘못되면 이벤트도 만들어지지 않고 `VALIDATION_FAILED`
 - S3 업로드 완료 후 API-19의 `photoKey`를 보냅니다. 없거나 잘못됐거나 재사용한 키는 `VALIDATION_FAILED`(`errors[].field`: `photoKey`)입니다.
 - `eventType` 값: `BIRTHDAY` 생일, `HOUSE_PARTY` 홈파티·집들이, `GRADUATION` 졸업전시회·졸업식, `BRIDAL_SHOWER` 브라이덜 샤워, `CLUB` 동호회, `FAREWELL_WELCOME` 송별회·환영회, `FIRST_BIRTHDAY` 돌잔치, `STUDY_SEMINAR` 스터디·세미나, `RECITAL` 발표회, `YEAR_END_PARTY` 연말파티, `CHRISTMAS_PARTY` 크리스마스 파티, `CUSTOM` 직접 입력
 - `eventAt`은 지금보다 뒤여야 함. 화면이 시작 시간을 `HH:mm` 또는 시간 선택기로 검증한 뒤 날짜와 합쳐 `+09:00`을 포함한 ISO-8601로 바꿔 보냄 (2026-12-08 확정)
@@ -555,6 +557,26 @@
 **응답 204** 설정한 적이 없을 때. 본문 없음. 행사 시작 뒤에는 409 `REMINDER_CLOSED`
 
 - 회원 경로는 세션 인증, 라이트 경로는 관리 코드 헤더 인증. GET은 모두 CSRF 불필요, PUT은 회원만 필요
+
+### 정산 리마인드 설정·조회 (PUT, GET)
+
+- `PUT /api/v1/events/{eventId}/settlement-reminder`
+- `GET /api/v1/events/{eventId}/settlement-reminder`
+- 화면: 피그마 2-3(정산). 1-3에서 들어올 때
+- 권한: **회원 + 본인 이벤트** / PUT은 CSRF 토큰 필요. 라이트 호스트 경로는 없음
+- 문서 상태: 2026-12-28 서버 Swagger 기준. API 번호는 아직 없음
+- PUT 에러: `VALIDATION_FAILED`, `EVENT_NOT_FOUND`, `FORBIDDEN`, `REMINDER_CLOSED`, `REMINDER_ALREADY_SENT`, `REMINDER_DISPATCH_STARTED`, `UNAUTHENTICATED`, `CSRF_TOKEN_INVALID`
+- GET 에러: `EVENT_NOT_FOUND`, `FORBIDDEN`, `REMINDER_CLOSED`, `UNAUTHENTICATED`
+
+**요청·응답 200** API-14와 같은 `reminderAt`·`title`(28자)·`message`(81자)
+
+**응답 204** 조회에서 설정한 적이 없을 때. 본문 없음
+
+- 새로 예약하려면 참가비나 정산 정보가 하나 이상 있어야 함. 아직 보내지 않은 기존 예약은 둘 다 지운 상태에서도 수정할 수 있음 (서버 Swagger 기준)
+- `reminderAt`은 행사 시작 후 당일 또는 다음 날이고, 지금보다 뒤이며 행사 시작 +48시간보다 앞. 아니면 `VALIDATION_FAILED`
+- 행사 시작 +48시간부터 409 `REMINDER_CLOSED`
+- 이벤트를 만들 때 정한 값은 API-01의 `settlementReminder`로 보냄
+- 이 조회·설정 API는 회원 전용. 생성 중(API-01 `settlementReminder`)에는 비회원도 설정할 수 있음 (2026-12-29 BE 확인)
 
 ## 게스트
 
@@ -654,16 +676,17 @@
 
 **응답 200**
 
-| 필드                      | 타입     | 설명                                            |
-| ------------------------- | -------- | ----------------------------------------------- |
-| `items`                   | array    | 카드 목록                                       |
-| `items[].eventId`         | number   | 이벤트 id                                       |
-| `items[].eventType`       | string   | 모임 유형                                       |
-| `items[].customEventType` | string   | 직접 입력한 유형. 유형이 `CUSTOM`이 아니면 null |
-| `items[].title`           | string   | 제목                                            |
-| `items[].eventAt`         | datetime | 날짜와 시작 시각                                |
-| `items[].status`          | string   | `IN_PROGRESS` 또는 `DONE`                       |
-| `hasNext`                 | boolean  | 다음 페이지가 있는지                            |
+| 필드                               | 타입     | 설명                                                                         |
+| ---------------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `items`                            | array    | 카드 목록                                                                    |
+| `items[].eventId`                  | number   | 이벤트 id                                                                    |
+| `items[].eventType`                | string   | 모임 유형                                                                    |
+| `items[].customEventType`          | string   | 직접 입력한 유형. 유형이 `CUSTOM`이 아니면 null                              |
+| `items[].title`                    | string   | 제목                                                                         |
+| `items[].eventAt`                  | datetime | 날짜와 시작 시각                                                             |
+| `items[].status`                   | string   | `IN_PROGRESS` 또는 `DONE`                                                    |
+| `items[].settlementReminderStatus` | string   | 정산 리마인드. `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남 |
+| `hasNext`                          | boolean  | 다음 페이지가 있는지                                                         |
 
 ```json
 {
@@ -674,7 +697,8 @@
       "customEventType": null,
       "title": "지우 생일 파티",
       "eventAt": "2027-01-16T18:30:00+09:00",
-      "status": "IN_PROGRESS"
+      "status": "IN_PROGRESS",
+      "settlementReminderStatus": "NONE"
     }
   ],
   "hasNext": false
@@ -703,23 +727,24 @@
 
 **응답 200**
 
-| 필드              | 타입     | 설명                                                                         |
-| ----------------- | -------- | ---------------------------------------------------------------------------- |
-| `eventId`         | number   | 이벤트 id                                                                    |
-| `shareCode`       | string   | 초대장 링크에 쓰는 값                                                        |
-| `eventType`       | string   | 모임 유형                                                                    |
-| `customEventType` | string   | 직접 입력한 유형. 유형이 `CUSTOM`이 아니면 null                              |
-| `title`           | string   | 제목                                                                         |
-| `eventAt`         | datetime | 날짜와 시작 시각                                                             |
-| `place`           | string   | 장소                                                                         |
-| `rsvpDeadline`    | date     | 응답 마감일. 없으면 null                                                     |
-| `photoUrl`        | string   | 사진 주소. 없으면 null                                                       |
-| `photoKey`        | string   | 사진의 키. 초대장 수정(API-05)에서 사진을 그대로 둘 때 돌려보냄. 없으면 null |
-| `fee`             | number   | 참가비(원). 없으면 null. 행사 시작 +48시간부터 null                          |
-| `settlementInfo`  | string   | 정산 정보. 없으면 null. 행사 시작 +48시간부터 null                           |
-| `status`          | string   | `IN_PROGRESS` 또는 `DONE`                                                    |
-| `edited`          | boolean  | 호스트가 수정한 적이 있는지                                                  |
-| `attendingCount`  | number   | 참석 인원 수. 진행 중이면 null, 완료면 참석 응답 수                          |
+| 필드                       | 타입     | 설명                                                                         |
+| -------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `eventId`                  | number   | 이벤트 id                                                                    |
+| `shareCode`                | string   | 초대장 링크에 쓰는 값                                                        |
+| `eventType`                | string   | 모임 유형                                                                    |
+| `customEventType`          | string   | 직접 입력한 유형. 유형이 `CUSTOM`이 아니면 null                              |
+| `title`                    | string   | 제목                                                                         |
+| `eventAt`                  | datetime | 날짜와 시작 시각                                                             |
+| `place`                    | string   | 장소                                                                         |
+| `rsvpDeadline`             | date     | 응답 마감일. 없으면 null                                                     |
+| `photoUrl`                 | string   | 사진 주소. 없으면 null                                                       |
+| `photoKey`                 | string   | 사진의 키. 초대장 수정(API-05)에서 사진을 그대로 둘 때 돌려보냄. 없으면 null |
+| `fee`                      | number   | 참가비(원). 없으면 null. 행사 시작 +48시간부터 null                          |
+| `settlementInfo`           | string   | 정산 정보. 없으면 null. 행사 시작 +48시간부터 null                           |
+| `status`                   | string   | `IN_PROGRESS` 또는 `DONE`                                                    |
+| `edited`                   | boolean  | 호스트가 수정한 적이 있는지                                                  |
+| `attendingCount`           | number   | 참석 인원 수. 진행 중이면 null, 완료면 참석 응답 수                          |
+| `settlementReminderStatus` | string   | 정산 리마인드. `NONE` 설정 안 함, `PENDING` 보내기 전, `SENT` 발송 처리 끝남 |
 
 ```json
 {
@@ -737,14 +762,15 @@
   "settlementInfo": "회비는 당일 현금으로",
   "status": "DONE",
   "edited": false,
-  "attendingCount": 8
+  "attendingCount": 8,
+  "settlementReminderStatus": "NONE"
 }
 ```
 
 - 행사 시작 +1년부터 404 `EVENT_NOT_FOUND`
 - `attendingCount`는 완료된 이벤트의 「총 N명이 함께했어요」에 씀
 - 행사 시작 +48시간 뒤에도 200으로 조회됨. 참가비와 정산 정보만 null
-- 행사 다음 날 00:00 ~ +48시간에는 완료(`DONE`) 이벤트여도 `fee`·`settlementInfo`가 아직 내려옴. 1-3 완료된 이벤트 화면은 이 두 값을 그리지 않음
+- 행사 다음 날 00:00 ~ +48시간에는 완료(`DONE`) 이벤트여도 `fee`·`settlementInfo`가 아직 내려옴. 1-3 완료된 이벤트 화면은 이 두 값을 그리지 않고, 정산 리마인드 버튼을 보여 줄지 판단할 때만 씀
 
 ### API-05 초대장 수정
 
@@ -824,7 +850,8 @@
 - 선택 값(응답 마감일, 정산 정보, 참가비, 사진)은 보내지 않으면 지워짐. 사진을 그대로 두려면 상세 조회(API-09)가 준 `photoKey`를 그대로 보냄
 - `photoKey`를 바꾸면 API-01처럼 서버가 S3의 파일을 확인하고 같은 에러로 답함. 저장된 것과 같은 값이면 확인하지 않음
 - 유형은 수정할 수 없음. 체크리스트도 여기서 바꾸지 않음 (받는 값의 목록은 AI 초안)
-- `eventAt`을 바꾸면 아직 보내지 않은 리마인드가 취소됨. 다시 보내려면 API-14로 새로 설정. 이미 보낸 리마인드는 그대로
+- `eventAt`을 바꾸면 발송 시작 전인 게스트 리마인드와 정산 리마인드가 모두 취소됨. 다시 보내려면 각각 새로 설정. 발송이 시작됐거나 끝난 리마인드는 그대로 (정산 리마인드는 2026-12-28 BE 확인)
+- 참가비와 정산 정보를 모두 지워도 정산 리마인드 예약은 유지되고, 발송 조건이 되면 메일이 발송됨 (2026-12-28 BE 확인)
 - `eventAt`을 바꿨을 때 응답 마감일이 새 행사일보다 늦으면 마감일이 지워짐
 - 위 두 가지가 일어났는지는 응답에 따로 표시하지 않음
 - 구현 전

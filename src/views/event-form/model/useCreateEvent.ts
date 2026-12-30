@@ -3,8 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
+import { hasSettlementDetail } from '@/entities/event';
 import { useAuth } from '@/entities/user';
-import { clearCreateEventLoginEntry, useCreateEventDraft } from '@/features/create-event';
+import {
+  clearCreateEventLoginEntry,
+  markSettlementReminderEntry,
+  useCreateEventDraft,
+} from '@/features/create-event';
 import { ROUTES } from '@/shared/config/routes';
 import { useToast } from '@/shared/ui';
 
@@ -83,6 +88,11 @@ export const useCreateEvent = () => {
     router.push(draft.eventType ? ROUTES.createOption : ROUTES.createType);
   };
 
+  const handleSettlementReminder = () => {
+    markSettlementReminderEntry();
+    router.push(ROUTES.createSettlementReminder);
+  };
+
   return {
     step,
     values,
@@ -91,6 +101,8 @@ export const useCreateEvent = () => {
     storageAvailable,
     canSubmit: isRestored && !photo.isUploading,
     photo,
+    canSetSettlementReminder: isRestored && !photo.isUploading && hasSettlementDetail(draft),
+    handleSettlementReminder,
     handleChange,
     handleBack,
     handleSubmit,

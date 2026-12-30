@@ -16,7 +16,6 @@ import {
   IconButton,
   LineInput,
   PageTitle,
-  TextButton,
 } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 
@@ -48,6 +47,8 @@ interface EventFormProps {
   // 서버가 거부한 입력칸(수정 API-05의 VALIDATION_FAILED). 화면 검사 결과와 함께 표시합니다.
   invalidFields?: (keyof EventFormValues)[];
   photoAction: ReactNode;
+  // 정산정보 아래에 놓는 정산 리마인드 버튼입니다. 생성 모드에서만 넘깁니다.
+  settlementReminderAction?: ReactNode;
   onChange: (patch: Partial<EventFormValues>) => void;
   onSubmit: () => void;
   onBack: () => void;
@@ -63,6 +64,7 @@ export const EventForm = ({
   canSubmit,
   invalidFields = [],
   photoAction,
+  settlementReminderAction,
   onChange,
   onSubmit,
   onBack,
@@ -299,14 +301,7 @@ export const EventForm = ({
                       onChange={(event) => onChange({ settlementInfo: event.target.value })}
                     />
                   </EventFormField>
-                  {/* 정산정보 리마인드 화면(#212)이 만들어지기 전이라 모양만 보여 주고, 누를 수 없음을 스크린리더에 알립니다. */}
-                  <TextButton
-                    variant='lime'
-                    aria-disabled='true'
-                    className='mt-[2.5rem] cursor-default self-center'
-                  >
-                    정산정보 리마인드 알림 설정하기
-                  </TextButton>
+                  {settlementReminderAction}
                 </>
               )}
             </form>
