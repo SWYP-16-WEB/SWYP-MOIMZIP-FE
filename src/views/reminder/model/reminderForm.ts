@@ -1,22 +1,17 @@
 import type { EventReminder } from '@/entities/event';
+import type { GaEventParams } from '@/shared/analytics';
 import { isApiError } from '@/shared/api/apiError';
+import { getTimePickerValue, getTimeString, type TimePickerValue } from '@/shared/ui';
+import { DAY, getKstDayStart, KST_OFFSET } from '@/shared/utils/kstDate';
+
+import { hasSendableTime, REMINDER_KIND_META, type ReminderKind } from './reminderKind';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const KST_OFFSET = 9 * HOUR;
-export const REMINDER_DAYS = [7, 3, 1, 0] as const;
 
-export const REMINDER_HOURS = Array.from({ length: 12 }, (_, index) => ({
-  value: String(index + 1),
-  label: `${index + 1}시`,
-}));
 export const REMINDER_LIMITS = { title: 28, message: 81 } as const;
 
-export const REMINDER_MESSAGES = {
-  required: '발송 일시와 보낼 문구를 모두 입력해 주세요.',
-  time: '현재 시각 이후, 행사 시작 전으로만 설정할 수 있어요.',
-} as const;
+export const REMINDER_REQUIRED_MESSAGE = '발송 일시와 보낼 문구를 모두 입력해 주세요.';
 
 export type ReminderField = keyof EventReminder;
 const REMINDER_FIELDS: readonly ReminderField[] = ['reminderAt', 'title', 'message'];
@@ -27,66 +22,66 @@ export const getInvalidReminderFields = (error: unknown): ReminderField[] =>
     ? REMINDER_FIELDS.filter((field) => error.errors.some((item) => item.field === field))
     : [];
 
-export interface ReminderFormValues {
-  days: number | null;
-  meridiem: 'AM' | 'PM' | null;
-  hour: string | null;
-  minute: string;
+export interface ReminderFormValues extends TimePickerValue {
+  // 행사일과의 날짜 차이(reminderKind의 offset). 고르기 전에는 null입니다.
+  dayOffset: number | null;
   title: string;
   message: string;
 }
 
-const getDayStart = (time: number) => Math.floor((time + KST_OFFSET) / DAY) * DAY - KST_OFFSET;
-const getReminderDay = (eventAt: string, days: number) =>
-  getDayStart(Date.parse(eventAt)) - days * DAY;
-export const hasReminderDay = (eventAt: string, days: number, now: number) =>
-  getReminderDay(eventAt, days) >= getDayStart(now);
+const getReminderDay = (eventAt: string, dayOffset: number) =>
+  getKstDayStart(Date.parse(eventAt)) + dayOffset * DAY;
+export const hasReminderDay = (eventAt: string, dayOffset: number, now: number) =>
+  getReminderDay(eventAt, dayOffset) >= getKstDayStart(now);
 
 export const createReminderForm = (
+  kind: ReminderKind,
   eventAt: string,
   reminder: EventReminder | null,
 ): ReminderFormValues => {
   const timestamp = reminder ? Date.parse(reminder.reminderAt) : NaN;
   if (!Number.isFinite(timestamp))
-    return { days: null, meridiem: null, hour: null, minute: '00', title: '', message: '' };
-  const date = new Date(timestamp + KST_OFFSET);
-  const hour = date.getUTCHours();
-  const days = (getDayStart(Date.parse(eventAt)) - getDayStart(timestamp)) / DAY;
+    return { dayOffset: null, ...getTimePickerValue(null), title: '', message: '' };
+  const time = new Date(timestamp + KST_OFFSET).toISOString().slice(11, 16);
+  const dayOffset = (getKstDayStart(timestamp) - getKstDayStart(Date.parse(eventAt))) / DAY;
   return {
-    days: REMINDER_DAYS.find((option) => option === days) ?? null,
-    meridiem: hour >= 12 ? 'PM' : 'AM',
-    hour: String(hour % 12 || 12),
-    minute: String(date.getUTCMinutes()).padStart(2, '0'),
+    dayOffset:
+      REMINDER_KIND_META[kind].dayOptions.find(({ offset }) => offset === dayOffset)?.offset ??
+      null,
+    ...getTimePickerValue(time),
     title: reminder?.title ?? '',
     message: reminder?.message ?? '',
   };
 };
 
 export const getReminderSubmission = (
+  kind: ReminderKind,
   values: ReminderFormValues,
   eventAt: string,
   now: number,
 ):
-  | { reminder: EventReminder; daysBefore: (typeof REMINDER_DAYS)[number]; error?: never }
-  | { reminder?: never; error: keyof typeof REMINDER_MESSAGES } => {
-  const { days, meridiem, hour, minute, title, message } = values;
-  const daysBefore = REMINDER_DAYS.find((day) => day === days);
-  if (daysBefore === undefined) return { error: 'required' };
-  const hasDateTime =
-    (meridiem === 'AM' || meridiem === 'PM') &&
-    hour !== null &&
-    REMINDER_HOURS.some((option) => option.value === hour) &&
-    /^[0-5]0$/.test(minute);
+  | {
+      reminder: EventReminder;
+      gaDays: GaEventParams['save_reminder']['days_before'];
+      error?: never;
+    }
+  | { reminder?: never; error: 'required' | 'time' } => {
+  const { dayOffset, title, message } = values;
+  const dayOption = REMINDER_KIND_META[kind].dayOptions.find(({ offset }) => offset === dayOffset);
+  if (!dayOption) return { error: 'required' };
+  const time = getTimeString(values);
   const hasMessage =
     Boolean(title.trim()) &&
     Boolean(message.trim()) &&
     title.length <= REMINDER_LIMITS.title &&
     message.length <= REMINDER_LIMITS.message;
-  if (!hasDateTime || !hasMessage) return { error: 'required' };
-  const hours = (Number(hour) % 12) + (meridiem === 'PM' ? 12 : 0);
-  const timestamp = getReminderDay(eventAt, daysBefore) + hours * HOUR + Number(minute) * MINUTE;
-  if (!Number.isFinite(timestamp) || timestamp <= now || timestamp >= Date.parse(eventAt))
-    return { error: 'time' };
+  if (!time || !hasMessage) return { error: 'required' };
+  const [hours, minutes] = time.split(':').map(Number);
+  const timestamp = getReminderDay(eventAt, dayOption.offset) + hours * HOUR + minutes * MINUTE;
+  if (!hasSendableTime(kind, timestamp, eventAt, now)) return { error: 'time' };
   const date = new Date(timestamp + KST_OFFSET).toISOString().slice(0, 19);
-  return { reminder: { reminderAt: `${date}+09:00`, title, message }, daysBefore };
+  return {
+    reminder: { reminderAt: `${date}+09:00`, title, message },
+    gaDays: dayOption.gaDays,
+  };
 };

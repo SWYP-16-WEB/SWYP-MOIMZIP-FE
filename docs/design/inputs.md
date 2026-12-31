@@ -9,6 +9,7 @@
 | `InfoField`      | `InfoField`        | `label`, `value`                   | 라벨과 값을 보여주는 읽기 전용 정보 칸                          |
 | `InfoFieldInput` | `InfoField_Button` | `label`, `onClear`                 | 라벨이 붙은 수정용 정보 칸 (지우기 버튼)                        |
 | `LineInput`      | `Input_Line`       | `action`                           | 흰 배경(초대장 카드) 위의 테두리 입력칸                         |
+| `SearchInput`    | `Input_Search`     | `value`, `onClear`                 | 돋보기와 지우기 버튼이 붙은 검색 입력칸                         |
 
 ## 공통 규칙
 
@@ -94,7 +95,7 @@ export const ProfileNameField = () => {
 
 ## LineInput
 
-초대장 카드처럼 밝은 배경 위에서 쓰는 테두리 입력칸입니다. 오른쪽 버튼은 `action`으로 받으며, 캘린더·카메라처럼 시안의 파란 원형 버튼은 `IconButton`의 선택 상태로 표현합니다.
+초대장 카드처럼 밝은 배경 위에서 쓰는 테두리 입력칸입니다. 오른쪽 버튼은 `action`으로 받으며, 캘린더·카메라처럼 시안의 파란 원형 버튼은 `IconButton`의 선택 상태로 표현합니다. 3-2의 카메라·캘린더·돋보기는 값이 없으면 파란색(`bg-brand-secondary`), 있으면 회색(`bg-bg-primary/60`)입니다.
 
 ```tsx
 import { CalendarIcon, CameraIcon } from '@/shared/assets';

@@ -19,7 +19,7 @@ interface HostCodeNoticeProps {
 }
 
 export const HostCodeNotice = ({ hostCode, disabled, onCopy }: HostCodeNoticeProps) => (
-  <section aria-label='초대장 관리 코드' className='flex flex-col gap-[1.5rem]'>
+  <section aria-label='초대장 관리 코드' className='flex flex-col justify-center gap-[1.5rem]'>
     <div className='flex items-center gap-[1.5rem]'>
       <FilledInput
         value={hostCode}
@@ -29,13 +29,7 @@ export const HostCodeNotice = ({ hostCode, disabled, onCopy }: HostCodeNoticePro
         fieldClassName='min-w-0 flex-1'
         className='rounded-[1.5rem] border-[0.05rem] border-brand-primary bg-bg-primary px-[1.2rem] py-[0.9rem] caption-rg-12'
       />
-      <TextButton
-        type='button'
-        aria-label='관리 코드 복사'
-        disabled={disabled}
-        onClick={onCopy}
-        className='mr-[1.9rem]'
-      >
+      <TextButton type='button' aria-label='관리 코드 복사' disabled={disabled} onClick={onCopy}>
         복사
       </TextButton>
     </div>

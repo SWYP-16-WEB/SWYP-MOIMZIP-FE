@@ -38,7 +38,7 @@ export const MyPageView = () => {
   if (!user) return null;
 
   return (
-    <>
+    <div className='screen-bg-plain flex flex-1 flex-col'>
       <Header left={<HeaderBackButton onClick={() => router.back()} />} center={<HomeLogo />} />
       <main className='flex flex-1 flex-col gap-[2.5rem]'>
         <PageTitle>{`${user.nickname}님의 프로필`}</PageTitle>
@@ -91,6 +91,6 @@ export const MyPageView = () => {
           </>
         }
       />
-    </>
+    </div>
   );
 };

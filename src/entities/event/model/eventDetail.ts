@@ -13,6 +13,8 @@ export type EventDetail = Invitation & {
   status: EventStatus;
   // 참석 인원 수. 진행 중이면 null, 완료면 참석 응답 수입니다.
   attendingCount: number | null;
+  // 정산 리마인드. NONE 설정 안 함 / PENDING 보내기 전 / SENT 발송 처리 끝남
+  settlementReminderStatus: 'NONE' | 'PENDING' | 'SENT';
 };
 
 // API-05는 선택값도 포함해 덮어씁니다. 유형·체크리스트·리마인드는 수정하지 않습니다.

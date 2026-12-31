@@ -12,10 +12,12 @@ export const ROUTES = {
   // 생성 플로우 (회원·비회원 공통)
   createType: '/create/type',
   createInfo: '/create/info',
+  createInfoOptional: '/create/fee',
   createOption: '/create/option',
   createChecklist: '/create/checklist',
   createPreview: '/create/preview',
   createReminder: '/create/reminder',
+  createSettlementReminder: '/create/settlement-reminder',
   createShare: '/create/share',
 
   // 라이트 호스트
@@ -29,7 +31,9 @@ export const ROUTES = {
   myPageEdit: '/mypage/edit',
   event: (eventId: string) => `/events/${eventId}`,
   eventEdit: (eventId: string) => `/events/${eventId}/edit`,
+  eventEditOptional: (eventId: string) => `/events/${eventId}/edit?step=2`,
   eventRsvps: (eventId: string) => `/events/${eventId}/rsvps`,
   eventReminder: (eventId: string) => `/events/${eventId}/reminder`,
+  eventSettlementReminder: (eventId: string) => `/events/${eventId}/settlement-reminder`,
   eventChecklist: (eventId: string) => `/events/${eventId}/checklist`,
 } as const;

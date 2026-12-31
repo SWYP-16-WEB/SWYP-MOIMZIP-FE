@@ -1,6 +1,8 @@
-import { getEventAt, hasEventDate, hasTime } from '@/entities/event';
+import { getEventAt, getNormalizedTime, hasEventDate, hasTime } from '@/entities/event';
 
-export { getEventAt } from '@/entities/event';
+export { getEventAt, getNormalizedTime as getTimeValue } from '@/entities/event';
+
+export const PLACE_MAX_LENGTH = 30;
 
 export interface EventFormValues {
   title: string;
@@ -19,6 +21,11 @@ export const getDateLabel = (date: string | null) => {
   if (!hasEventDate(date)) return '';
   const [year, month, day] = date.split('-').map(Number);
   return `${year}년 ${month}월 ${day}일`;
+};
+
+export const getTimeLabel = (time: string) => {
+  const [hour, minute] = getNormalizedTime(time)?.split(':') ?? [];
+  return hour ? `${Number(hour)}시 ${minute}분` : '';
 };
 
 export const getEventFormErrors = (
@@ -45,7 +52,10 @@ export const getEventFormErrors = (
       : !unchangedEventAt && eventAt && new Date(eventAt).getTime() <= now.getTime()
         ? '현재 시각 이후의 시간을 입력해주세요.'
         : '',
-    place: !values.place.trim() || values.place.length > 30 ? '장소를 1~30자로 입력해주세요.' : '',
+    place:
+      !values.place.trim() || values.place.length > PLACE_MAX_LENGTH
+        ? '장소를 1~30자로 입력해주세요.'
+        : '',
     fee:
       values.fee &&
       (!/^\d+$/.test(values.fee) || Number(values.fee) < 1 || Number(values.fee) > 9999999)

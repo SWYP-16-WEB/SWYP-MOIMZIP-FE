@@ -21,14 +21,12 @@ export const useInProgressEvent = (event: EventDetail) => {
   const shareUrl = origin
     ? new URL(ROUTES.invitation(encodeURIComponent(event.shareCode)), origin).href
     : '';
-  const {
-    isPending: isSharePending,
-    handleCopyLink,
-    handleShare,
-  } = useShareInvitation({
+  const { isPending: isSharePending, handleShare } = useShareInvitation({
     url: shareUrl,
     title: event.title,
     photoUrl: event.photoUrl,
+    // 4-1과 같이 OS 기본 공유 화면을 열고, 지원하지 않으면 링크를 복사합니다. (BUG-027)
+    shareTarget: 'native',
     screenName: '6-1',
     userType: 'member',
   });
@@ -40,10 +38,8 @@ export const useInProgressEvent = (event: EventDetail) => {
   const handleComplete = () => router.push(ROUTES.myEvents);
 
   return {
-    shareUrl,
     // 링크를 만들기 전(서버 렌더링)이나 복사·공유가 진행 중일 때는 두 버튼을 막습니다.
     shareDisabled: !shareUrl || isSharePending,
-    handleCopyLink,
     handleShare,
     handleBack,
     handleEdit,

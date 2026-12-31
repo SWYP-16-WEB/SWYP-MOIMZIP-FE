@@ -12,7 +12,7 @@ export const EventFormField = ({ id, label, required, error, children }: EventFo
   <div className='min-w-0'>
     <label
       htmlFor={id}
-      className='flex items-center gap-[0.3rem] px-[0.5rem] py-[0.25rem] caption-rg-10'
+      className='mb-[0.5rem] flex h-[2rem] items-center gap-[0.3rem] px-[0.5rem] caption-rg-12'
     >
       {label}
       {required ? (

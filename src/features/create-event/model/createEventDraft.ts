@@ -1,4 +1,4 @@
-import type { EventType } from '@/entities/event';
+import type { EventReminder, EventType } from '@/entities/event';
 
 export interface CreateEventChecklistItem {
   // API 전송용 ID가 아니라 작성 중 항목을 구분하는 키입니다.
@@ -38,6 +38,8 @@ export interface CreateEventDraft {
   // 추천 사용 이력은 GA4에만 사용하며 생성 API에는 보내지 않습니다.
   usedAi?: boolean;
   reminder: CreateEventReminder | null;
+  // 정산 리마인드(3-2B 진입). 이 값이 생기기 전에 저장한 초안에는 없을 수 있습니다.
+  settlementReminder?: EventReminder | null;
 }
 
 export type CreateEventDraftUpdate =
@@ -58,4 +60,5 @@ export const createInitialDraft = (): CreateEventDraft => ({
   checklistInitialized: false,
   usedAi: false,
   reminder: null,
+  settlementReminder: null,
 });

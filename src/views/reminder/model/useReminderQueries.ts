@@ -13,10 +13,10 @@ const HOST_QUERY_OPTIONS = {
   refetchOnReconnect: false,
 } as const;
 
-// API-14에 행사 시각이 없어 참석현황(API-08·10)을 함께 조회해 예약 가능 기간을 확인합니다.
+// 리마인드 응답에 행사 시각이 없어 참석현황(API-08·10)이나 상세(API-09)를 함께 조회해 예약 가능 기간을 확인합니다.
 export const useReminderQueries = (api: ReminderTargetApi) => {
   const options = api.viewer === 'host' ? HOST_QUERY_OPTIONS : {};
   const reminderQuery = useQuery({ ...api.reminderQuery, ...options });
-  const rsvpsQuery = useQuery({ ...api.rsvpsQuery, ...options });
-  return { reminderQuery, rsvpsQuery };
+  const eventQuery = useQuery({ ...api.eventQuery, ...options });
+  return { reminderQuery, eventQuery };
 };

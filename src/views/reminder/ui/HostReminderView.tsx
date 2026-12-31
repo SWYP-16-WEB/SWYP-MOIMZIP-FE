@@ -17,6 +17,7 @@ export const HostReminderView = () => {
   useEffect(() => {
     if (hostCode !== undefined && !hostCode) router.replace(ROUTES.landing);
   }, [hostCode, router]);
-  if (!hostCode) return <ReminderLayout onBack={() => router.replace(ROUTES.hostRsvps)} busy />;
+  if (!hostCode)
+    return <ReminderLayout kind='guest' onBack={() => router.replace(ROUTES.hostRsvps)} busy />;
   return <ExistingReminderView key={hostCode} target={{ kind: 'host', hostCode }} />;
 };

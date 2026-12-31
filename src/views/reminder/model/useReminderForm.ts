@@ -12,11 +12,11 @@ import {
   getInvalidReminderFields,
   getReminderSubmission,
   hasReminderDay,
-  REMINDER_DAYS,
-  REMINDER_MESSAGES,
+  REMINDER_REQUIRED_MESSAGE,
   type ReminderField,
   type ReminderFormValues,
 } from './reminderForm';
+import { REMINDER_KIND_META, type ReminderKind } from './reminderKind';
 
 // 저장 결과를 폼에 알립니다. 저장하는 쪽은 화면을 떠난 뒤에는 부르지 않습니다.
 export interface ReminderSaveCallbacks {
@@ -25,16 +25,18 @@ export interface ReminderSaveCallbacks {
 }
 
 interface UseReminderFormOptions {
+  kind: ReminderKind;
   entryPoint: GaEventParams['save_reminder']['entry_point'];
   eventAt: string;
   initialReminder: EventReminder | null;
   disabled?: boolean;
-  // 저장 요청 중 여부. 4-2 진입은 저장 mutation의 isPending을 받습니다.
+  // 저장 요청 중 여부. 생성 후(4-2·1-3) 진입은 저장 mutation의 isPending을 받습니다.
   isPending?: boolean;
   onSave: (reminder: EventReminder, callbacks: ReminderSaveCallbacks) => void;
 }
 
 export const useReminderForm = ({
+  kind,
   entryPoint,
   eventAt,
   initialReminder,
@@ -42,11 +44,12 @@ export const useReminderForm = ({
   disabled = false,
   isPending = false,
 }: UseReminderFormOptions) => {
-  const [values, setValues] = useState(() => createReminderForm(eventAt, initialReminder));
+  const [values, setValues] = useState(() => createReminderForm(kind, eventAt, initialReminder));
   const { now } = useMinuteClock();
   const [hasSaveError, setHasSaveError] = useState(false);
   const [invalidFields, setInvalidFields] = useState<ReminderField[]>([]);
   const { showToast } = useToast();
+  const { dayOptions, timeMessage } = REMINDER_KIND_META[kind];
   const isLocked = disabled || isPending;
   const handleChange = (patch: Partial<ReminderFormValues>) => {
     if (isLocked) return;
@@ -67,35 +70,35 @@ export const useReminderForm = ({
       return;
     }
     setInvalidFields(fields);
-    showToast(fields.includes('reminderAt') ? REMINDER_MESSAGES.time : REMINDER_MESSAGES.required);
+    showToast(fields.includes('reminderAt') ? timeMessage : REMINDER_REQUIRED_MESSAGE);
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isLocked) return;
     setHasSaveError(false);
     setInvalidFields([]);
-    const submission = getReminderSubmission(values, eventAt, Date.now());
+    const submission = getReminderSubmission(kind, values, eventAt, Date.now());
     if (submission.error) {
-      showToast(REMINDER_MESSAGES[submission.error]);
+      showToast(submission.error === 'time' ? timeMessage : REMINDER_REQUIRED_MESSAGE);
       return;
     }
     onSave(submission.reminder, {
-      // 3-4는 초안 반영 후, 4-2는 저장 요청 성공 후에만 전송합니다.
+      // 생성 중(3-4·3-2B)은 초안 반영 후, 생성 후(4-2·1-3)는 저장 요청 성공 후에만 전송합니다.
       onSuccess: () =>
         trackEvent('save_reminder', {
           entry_point: entryPoint,
-          days_before: submission.daysBefore,
+          days_before: submission.gaDays,
         }),
       onError: handleSaveError,
     });
   };
-  const dayOptions = REMINDER_DAYS.map((days) => ({
-    days,
-    disabled: isLocked || now === null || !hasReminderDay(eventAt, days, now.getTime()),
-  }));
   return {
     values,
-    dayOptions,
+    dayOptions: dayOptions.map(({ offset, label }) => ({
+      offset,
+      label,
+      disabled: isLocked || now === null || !hasReminderDay(eventAt, offset, now.getTime()),
+    })),
     isPending,
     hasSaveError,
     invalidFields,

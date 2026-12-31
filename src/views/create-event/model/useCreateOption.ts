@@ -63,7 +63,7 @@ export const useCreateOption = () => {
   const handleSelect = (next: CreateOption) => setOption(next);
   const handleBack = () => {
     clearCreateEventLoginEntry();
-    router.push(ROUTES.createInfo);
+    router.push(ROUTES.createInfoOptional);
   };
   const handleRetryAuth = () => {
     void queryClient.refetchQueries({ queryKey: meQueryKey });
