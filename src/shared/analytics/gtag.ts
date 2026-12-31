@@ -3,6 +3,8 @@ import type { GaEventName, GaEventParams } from './events';
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    // gtag.js가 로드되면 만드는 전역 객체입니다. 로드 여부만 확인합니다.
+    google_tag_manager?: unknown;
     // Google 태그의 공유 이벤트 매개변수가 읽는 값입니다. 꺼질 때는 false 대신 생략합니다.
     moimzipGaDebugMode?: true;
   }
@@ -66,5 +68,21 @@ export const trackEvent = <Name extends GaEventName>(name: Name, params: GaEvent
     window.gtag?.('event', name, { ...params, ...debugParams });
   } catch {
     // 분석 도구의 오류가 저장·복사·외부 링크 이동을 막지 않게 합니다.
+  }
+};
+
+// 경로 이동 page_view입니다. 자동 수집에는 debug_mode가 붙지 않아 코드에서 직접 보냅니다. (PageViewTracker에서만 호출)
+// 태그가 로드되기 전에 이동하면 태그의 첫 page_view가 이동한 주소로 나가므로, 중복되지 않게 보내지 않습니다.
+export const trackPageView = (previousUrl: string) => {
+  if (!GA_MEASUREMENT_ID || typeof window === 'undefined' || !window.google_tag_manager) return;
+  try {
+    const debugParams = hasDebugMode() ? { debug_mode: true } : {};
+    window.gtag?.('event', 'page_view', {
+      page_location: window.location.href,
+      page_referrer: previousUrl,
+      ...debugParams,
+    });
+  } catch {
+    // 분석 도구의 오류가 화면 이동을 막지 않게 합니다.
   }
 };

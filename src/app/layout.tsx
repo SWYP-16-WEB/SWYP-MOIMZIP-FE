@@ -3,8 +3,14 @@ import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
+import { Suspense } from 'react';
 
-import { GA_MEASUREMENT_ID, GA_SCRIPT_URL, GTAG_INIT_SCRIPT } from '@/shared/analytics';
+import {
+  GA_MEASUREMENT_ID,
+  GA_SCRIPT_URL,
+  GTAG_INIT_SCRIPT,
+  PageViewTracker,
+} from '@/shared/analytics';
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -53,6 +59,12 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang='ko' className={pretendard.variable}>
       <body>
+        {/* 화면에서 보내는 이벤트보다 page_view가 먼저 나가도록 화면보다 앞에 둡니다. */}
+        {GA_MEASUREMENT_ID ? (
+          <Suspense fallback={null}>
+            <PageViewTracker />
+          </Suspense>
+        ) : null}
         <JotaiProvider>
           <QueryProvider>
             {/*
@@ -74,7 +86,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {KAKAO_JAVASCRIPT_KEY ? <Script src={KAKAO_SDK_URL} strategy='afterInteractive' /> : null}
         {/*
           GA4: 측정 ID가 있는 배포(운영)에서만 불러옵니다. 초기화 코드는 화면의 이벤트 전송보다 먼저 실행되도록 beforeInteractive로 넣습니다.
-          페이지 이동은 App Router가 주소(history)를 바꿀 때 GA4 향상된 측정이 page_view로 수집합니다.
+          첫 진입 page_view는 태그가 자동으로, 이후 경로 이동은 PageViewTracker가 보냅니다.
         */}
         {GA_MEASUREMENT_ID ? (
           <>

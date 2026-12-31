@@ -369,7 +369,7 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
 - **개인정보를 보내지 않습니다.** 게스트 이름·이메일·계좌번호·모임 제목 대신 `has_email` 같은 true/false만 보냅니다. (Google 정책 위반 시 계정 정지 위험)
 - 측정 ID는 운영(prod) 환경에서만 켜지도록 환경변수로 나눕니다. 로컬·개발 서버 데이터가 섞이지 않게 하기 위해서입니다.
 - `complete_event_creation`, `submit_rsvp`는 버튼 클릭이 아니라 **API 저장 성공 후**에 보냅니다.
-- 생성 단계가 URL로 나뉘어 있어(`/create/type`, 3-2A `/create/info`, 3-2B `/create/fee` 등) 단계별 이탈률은 기본 page_view로 수집됩니다.
+- 생성 단계가 URL로 나뉘어 있어(`/create/type`, 3-2A `/create/info`, 3-2B `/create/fee` 등) 단계별 이탈률은 page_view로 수집됩니다.
 
 ### 구현 위치와 환경
 
@@ -380,12 +380,15 @@ PM의 「GA4 맞춤 이벤트 추적 명세표」(총 10종)를 따릅니다.
   - Vercel Production 배포: 꺼짐. 주소에 `?ga_debug=1`을 붙이면 탭을 닫을 때까지(sessionStorage) 켜지고, `?ga_debug=0`으로 접속해 새로고침하면 저장된 검수 설정을 해제합니다.
   - Production이 아닌 배포(preview)·로컬: 측정 ID를 넣었다면 항상 켜짐. 배포 환경은 `next.config.ts`가 `VERCEL_ENV`를 `NEXT_PUBLIC_VERCEL_ENV`로 넘겨 판단합니다.
   - GA4 관리자에서 「개발자 트래픽」 데이터 필터를 활성화해야 debug_mode 데이터가 일반 보고서에서 빠집니다. (PM 설정)
-- 페이지 이동 page_view는 GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」으로 수집합니다. (기본 켜짐)
-- 자동 이벤트 디버그: 현재 등록된 Google 태그에서는 `config`·전역 `set`에 값을 전달해도 자동 `page_view`·`scroll`에 디버그 값이 누락되었습니다. Google 태그의 로컬 사본에서 **공유 이벤트 매개변수**로 지정하면 두 이벤트 모두 `ep.debug_mode=true`가 전송되는 것을 확인했습니다. 원격 태그 설정과 배포는 별도 반영해야 하며, 코드 변경만으로 완료되지 않습니다.
+- page_view
+  - 첫 진입: Google 태그가 자동으로 보냅니다. 현재 태그는 코드의 `config`에 `send_page_view: false`를 넣어도 자동으로 보내므로 코드에서 다시 보내지 않습니다. 이 1건에는 `debug_mode`가 붙지 않아 `?ga_debug=1`이어도 DebugView에 뜨지 않고 일반 보고서에 포함됩니다.
+  - 이후 경로(pathname) 이동: 루트 레이아웃의 `PageViewTracker`가 1회씩 보내고, 디버그일 때만 `debug_mode: true`를 넣습니다. 쿼리만 바뀌면 보내지 않습니다.
+  - GA4 웹 스트림의 향상된 측정 「브라우저 기록 이벤트 기반 페이지 변경」은 **꺼야 합니다.** 켜져 있으면 경로 이동이 2건씩 집계됩니다. (PM 설정, 코드 배포 직후 끔)
+- 자동 이벤트(첫 진입 `page_view`·`scroll`) 디버그: 필요할 때만 적용하는 선택 설정입니다. 현재 등록된 Google 태그에서는 `config`·전역 `set`에 값을 전달해도 자동 `page_view`·`scroll`에 디버그 값이 누락되었습니다. Google 태그의 로컬 사본에서 **공유 이벤트 매개변수**로 지정하면 두 이벤트 모두 `ep.debug_mode=true`가 전송되는 것을 확인했습니다. 원격 태그 설정과 배포는 별도 반영해야 하며, 코드 변경만으로 완료되지 않습니다.
   1. Google 태그 관리자에서 **JavaScript 변수**를 만들고 전역 변수 이름을 `moimzipGaDebugMode`로 지정합니다. 앱의 초기화 스크립트가 Google 태그 로드 전에 이 값을 `true` 또는 `undefined`로 설정합니다. 판단 기준은 위의 배포 환경·쿼리·sessionStorage 규칙과 같습니다.
   2. 해당 Google Analytics 태그의 **이벤트 설정 공유**에 `debug_mode`를 추가하고, 값은 위의 변수를 선택합니다. 상수 `true`나 문자열 `"true"`를 넣지 않습니다. 일반 운영 접속에서는 `undefined`가 되어 매개변수를 생략합니다.
   3. 코드 반영과 태그 설정 게시 후 Tag Assistant를 종료한 별도 세션에서 `?ga_debug=1` → 쿼리 제거 후 새로고침 → `?ga_debug=0` 후 새로고침을 비교합니다. 일반 운영 접속에서는 디버그 값이 없어야 합니다. 태그 미리보기 자체가 디버그를 켜므로, 미리보기에서 `_dbg=1`이 보이는 것만으로 이 연결을 검증하지 않습니다.
-- 디버그 검수는 `config`·개별 `event` 인자뿐 아니라 실제 `collect` 요청의 Query String·POST Payload도 확인합니다. `_dbg=1`만 확인하지 않고 `ep.debug_mode=true`도 확인하며, 실제 DebugView 수신과 개발자 트래픽 필터 결과를 별도로 확인합니다. 자동 이벤트를 추가로 보내거나 수집 요청을 변조하지 않습니다.
+- 디버그 검수는 `config`·개별 `event` 인자뿐 아니라 실제 `collect` 요청의 Query String·POST Payload도 확인합니다. `_dbg=1`만 확인하지 않고 `ep.debug_mode=true`도 확인하며, 실제 DebugView 수신과 개발자 트래픽 필터 결과를 별도로 확인합니다. `PageViewTracker`의 경로 이동 page_view 외에 자동 이벤트를 추가로 보내거나 수집 요청을 변조하지 않습니다.
 - `save_reminder`는 검증된 발송일 칩 값(7·3·1·0)을 `days_before`로 전송합니다. 저장 중 중복 제출·검증 실패·저장 실패에는 보내지 않으며 제목·본문·실제 발송 시각은 포함하지 않습니다. 생성 중에는 프론트 초안 저장 완료를, 생성 후에는 실제 API 저장 성공을 기준으로 합니다. 정산 리마인드는 당일을 0, 1일 후를 1로 보내고 행사 전·후는 `entry_point`(`3-2B`·`1-3`)로 구분합니다.
 - 공식 설정 참고: [모든 이벤트의 디버그 설정](https://support.google.com/analytics/answer/7201382), [공유 이벤트 매개변수](https://support.google.com/tagmanager/answer/17326492).
 
